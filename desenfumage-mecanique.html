@@ -12,7 +12,7 @@
   --smoke:#5b4a3f; --air:#1f7ab8; --fire:#d9480f; --wind:#6b7380;
   --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5;
   --room:#fbfbfc; --wall:#3c434d; --person:#7a3db8; --water:#7fb7de;
-  --focus:#f2a900;
+  --focus:#f2a900; --extra:#8a6d00; --extra-bg:#fff6d6;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -21,6 +21,7 @@
     --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
     --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
     --room:#191c20; --wall:#c3c9d1; --person:#c39af0; --water:#3f7aa6;
+    --extra:#e8c55a; --extra-bg:#2e2710;
   }
 }
 :root[data-theme="dark"]{
@@ -29,6 +30,7 @@
   --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
   --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
   --room:#191c20; --wall:#c3c9d1; --person:#c39af0; --water:#3f7aa6;
+  --extra:#e8c55a; --extra-bg:#2e2710;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -57,7 +59,7 @@ button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--acc
 .field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
 .field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
 .field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
-.field.off{opacity:.5}
+[hidden]{display:none !important}
 input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
 select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
 .hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
@@ -80,19 +82,21 @@ svg{display:block;width:100%;height:auto}
 .checks{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.92rem}
 .checks li{display:flex;gap:8px;align-items:baseline}
 .checks .mk{font-weight:800;min-width:2.6em}
-.checks .y{color:var(--ok)} .checks .n{color:var(--bad)}
+.checks .y{color:var(--ok)} .checks .n{color:var(--bad)} .checks .i{color:var(--muted)}
+.checks .ref{color:var(--muted);font-size:.82rem;white-space:nowrap}
 .readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
 .ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .ro .k{font-size:.78rem;color:var(--muted)}
 .ro .v{font-weight:700;font-variant-numeric:tabular-nums}
 .ro.alert{border-color:var(--bad);background:var(--bad-bg)}
+.ro.extra{border-style:dashed;border-color:var(--extra);background:var(--extra-bg)}
+h3.sec{font-size:.92rem;margin:16px 0 0}
 .warn{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--bad-bg);color:var(--ink);border-left:4px solid var(--bad);font-size:.9rem}
-.warn[hidden]{display:none}
 .note{font-size:.88rem;color:var(--muted)}
 .model p,.model li{font-size:.9rem}
 .model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.model .extra{border-left:4px solid var(--extra);background:var(--extra-bg);padding:6px 12px;border-radius:6px}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
-.legend[hidden]{display:none}
 .legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
 .disclaimer{font-weight:700;color:var(--bad)}
 .flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
@@ -108,7 +112,7 @@ svg{display:block;width:100%;height:auto}
 <header>
   <div>
     <h1 data-i18n="title">Désenfumage mécanique</h1>
-    <p class="sub" data-i18n="subtitle">Extraction par ventilateurs : simulation pédagogique à deux zones, atrium ou parking</p>
+    <p class="sub" data-i18n="subtitle">Extraction par ventilateurs selon la NBN S 21-208 : grand espace (partie 1) ou parking fermé (partie 2)</p>
   </div>
   <div class="toolbar" role="group" aria-label="Langue / Taal">
     <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
@@ -122,10 +126,10 @@ svg{display:block;width:100%;height:auto}
     <section class="panel" aria-labelledby="h-scen">
       <h2 id="h-scen" data-i18n="scenarios">Scénarios préréglés</h2>
       <div class="scen">
-        <button type="button" data-scen="good" data-i18n="scGood">Bien dimensionné</button>
-        <button type="button" data-scen="plug" data-i18n="scPlug">Plugholing : une seule grosse bouche</button>
-        <button type="button" data-scen="inlet" data-i18n="scInlet">Amenée d'air trop petite (dépression, portes)</button>
-        <button type="button" data-scen="park" data-i18n="scPark">Parking : balayage (comparaison)</button>
+        <button type="button" data-scen="good" data-i18n="scGood">Grand espace bien dimensionné</button>
+        <button type="button" data-scen="low" data-i18n="scLow">Débit insuffisant : couche stabilisée trop bas</button>
+        <button type="button" data-scen="plug" data-i18n="scPlug">Plugholing : un seul point d'extraction</button>
+        <button type="button" data-scen="park" data-i18n="scPark">Parking : annexe A respectée</button>
       </div>
     </section>
 
@@ -133,40 +137,46 @@ svg{display:block;width:100%;height:auto}
       <h2 id="h-ctrl" data-i18n="controls">Paramètres</h2>
       <div class="seg" role="group" aria-labelledby="h-mode">
         <span id="h-mode" class="sr" data-i18n="mode">Mode</span>
-        <button type="button" id="m-atrium" aria-pressed="true" data-i18n="modeAtrium">Atrium (couche stable)</button>
-        <button type="button" id="m-parking" aria-pressed="false" data-i18n="modeParking">Parking (balayage)</button>
+        <button type="button" id="m-space" aria-pressed="true" data-i18n="modeSpace">Grand espace (partie 1)</button>
+        <button type="button" id="m-parking" aria-pressed="false" data-i18n="modeParking">Parking (partie 2)</button>
       </div>
       <div class="field">
-        <label for="Vf"><span data-i18n="lVf">Débit des ventilateurs (volumique)</span><output for="Vf" id="o-Vf"></output></label>
-        <input type="range" id="Vf" min="0" max="80" step="1" value="22">
-        <div class="hint" data-i18n="hVf">Débit imposé par les ventilateurs, en m³/s aux conditions de la bouche</div>
+        <label for="Vf"><span id="l-Vf" data-i18n="lVf">Débit des ventilateurs</span><output for="Vf" id="o-Vf"></output></label>
+        <input type="range" id="Vf" min="0" max="80" step="0.5" value="26">
+        <div class="hint" id="h-Vf"></div>
       </div>
-      <div class="field" id="f-n">
-        <label for="n"><span data-i18n="lN">Nombre de bouches d'extraction</span><output for="n" id="o-n"></output></label>
-        <input type="range" id="n" min="1" max="12" step="1" value="6">
-        <div class="hint" id="h-n" data-i18n="hN">Le débit est réparti entre les bouches en plafond</div>
+      <div class="field" data-mode="space">
+        <label for="n"><span data-i18n="lN">Nombre de points d'extraction</span><output for="n" id="o-n"></output></label>
+        <input type="range" id="n" min="1" max="20" step="1" value="4">
+        <div class="hint" data-i18n="hN">Le débit est réparti entre les points, uniformément dans le canton (§ 12.2)</div>
       </div>
-      <div class="field">
-        <label for="Ai"><span data-i18n="lAi">Amenée d'air naturelle : surface géométrique</span><output for="Ai" id="o-Ai"></output></label>
-        <input type="range" id="Ai" min="0" max="20" step="0.5" value="8">
-        <div class="hint" data-i18n="hAi">Ouvertures basses d'air de compensation</div>
+      <div class="field" data-mode="space">
+        <label for="Ai"><span data-i18n="lAi">Entrée d'air naturelle : surface libre Ai</span><output for="Ai" id="o-Ai"></output></label>
+        <input type="range" id="Ai" min="0" max="30" step="0.5" value="12">
+        <div class="hint" data-i18n="hAi">Ouvertures basses s'ouvrant automatiquement (§ 12.3)</div>
       </div>
-      <div class="field">
-        <label for="Q"><span data-i18n="lQ">Puissance du feu</span><output for="Q" id="o-Q"></output></label>
-        <input type="range" id="Q" min="0.5" max="10" step="0.1" value="2.5">
+      <div class="field" data-mode="space">
+        <label for="side"><span data-i18n="lSide">Foyer carré : côté a</span><output for="side" id="o-side"></output></label>
+        <input type="range" id="side" min="3" max="9" step="0.5" value="3">
+        <div class="hint" data-i18n="hSide">Wf = 4·a, Af = a² ; a ≥ 3 m (§ 4.1.2) ; dimension selon la catégorie d'usage (§ 4)</div>
       </div>
-      <div class="field">
-        <label for="H"><span data-i18n="lH">Hauteur sous plafond</span><output for="H" id="o-H"></output></label>
-        <input type="range" id="H" min="2.2" max="30" step="0.1" value="8">
+      <div class="field" data-mode="space">
+        <label for="hc"><span data-i18n="lHc">Hauteur sous plafond hc (points d'extraction)</span><output for="hc" id="o-hc"></output></label>
+        <input type="range" id="hc" min="3.5" max="30" step="0.1" value="6">
       </div>
-      <div class="field" id="f-growth">
-        <label for="growth" data-i18n="lGrowth">Croissance du feu</label>
-        <select id="growth">
-          <option value="none" data-i18n="gNone">Constante (feu établi dès t = 0)</option>
-          <option value="slow" data-i18n="gSlow">t² lente (α = 0,0029 kW/s²)</option>
-          <option value="medium" data-i18n="gMedium">t² moyenne (α = 0,0117 kW/s²)</option>
-          <option value="fast" data-i18n="gFast">t² rapide (α = 0,0469 kW/s²)</option>
-        </select>
+      <div class="field" data-mode="space">
+        <label for="Yreq"><span data-i18n="lYreq">Hauteur libre de fumée visée Y</span><output for="Yreq" id="o-Yreq"></output></label>
+        <input type="range" id="Yreq" min="3" max="15" step="0.1" value="4">
+        <div class="hint" data-i18n="hYreq">Au moins 3 m (§ 6.1) ; plus haut si la température dépasse 300 °C</div>
+      </div>
+      <div class="field" data-mode="parking">
+        <label for="H"><span data-i18n="lH">Hauteur du plafond href</span><output for="H" id="o-H"></output></label>
+        <input type="range" id="H" min="2" max="4" step="0.05" value="2.6">
+      </div>
+      <div class="field" data-mode="parking">
+        <label for="win"><span data-i18n="lWin">Largeur de la baie d'entrée d'air win</span><output for="win" id="o-win"></output></label>
+        <input type="range" id="win" min="2" max="30" step="0.5" value="12">
+        <div class="hint" data-i18n="hWin">Entrée d'air de la zone EFC du foyer, de préférence la rampe d'accès (§ 5.2, A.2)</div>
       </div>
     </section>
 
@@ -174,35 +184,51 @@ svg{display:block;width:100%;height:auto}
       <details id="hypBox">
         <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
         <div class="hyp">
-          <h3 data-i18n="hypVol">Volume et extraction</h3>
-          <div><label for="A" data-i18n="lA">Surface au sol (m²)</label><input type="number" id="A" min="50" max="20000" step="10" value="1500"></div>
-          <div><label for="gam" data-i18n="lGam">Position des bouches (γ)</label>
-            <select id="gam">
-              <option value="1" data-i18n="gam1">Plafond, à plus de 2 D d'un mur (γ = 1)</option>
-              <option value="0.5" data-i18n="gam05">Près d'un mur ou en paroi (γ = 0,5)</option>
+          <h3 data-mode="space" data-i18n="hypFire">Canton et foyer (NBN S 21-208-1)</h3>
+          <div data-mode="space"><label for="A" data-i18n="lA">Surface du canton (m²)</label><input type="number" id="A" min="50" max="5000" step="10" value="1500"></div>
+          <div data-mode="space"><label for="qf" data-i18n="lQf">Puissance surfacique qf (kW/m²)</label><input type="number" id="qf" min="50" max="2000" step="10" value="500"></div>
+          <div data-mode="space"><label for="alpha" data-i18n="lAlpha">Part convective α</label>
+            <select id="alpha">
+              <option value="0.8" data-i18n="alpha08">0,8 : cas général</option>
+              <option value="0.5" data-i18n="alpha05">0,5 : stockage en hauteur sprinklé</option>
             </select></div>
-          <div><label for="delay" data-i18n="lDelay">Mise en route des ventilateurs (s)</label><input type="number" id="delay" min="0" max="600" step="10" value="60"></div>
-          <div><label for="vface" data-i18n="lVface">Vitesse dans la bouche (m/s)</label><input type="number" id="vface" min="2" max="20" step="0.5" value="8"></div>
-          <h3 data-i18n="hypAir">Air de compensation</h3>
-          <div><label for="Ci" data-i18n="lCi">Ci amenée d'air (coefficient de décharge)</label><input type="number" id="Ci" min="0.1" max="1" step="0.05" value="0.6"></div>
+          <div data-mode="space"><label for="spr" data-i18n="lSpr">Sprinklers (correction de Tc, éq. 17)</label>
+            <select id="spr">
+              <option value="0" data-i18n="no">non</option>
+              <option value="1" data-i18n="yes">oui</option>
+            </select></div>
+          <div data-mode="space"><label for="ts" data-i18n="lTs">Température des sprinklers ts (°C)</label><input type="number" id="ts" min="57" max="182" step="1" value="68"></div>
+          <div data-mode="space"><label for="dur" data-i18n="lDur">Durée simulée (min)</label><input type="number" id="dur" min="5" max="60" step="1" value="20"></div>
+          <h3 data-mode="parking" data-i18n="hypPark">Zone EFC (NBN S 21-208-2, annexe A)</h3>
+          <div data-mode="parking"><label for="sprP" data-i18n="lSprP">Sprinklers et pentes de sol (§ 5.6)</label>
+            <select id="sprP">
+              <option value="no" data-i18n="sprNo">Sans sprinklers, ou sprinklé sans pente : 8 MW</option>
+              <option value="slope" data-i18n="sprSlope">Sprinklé avec pentes de sol : 6 MW</option>
+            </select></div>
+          <div data-mode="parking"><label for="S" data-i18n="lS">Surface de la zone EFC S (m²)</label><input type="number" id="S" min="50" max="3000" step="10" value="900"></div>
+          <div data-mode="parking"><label for="dd" data-i18n="lDd">Distance d entrée → sortie d'air (m)</label><input type="number" id="dd" min="2" max="300" step="1" value="50"></div>
+          <div data-mode="parking"><label for="DD" data-i18n="lDD">Distance D entre les points les plus éloignés (m)</label><input type="number" id="DD" min="2" max="400" step="1" value="70"></div>
+          <div data-mode="parking"><label for="hin" data-i18n="lHin">Hauteur libre de la baie d'entrée hin (m)</label><input type="number" id="hin" min="1.8" max="6" step="0.05" value="2.6"></div>
+          <div data-mode="parking"><label for="Lext" data-i18n="lLext">Distance jusqu'à la bouche la plus éloignée (m)</label><input type="number" id="Lext" min="5" max="500" step="5" value="120"></div>
+          <div data-mode="parking"><label for="ramp" data-i18n="lRamp">Rampe d'entrée aussi sortie de secours</label>
+            <select id="ramp">
+              <option value="1" data-i18n="yes">oui</option>
+              <option value="0" data-i18n="no">non</option>
+            </select></div>
+          <h3 data-i18n="hypAir">Air, mise en route</h3>
+          <div><label for="t0" data-i18n="lT0">Température ambiante t0 (°C)</label><input type="number" id="t0" min="-10" max="35" step="1" value="15"></div>
+          <div><label for="delay" id="l-delay" data-i18n="lDelay">Mise en fonctionnement (s)</label><input type="number" id="delay" min="0" max="600" step="10" value="60"></div>
+          <div><label for="Ci" data-i18n="lCi">Ci de l'entrée d'air</label><input type="number" id="Ci" min="0.1" max="1" step="0.05" value="0.5"></div>
           <div><label for="Aleak" data-i18n="lAleak">Fuites de l'enveloppe (m²)</label><input type="number" id="Aleak" min="0" max="5" step="0.05" value="0.2"></div>
-          <div><label for="Vsup" data-i18n="lVsup">Amenée mécanique (m³/s)</label><input type="number" id="Vsup" min="0" max="80" step="1" value="0"></div>
-          <h3 data-i18n="hypDoor">Porte d'évacuation (valeurs d'exemple)</h3>
+          <div><label for="Vsup" data-i18n="lVsup">Amenée mécanique (m³/s)</label><input type="number" id="Vsup" min="0" max="80" step="0.5" value="0"></div>
+          <h3 data-i18n="hypDoor">Porte de sortie de secours</h3>
           <div><label for="dW" data-i18n="lDW">Largeur du vantail (m)</label><input type="number" id="dW" min="0.6" max="1.5" step="0.05" value="0.9"></div>
           <div><label for="dH" data-i18n="lDH">Hauteur du vantail (m)</label><input type="number" id="dH" min="1.8" max="3" step="0.05" value="2.1"></div>
           <div><label for="Fdc" data-i18n="lFdc">Force du ferme-porte (N)</label><input type="number" id="Fdc" min="0" max="120" step="5" value="40"></div>
-          <div><label for="dpMax" data-i18n="lDpMax">Seuil d'alerte Δp (Pa)</label><input type="number" id="dpMax" min="10" max="200" step="5" value="60"></div>
+          <div><label for="dpMax" data-i18n="lDpMax">Seuil Δp (Pa)</label><input type="number" id="dpMax" min="10" max="200" step="5" value="60"></div>
           <div><label for="Fmax" data-i18n="lFmax">Force max à la poignée (N)</label><input type="number" id="Fmax" min="50" max="200" step="5" value="100"></div>
-          <h3 data-i18n="hypEvac">Évacuation (atrium)</h3>
-          <div><label for="hp" data-i18n="lHp">Hauteur des personnes (m)</label><input type="number" id="hp" min="1" max="5" step="0.1" value="2"></div>
-          <div><label for="rset" data-i18n="lRset">RSET, temps d'évacuation (min)</label><input type="number" id="rset" min="0.5" max="60" step="0.5" value="8"></div>
-          <div><label for="dur" data-i18n="lDur">Durée simulée (min)</label><input type="number" id="dur" min="5" max="60" step="1" value="20"></div>
-          <div><label for="chiw" data-i18n="lChi">Pertes aux parois (% du convectif)</label><input type="number" id="chiw" min="0" max="80" step="5" value="30"></div>
-          <h3 data-i18n="hypPark">Parking</h3>
-          <div><label for="Wb" data-i18n="lWb">Largeur balayée (m)</label><input type="number" id="Wb" min="3" max="100" step="1" value="12"></div>
-          <div><label for="Lp" data-i18n="lLp">Longueur entrée d'air → extraction (m)</label><input type="number" id="Lp" min="20" max="200" step="5" value="60"></div>
         </div>
-        <p class="note" data-i18n="hypNote">Air extérieur 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, part convective 70 %. Feu au sol, panache non adossé. Ventilateurs supposés tenir leur débit quelle que soit la dépression.</p>
+        <p class="note" data-i18n="hypNote">ρ₀ = 1,225 kg/m³ à 15 °C, corrigée pour t0 ; T0 = t0 + 273 K ; cp = 1 kJ/kg·K (implicite dans l'éq. 9). Ventilateurs supposés tenir leur débit quelle que soit la dépression. Seuils de porte : 60 Pa et 100 N (NBN S 21-208-2, § 5.7.1).</p>
       </details>
     </section>
   </div>
@@ -230,6 +256,8 @@ svg{display:block;width:100%;height:auto}
         <div class="note" id="vText"></div>
       </div>
       <div class="warn" id="plugWarn" hidden></div>
+      <h3 class="sec" id="h-design"></h3>
+      <div class="readouts" id="design"></div>
     </section>
 
     <div class="viz">
@@ -239,7 +267,7 @@ svg{display:block;width:100%;height:auto}
         <div class="legend">
           <span style="color:var(--smoke)" data-i18n="lgSmoke">fumée</span>
           <span style="color:var(--air)" data-i18n="lgAir">air frais / débits</span>
-          <span style="color:var(--person)" data-i18n="lgPerson">hauteur des personnes</span>
+          <span style="color:var(--person)" id="lg-person" data-i18n="lgPerson">hauteur libre visée Y</span>
           <span style="color:var(--bad)" data-i18n="lgDoor">porte (force d'ouverture)</span>
         </div>
       </section>
@@ -252,13 +280,14 @@ svg{display:block;width:100%;height:auto}
 
     <div class="viz">
       <section class="panel" aria-labelledby="h-chart2">
-        <h2 id="h-chart2" data-i18n="chart2Title">Débit par bouche et débit maximal avant percée</h2>
+        <h2 id="h-chart2"></h2>
         <svg id="chart2" viewBox="0 0 560 300" role="img" aria-labelledby="chart2Desc"><desc id="chart2Desc"></desc></svg>
         <div class="legend" id="lg2">
-          <span style="color:var(--accent)" data-i18n="lgVb">débit demandé par bouche</span>
-          <span style="color:var(--smoke)" data-i18n="lgVmax">débit maximal sans percée (Vmax)</span>
+          <span style="color:var(--accent)" data-i18n="lgVb">débit par point d'extraction</span>
+          <span style="color:var(--smoke)" data-i18n="lgVmax">débit critique Vcrit (éq. 18)</span>
           <span style="color:var(--bad)" data-i18n="lgPlug">percée (air frais aspiré)</span>
         </div>
+        <p class="note" id="extraNote" hidden></p>
       </section>
       <section class="panel tub" aria-labelledby="h-tub">
         <h2 id="h-tub" data-i18n="tubTitle">L'analogie de la baignoire</h2>
@@ -271,58 +300,88 @@ svg{display:block;width:100%;height:auto}
       <h2 id="h-model" data-i18n="model">Modèle, formules et limites</h2>
       <p class="disclaimer" data-i18n="q629">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
       <div data-lang="fr">
-        <h3>Atrium ou grand volume : couche stable, critère d'évacuation</h3>
+        <h3>Grand espace : NBN S 21-208-1 (1995), couche stable</h3>
         <ul>
-          <li><b>Deux zones</b> : couche chaude homogène sous le plafond (masse M, température T) et air frais à 20 °C en dessous. Pas de 1 s, intégration explicite.</li>
-          <li><b>Panache axisymétrique (Heskestad, forme reprise dans NFPA 92, chapitre 5)</b>, Q<sub>c</sub> = 0,7·Q (kW), z = hauteur libre (m) : <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> (kg/s) au-dessus de la flamme ; <code>ṁ = 0,032·Qc^(3/5)·z</code> si z ≤ L = 0,166·Qc^(2/5).</li>
-          <li><b>Ventilateurs à débit volumique imposé</b> : <code>ṁ_extrait = ρ·V̇</code> avec <code>ρ = ρ₀·T₀/T</code> (gaz parfait). Quand la couche s'échauffe, le même débit en m³/s emporte moins de kilogrammes de fumée.</li>
-          <li><b>Plugholing (percée de la couche), critère de NFPA 92, chapitre 5 (nombre minimal de bouches)</b> : débit maximal par bouche avant que l'air frais sous la couche soit aspiré à travers elle <code>V̇max = 4,16·γ·d^(5/2)·(ΔT/T₀)^(1/2)</code> (m³/s), soit <code>V̇max = 1,33·γ·d^(5/2)·(g·ΔT/T₀)^(1/2)</code>, d = épaisseur de couche sous la bouche (m), ΔT = T − T₀, γ = 1 pour une bouche en plafond à plus de deux diamètres d'un mur, 0,5 sinon. Le même critère s'écrit en masse <code>ṁcrit = 1,33·γ·ρ₀·(g·ΔT·T₀)^(1/2)·d^(5/2)/T</code> ; CEN/TR 12101-5 utilise un critère de même forme (nombre de Froude critique) avec ses propres coefficients. NFPA 92 recommande aussi d/D ≥ 2 (D = diamètre de la bouche).</li>
-          <li><b>Modèle de la percée</b> : chaque bouche n'emporte au plus que V̇max de fumée ; le reste de son débit est de l'air frais aspiré à travers la couche (simplification pédagogique).</li>
-          <li><b>Bilan de la couche</b> : <code>dM/dt = ṁ_panache − ṁ_fumée</code> ; <code>dV/dt = ṁ_p/ρ₀ + Q_net/(cp·ρ₀·T₀) − V̇_fumée</code>, Q_net = Qc·(1 − pertes aux parois) ; T = ρ₀·T₀·V/M.</li>
-          <li><b>Critère</b> : ASET = instant où la hauteur libre descend à la hauteur des personnes ; VERT si ASET ≥ RSET, pas de percée en régime établi (fin de simulation) et porte ouvrable.</li>
+          <li><b>Champ</b> : grands espaces sans étage à usage industriel ou commercial, cantons de fumée de 2 000 m² au plus (§ 1.2, § 7.2), de 60 m de long au plus (§ 7.3). Les atria, galeries à étages et mezzanines sans extraction en dessous sont hors champ (§ 1.2) : pour eux, voir l'éclairage complémentaire plus bas.</li>
+          <li><b>Foyer</b> (§ 4, § 5, § 9) : carré de côté a ≥ 3 m (§ 4.1.2), <code>Wf = 4·a</code>, <code>Af = a²</code>, dimensions selon la catégorie d'usage (§ 4, tableau 3) ; <code>qf = 500 kW/m²</code> en ventilation mécanique si les combustibles sont inconnus (§ 5.1) ; flux convectif <code>Qf = α·qf·Af</code> (éq. 8), α = 0,8 en général, 0,5 pour un stockage en hauteur sprinklé.</li>
+          <li><b>Débit massique de fumée</b> (§ 8, éq. 7) : <code>Mf = 0,188·Wf·Y^(3/2)</code> (kg/s), Y = hauteur libre de fumée.</li>
+          <li><b>Température</b> (§ 10, éq. 9 à 12) : <code>θc = Qf/Mf</code>, <code>tc = t0 + θc</code> (t0 habituellement 15 °C), <code>Tc = T0 + θc</code>, <code>T0 = t0 + 273</code>. tc ≤ 300 °C (risque d'embrasement généralisé).</li>
+          <li><b>Hauteur libre</b> (§ 6.1) : Y ≥ 3 m ; écrans de fumée descendant à 0,5 m sous la couche calculée (§ 7.4).</li>
+          <li><b>Débit à extraire</b> (§ 12.1, éq. 16) : <code>V = (Mf/ρ0)·(Tc/T0)</code> (m³/s), ρ0 = 1,225 kg/m³ à 15 °C (§ 11.1). Espace sprinklé : <code>Tc = (ts + t0 + θc)/2 + 273</code> (éq. 17).</li>
+          <li><b>Plugholing</b> (§ 12.2, éq. 18) : débit critique par point d'extraction <code>Vcrit = (2/Tc)·[g·db⁵·(Tc − T0)·T0]^(1/2)</code> (m³/s), <code>db = hc − Y</code> ; nombre de points <code>N ≥ V/Vcrit</code>, répartis uniformément.</li>
+          <li><b>Entrées d'air</b> (§ 12.3) : vitesse ≤ 5 m/s, soit en introduction naturelle <code>Ai·Ci ≥ V/5</code> (éq. 19) ; en introduction mécanique, débit massique introduit ≥ débit massique extrait.</li>
+          <li><b>Mise en fonctionnement</b> ≤ 60 s après la détection ou la commande (§ 17.1.1) ; fonctionnement ½ h à la température calculée, minimum 300 °C pour les conduits (§ 12.1).</li>
+          <li><b>Simulation animée et critère</b> : deux zones, même débit de fumée (éq. 7) et même bilan d'énergie sans pertes aux parois (cohérent avec l'éq. 9) ; en régime établi elle redonne l'éq. 16 (<code>Mf = ρ0·V − Qf/T0</code>). Un point d'extraction n'emporte au plus que Vcrit de fumée, le reste est de l'air frais (percée). Un calcul empirique suppose que le régime établi dure : le critère est la <b>stabilisation</b> de la couche au-dessus de Y (variation ≤ max(5 cm ; 1 % de hc) pendant au moins les 2 dernières minutes et 20 % de la durée simulée). La courbe montre la réalité dans le temps (mise en route, descente transitoire, temps de stabilisation, affiché pour information).</li>
+          <li><b>CEN/TR 12101-5 (complément, la NBN prime)</b> : l'éq. 7 a la forme de l'éq. B.2 (Ce = 0,19), valable pour un grand foyer, Y ≤ 10·√Af (B.1) ; l'éq. 16 correspond à F.5 ; la percée est traitée en F.6 (F.9 près d'une paroi, F.10 loin d'une paroi, selon la dimension de la bouche, N ≥ Ml/Mcrit en F.11). Pour le cas « Grand espace bien dimensionné », F.9 (lue avec ρamb, absent de l'équation imprimée) donne environ 19 m³/s par point à la température de la couche, contre 17,4 m³/s par l'éq. 18 : même ordre de grandeur, la NBN est un peu plus sévère. Les lignes « À JUSTIFIER » du verdict reprennent des recommandations du TR là où la NBN ne dit rien (couche ≥ 20 K, 6.6.2.5 ; + 0,5 m sous 50 K, 6.2.2 f ; épaisseur ≥ 1/10 de hc, 6.6.2.10 ; validité B.1). Divergences NBN / TR : canton ≤ 2 000 m² (§ 7.2) contre 2 600 m² en extraction mécanique (6.6.2.7) ; tc ≤ 300 °C (§ 10) contre 550 °C (6.6.2.2) ; écrans db + 0,5 m (§ 7.4) contre + 0,1 m (6.6.2.13) ; sprinklers : éq. 17 (moyenne entre ts et tc) correspond à l'option « moyenne » du TR (F.1), qui permet aussi d'ignorer le refroidissement ; 5 m/s aux entrées d'air (§ 12.3 ; 6.8.2.11) et 100 N aux portes (6.8.2.12) identiques.</li>
+          <li><b>Portes</b> : la partie 1 ne fixe pas de seuil ; l'outil applique ceux de la NBN S 21-208-2, § 5.7.1 (60 Pa, 100 N). Force calculée par la méthode de NFPA 92 : <code>F = F_ferme-porte + W·A·|Δp|/(2·(W − 0,07))</code> ; dépression par Bernoulli à l'entrée d'air <code>ṁ = Ci·(Ai + A_fuites)·√(2·ρ0·|Δp|)</code>.</li>
         </ul>
-        <h3>Air de compensation, dépression et portes (les deux modes)</h3>
+        <h3>Parking fermé : NBN S 21-208-2 (2014), ventilation horizontale mécanique</h3>
         <ul>
-          <li><b>Bernoulli à l'amenée d'air</b> : <code>ṁ_naturel = Ci·(Ai + A_fuites)·√(2·ρ₀·|Δp|)</code> avec <code>ṁ_naturel = ṁ_extrait total − ρ₀·V̇_mécanique</code> (régime quasi statique, dilatation de l'air négligée). Le volume est en dépression Δp &lt; 0 ; une amenée mécanique supérieure à l'extraction le met en surpression.</li>
-          <li><b>Force d'ouverture d'une porte</b> (méthode de calcul des forces de porte de NFPA 92) : <code>F = F_ferme-porte + W·A_porte·|Δp| / (2·(W − e))</code>, W largeur du vantail, A sa surface, e = 0,07 m (poignée). Exemples de limites : 100 N à la poignée (EN 12101-6, systèmes à différentiel de pression), 133 N (NFPA 101, mise en mouvement) ; seuil d'alerte Δp = 60 Pa, valeur d'exemple réglable.</li>
-          <li><b>Vitesse à l'amenée d'air</b> : <code>v = ṁ_naturel/(ρ₀·Ai)</code>. NFPA 92 limite la vitesse de l'air de compensation qui atteint le panache (ordre de 1 m/s) : une vitesse élevée perturbe le panache et la couche.</li>
+          <li><b>Options</b> (§ 4) : option 1, ascension verticale (Y ≥ 3,5 m sans sprinklers, 2,5 m avec, § 6.2 ; cantons ≤ 2 000 m² en naturel, 2 600 m² en mécanique, 60 m de long, § 6.3 ; calcul selon la partie 1) ; option 2, ventilation horizontale mécanique (§ 7) : c'est ce mode, solution-type de l'annexe A (normative).</li>
+          <li><b>Objectif</b> (§ 1, § 3.8, § 5.2, § 7.1) : maintenir un accès libre de fumée depuis la voie publique jusqu'à proximité du foyer, de préférence par la rampe, air frais dans le dos. En aval, la fumée occupe toute la hauteur : c'est voulu. Ce n'est pas un critère d'évacuation (note du § 1).</li>
+          <li><b>Foyer</b> (§ 5.6, tableau 2) : 8 MW sans sprinklers ou sprinklé sans pente de sol, 6 MW sprinklé avec pentes de sol ; flux convectif <code>Qc = (1 − 0,34)·Qt</code> (annexe B.3.1, informative).</li>
+          <li><b>Zone EFC</b> (A.2, A.3) : S ≤ 1 000 m², <code>wref = S/d ≤ 20 m</code>, <code>d ≥ 0,6·D</code>, tout le débit forcé à travers la zone (parois ou écrans).</li>
+          <li><b>Débit de dimensionnement</b> (A.3) : <code>Qd = max(Qmin ; Qref ; Qin)</code> avec Qmin = 120 000 m³/h (100 000 m³/h si sprinklé avec pentes), <code>Qref = vref·wref·href</code>, <code>Qin = vin·win·hin</code> ; vref et vin selon le tableau A.1 en fonction de la largeur (wref ou win) et du cas sprinkler (valeur retenue affichée).</li>
+          <li><b>Réception</b> (A.3, A.4) : à l'entrée d'air, vitesse mesurée à froid par sections de 6 m au plus ≥ vin dans chaque section, et somme des débits ≥ Qd. L'outil suppose une vitesse uniforme : <code>v = V̇/(win·hin)</code>.</li>
+          <li><b>Aval</b> (A.3) : distance de tout point de la zone à la bouche d'extraction active la plus éloignée ≤ 200 m.</li>
+          <li><b>Rampe</b> (§ 5.2) : si elle sert aussi de sortie de secours, vitesse d'entrée d'air ≤ 5 m/s.</li>
+          <li><b>Portes</b> (§ 5.7.1) : Δp ≤ 60 Pa et force ≤ 100 N à la poignée, mesurées à froid.</li>
+          <li><b>Pulsion</b> (§ 5.4) : avec une amenée mécanique, le parking reste en dépression : débit massique pulsé &lt; débit massique extrait à puissance maximale. Débit massique extrait en feu par un ventilateur à débit volumique fixe : <code>ṁ = ρ0·V̇ − Qc/(cp·T0)</code>.</li>
+          <li><b>Délais</b> (§ 7.3) : extraction en régime au plus tôt 2 min après l'activation du scénario (temps d'évacuation), accélérateurs ensuite, système complet configuré en 5 min au plus.</li>
+          <li><b>Vent</b> (§ 7.4) : rejet en zone de toiture en surpression : perte de charge supplémentaire de 80 Pa pour les extracteurs. <b>Ventilateurs</b> F300, F200 avec sprinklers (§ 5.9.4, tableau 3) ; température de mélange en aval affichée : <code>T = T0 + Qc/(ṁ·cp)</code>.</li>
+          <li><b>Alternative CFD</b> (§ 7.2, annexe B) : accès libre jusqu'à 15 m du foyer sur 5 m de large au moins, concentration ≤ 0,02 g/m³ sous 2 m ; non calculée ici.</li>
         </ul>
-        <h3>Parking : balayage, critère d'intervention des pompiers</h3>
-        <ul>
-          <li>Le parking n'est pas désenfumé « par le haut » : on pousse les fumées vers l'extraction. En aval du foyer, les fumées sont <b>volontairement déstratifiées</b> sur toute la hauteur ; en amont, l'air doit rester clair pour que les pompiers approchent du foyer (objectif des parkings, p. ex. NBN S 21-208-2). Le critère n'est donc pas ASET/RSET mais l'accès des pompiers.</li>
-          <li><b>Vitesse moyenne</b> dans la zone balayée : <code>u = V̇ / (W_b·H)</code>.</li>
-          <li><b>Vitesse critique anti-retour (Kennedy, reprise dans l'annexe de NFPA 502)</b> : <code>u_c = 0,606·(g·H·Qc/(ρ₀·cp·A·T_f))^(1/3)</code>, <code>T_f = Qc/(ρ₀·cp·A·u_c) + T₀</code>, A = W_b·H (Froude critique 4,5, sol plat), résolue par itération.</li>
-          <li><b>Longueur de retour de fumée</b> si u &lt; u_c (ordre de grandeur, forme de Li, Lei et Ingason, 2010) : <code>L_b ≈ 18,5·H·ln(u_c/u)</code>.</li>
-          <li><b>Température en aval</b> (mélange complet) : <code>T₀/T_aval = 1 − Q_net/(ρ₀·V̇·cp·T₀)</code>.</li>
-        </ul>
-        <p><b>Limites</b> : pas de courbe de ventilateur (en réalité le débit baisse quand la dépression augmente) ; couche homogène, pas de mélange au plafond ni d'entraînement par l'air aspiré ; percée modélisée par un simple plafonnement ; pas de panache adossé ou de balcon ; parking traité comme un couloir unidimensionnel (les accélérateurs, les poutres et les rampes ne sont pas modélisés) ; rayonnement, visibilité, toxicité non calculés. Les références de clauses sont à vérifier lors de la validation de l'outil. Ordres de grandeur et tendances seulement.</p>
+        <div class="extra">
+          <h3>Éclairage complémentaire, hors norme belge</h3>
+          <ul>
+            <li><b>NFPA 92</b> (plugholing) : <code>V̇max = 4,16·γ·d^(5/2)·(ΔT/T0)^(1/2)</code>, γ = 0,5 près d'un mur. L'éq. 18 de la NBN s'écrit <code>Vcrit ≈ 6,26·db^(5/2)·(ΔT/T0)^(1/2)·T0/Tc</code>, sans facteur de paroi : elle est plus permissive loin des murs, NFPA 92 plus sévère près des murs. La NBN prime ; NFPA 92 et CEN/TR 12101-5 restent utiles pour les atria (hors champ de la partie 1).</li>
+            <li><b>Kennedy (annexe de NFPA 502)</b> : vitesse critique anti-retour <code>u_c = 0,606·(g·H·Qc/(ρ0·cp·A·T_f))^(1/3)</code>, <code>T_f = Qc/(ρ0·cp·A·u_c) + T0</code>, A = wref·href. Le tableau A.1 joue ce rôle dans la NBN : la vitesse « à froid » exigée garantit en amont la vitesse critique en feu (note du tableau A.1). Le graphique de droite compare les deux, à titre d'illustration.</li>
+            <li><b>Longueur de retour de fumée</b> (forme de Li, Lei et Ingason, 2010) <code>L ≈ 18,5·H·ln(v_requise/v)</code> : sert seulement au dessin quand la vitesse de l'annexe A n'est pas atteinte.</li>
+          </ul>
+        </div>
+        <p><b>Limites</b> : pas de courbe de ventilateur ; couche homogène ; percée modélisée par un plafonnement ; parking traité en une dimension (accélérateurs, poutres, sections de mesure non modélisés) ; rayonnement, visibilité et toxicité non calculés. Ordres de grandeur et vérification des critères de la norme seulement.</p>
       </div>
       <div data-lang="nl" hidden>
-        <h3>Atrium of groot volume: stabiele rooklaag, evacuatiecriterium</h3>
+        <h3>Grote ruimte: NBN S 21-208-1 (1995), stabiele rooklaag</h3>
         <ul>
-          <li><b>Twee zones</b>: een homogene warme laag onder het plafond (massa M, temperatuur T) en verse lucht van 20 °C daaronder. Tijdstap 1 s, expliciete integratie.</li>
-          <li><b>Axisymmetrische pluim (Heskestad, vorm overgenomen in NFPA 92, hoofdstuk 5)</b>, Q<sub>c</sub> = 0,7·Q (kW), z = rookvrije hoogte (m): <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> (kg/s) boven de vlam; <code>ṁ = 0,032·Qc^(3/5)·z</code> als z ≤ L = 0,166·Qc^(2/5).</li>
-          <li><b>Ventilatoren met opgelegd volumedebiet</b>: <code>ṁ_afgevoerd = ρ·V̇</code> met <code>ρ = ρ₀·T₀/T</code> (ideaal gas). Hoe warmer de rooklaag, hoe minder kilogram rook hetzelfde debiet in m³/s meeneemt.</li>
-          <li><b>Plugholing (doorbraak van de rooklaag), criterium van NFPA 92, hoofdstuk 5 (minimaal aantal afzuigmonden)</b>: maximaal debiet per afzuigmond voordat verse lucht van onder de rooklaag erdoorheen wordt aangezogen <code>V̇max = 4,16·γ·d^(5/2)·(ΔT/T₀)^(1/2)</code> (m³/s), of <code>V̇max = 1,33·γ·d^(5/2)·(g·ΔT/T₀)^(1/2)</code>, d = dikte van de rooklaag onder de afzuigmond (m), ΔT = T − T₀, γ = 1 voor een afzuigmond in het plafond op meer dan twee diameters van een wand, anders 0,5. In massa: <code>ṁcrit = 1,33·γ·ρ₀·(g·ΔT·T₀)^(1/2)·d^(5/2)/T</code>; CEN/TR 12101-5 hanteert een criterium van dezelfde vorm (kritisch Froudegetal) met eigen coëfficiënten. NFPA 92 beveelt ook d/D ≥ 2 aan (D = diameter van de afzuigmond).</li>
-          <li><b>Model van de doorbraak</b>: elke afzuigmond voert ten hoogste V̇max rook af; de rest van zijn debiet is verse lucht die door de rooklaag wordt aangezogen (didactische vereenvoudiging).</li>
-          <li><b>Balans van de rooklaag</b>: <code>dM/dt = ṁ_pluim − ṁ_rook</code>; <code>dV/dt = ṁ_p/ρ₀ + Q_net/(cp·ρ₀·T₀) − V̇_rook</code>, Q_net = Qc·(1 − wandverliezen); T = ρ₀·T₀·V/M.</li>
-          <li><b>Criterium</b>: ASET = ogenblik waarop de rookvrije hoogte de hoogte van de personen bereikt; GROEN als ASET ≥ RSET, geen doorbraak in stationaire toestand (einde van de simulatie) en de deur te openen is.</li>
+          <li><b>Toepassingsgebied</b>: grote ruimten zonder verdiepingen voor industrieel of commercieel gebruik, rookcompartimenten van ten hoogste 2 000 m² (§ 1.2, § 7.2) en ten hoogste 60 m lang (§ 7.3). Atria, winkelgalerijen met verdiepingen en mezzanines zonder afzuiging eronder vallen erbuiten (§ 1.2): zie daarvoor de aanvullende toelichting hieronder.</li>
+          <li><b>Brandhaard</b> (§ 4, § 5, § 9): vierkant met zijde a ≥ 3 m (§ 4.1.2), <code>Wf = 4·a</code>, <code>Af = a²</code>, afmetingen volgens de gebruikscategorie (§ 4, tabel 3); <code>qf = 500 kW/m²</code> bij mechanische ventilatie als de brandstoffen onbekend zijn (§ 5.1); convectieve stroom <code>Qf = α·qf·Af</code> (vgl. 8), α = 0,8 in het algemeen, 0,5 voor gesprinklerde hoge opslag.</li>
+          <li><b>Rookmassadebiet</b> (§ 8, vgl. 7): <code>Mf = 0,188·Wf·Y^(3/2)</code> (kg/s), Y = rookvrije hoogte.</li>
+          <li><b>Temperatuur</b> (§ 10, vgl. 9 tot 12): <code>θc = Qf/Mf</code>, <code>tc = t0 + θc</code> (t0 gewoonlijk 15 °C), <code>Tc = T0 + θc</code>, <code>T0 = t0 + 273</code>. tc ≤ 300 °C (gevaar voor flashover).</li>
+          <li><b>Rookvrije hoogte</b> (§ 6.1): Y ≥ 3 m; rookschermen tot 0,5 m onder de berekende laag (§ 7.4).</li>
+          <li><b>Af te voeren debiet</b> (§ 12.1, vgl. 16): <code>V = (Mf/ρ0)·(Tc/T0)</code> (m³/s), ρ0 = 1,225 kg/m³ bij 15 °C (§ 11.1). Gesprinklerde ruimte: <code>Tc = (ts + t0 + θc)/2 + 273</code> (vgl. 17).</li>
+          <li><b>Plugholing</b> (§ 12.2, vgl. 18): kritisch debiet per afzuigpunt <code>Vcrit = (2/Tc)·[g·db⁵·(Tc − T0)·T0]^(1/2)</code> (m³/s), <code>db = hc − Y</code>; aantal punten <code>N ≥ V/Vcrit</code>, gelijkmatig verdeeld.</li>
+          <li><b>Luchttoevoer</b> (§ 12.3): snelheid ≤ 5 m/s, dus bij natuurlijke toevoer <code>Ai·Ci ≥ V/5</code> (vgl. 19); bij mechanische toevoer toegevoerd massadebiet ≥ afgevoerd massadebiet.</li>
+          <li><b>Inwerkingtreding</b> ≤ 60 s na detectie of bediening (§ 17.1.1); werking gedurende ½ h bij de berekende temperatuur, minstens 300 °C voor de kanalen (§ 12.1).</li>
+          <li><b>Geanimeerde simulatie en criterium</b>: twee zones, zelfde rookdebiet (vgl. 7) en zelfde energiebalans zonder wandverliezen (in lijn met vgl. 9); in stationaire toestand geeft ze vgl. 16 terug (<code>Mf = ρ0·V − Qf/T0</code>). Een afzuigpunt voert ten hoogste Vcrit rook af, de rest is verse lucht (doorbraak). Een empirische berekening veronderstelt dat de stationaire toestand blijft duren: het criterium is de <b>stabilisatie</b> van de rooklaag boven Y (variatie ≤ max(5 cm ; 1 % van hc) gedurende minstens de laatste 2 minuten en 20 % van de gesimuleerde duur). De curve toont de werkelijkheid in de tijd (opstart, tijdelijke daling, stabilisatietijd, ter informatie getoond).</li>
+          <li><b>CEN/TR 12101-5 (aanvulling, de NBN primeert)</b>: vgl. 7 heeft de vorm van vgl. B.2 (Ce = 0,19), geldig voor een grote vuurhaard, Y ≤ 10·√Af (B.1); vgl. 16 komt overeen met F.5; doorbraak wordt behandeld in F.6 (F.9 dicht bij een wand, F.10 ver van een wand, volgens de afmeting van de mond, N ≥ Ml/Mcrit in F.11). Voor het geval « Grote ruimte, goed gedimensioneerd » geeft F.9 (gelezen met ρamb, dat in de gedrukte vergelijking ontbreekt) ongeveer 19 m³/s per punt bij de temperatuur van de rooklaag, tegenover 17,4 m³/s volgens vgl. 18: zelfde grootteorde, de NBN is iets strenger. De regels « TE VERANTWOORDEN » in het oordeel nemen aanbevelingen van het TR over waar de NBN niets zegt (rooklaag ≥ 20 K, 6.6.2.5; + 0,5 m onder 50 K, 6.2.2 f; dikte ≥ 1/10 van hc, 6.6.2.10; geldigheid B.1). Verschillen NBN / TR: rookcompartiment ≤ 2 000 m² (§ 7.2) tegenover 2 600 m² bij mechanische afzuiging (6.6.2.7); tc ≤ 300 °C (§ 10) tegenover 550 °C (6.6.2.2); rookschermen db + 0,5 m (§ 7.4) tegenover + 0,1 m (6.6.2.13); sprinklers: vgl. 17 (gemiddelde tussen ts en tc) komt overeen met de optie « gemiddelde » van het TR (F.1), dat ook toelaat de afkoeling te negeren; 5 m/s aan de luchttoevoer (§ 12.3; 6.8.2.11) en 100 N aan de deuren (6.8.2.12) identiek.</li>
+          <li><b>Deuren</b>: deel 1 legt geen drempel vast; de tool past die van NBN S 21-208-2, § 5.7.1 toe (60 Pa, 100 N). Kracht berekend volgens NFPA 92: <code>F = F_deurdranger + W·A·|Δp|/(2·(W − 0,07))</code>; onderdruk via Bernoulli aan de luchttoevoer <code>ṁ = Ci·(Ai + A_lekken)·√(2·ρ0·|Δp|)</code>.</li>
         </ul>
-        <h3>Compensatielucht, onderdruk en deuren (beide modi)</h3>
+        <h3>Gesloten parkeergebouw: NBN S 21-208-2 (2014), horizontale mechanische ventilatie</h3>
         <ul>
-          <li><b>Bernoulli aan de luchttoevoer</b>: <code>ṁ_natuurlijk = Ci·(Ai + A_lekken)·√(2·ρ₀·|Δp|)</code> met <code>ṁ_natuurlijk = totaal afgevoerd ṁ − ρ₀·V̇_mechanisch</code> (quasi-statisch, uitzetting van de lucht verwaarloosd). Het volume staat in onderdruk Δp &lt; 0; een mechanische toevoer groter dan de afvoer zet het in overdruk.</li>
-          <li><b>Openingskracht van een deur</b> (rekenmethode voor deurkrachten uit NFPA 92): <code>F = F_deurdranger + W·A_deur·|Δp| / (2·(W − e))</code>, W breedte van het deurblad, A zijn oppervlakte, e = 0,07 m (klink). Voorbeeldgrenzen: 100 N aan de klink (EN 12101-6, drukverschilsystemen), 133 N (NFPA 101, in beweging brengen); alarmdrempel Δp = 60 Pa, instelbare voorbeeldwaarde.</li>
-          <li><b>Snelheid aan de luchttoevoer</b>: <code>v = ṁ_natuurlijk/(ρ₀·Ai)</code>. NFPA 92 beperkt de snelheid van de compensatielucht die de pluim bereikt (orde van 1 m/s): een hoge snelheid verstoort de pluim en de rooklaag.</li>
+          <li><b>Ontwerpopties</b> (§ 4): optie 1, verticale rookafvoer (Y ≥ 3,5 m zonder sprinklers, 2,5 m met, § 6.2; rookcompartimenten ≤ 2 000 m² natuurlijk, 2 600 m² mechanisch, 60 m lang, § 6.3; berekening volgens deel 1); optie 2, horizontale mechanische ventilatie (§ 7): dat is deze modus, type-oplossing van bijlage A (normatief).</li>
+          <li><b>Doel</b> (§ 1, § 3.8, § 5.2, § 7.1): een rookvrije toegang behouden vanaf de openbare weg tot nabij de brandhaard, bij voorkeur via de helling, met de verse lucht in de rug. Stroomafwaarts vult de rook de volle hoogte: dat is de bedoeling. Het is geen evacuatiecriterium (noot bij § 1).</li>
+          <li><b>Brandhaard</b> (§ 5.6, tabel 2): 8 MW zonder sprinklers of gesprinklerd zonder vloerhelling, 6 MW gesprinklerd met vloerhelling; convectieve stroom <code>Qc = (1 − 0,34)·Qt</code> (bijlage B.3.1, informatief).</li>
+          <li><b>RWA-zone</b> (A.2, A.3): S ≤ 1 000 m², <code>wref = S/d ≤ 20 m</code>, <code>d ≥ 0,6·D</code>, het volledige debiet door de zone geforceerd (wanden of schermen).</li>
+          <li><b>Ontwerpdebiet</b> (A.3): <code>Qd = max(Qmin ; Qref ; Qin)</code> met Qmin = 120 000 m³/h (100 000 m³/h gesprinklerd met vloerhelling), <code>Qref = vref·wref·href</code>, <code>Qin = vin·win·hin</code>; vref en vin volgens tabel A.1 in functie van de breedte (wref of win) en het sprinklergeval (gebruikte waarde getoond).</li>
+          <li><b>Oplevering</b> (A.3, A.4): aan de luchtinlaat koud gemeten snelheid per sectie van ten hoogste 6 m ≥ vin in elke sectie, en som van de debieten ≥ Qd. De tool neemt een uniforme snelheid aan: <code>v = V̇/(win·hin)</code>.</li>
+          <li><b>Stroomafwaarts</b> (A.3): afstand van elk punt van de zone tot de verst gelegen actieve afzuigmond ≤ 200 m.</li>
+          <li><b>Helling</b> (§ 5.2): als ze ook nooduitgang is, luchtsnelheid ≤ 5 m/s.</li>
+          <li><b>Deuren</b> (§ 5.7.1): Δp ≤ 60 Pa en kracht ≤ 100 N aan de klink, koud gemeten.</li>
+          <li><b>Mechanische toevoer</b> (§ 5.4): het parkeergebouw blijft in onderdruk: toegevoerd massadebiet &lt; afgevoerd massadebiet bij maximaal vermogen. Afgevoerd massadebiet bij brand voor een ventilator met vast volumedebiet: <code>ṁ = ρ0·V̇ − Qc/(cp·T0)</code>.</li>
+          <li><b>Tijdspanne</b> (§ 7.3): rookafvoer ten vroegste 2 min na activering van het scenario in regime (vluchttijd), stuwkrachteenheden daarna, volledig systeem binnen 5 min geconfigureerd.</li>
+          <li><b>Wind</b> (§ 7.4): uitlaat in een dakzone met overdruk: bijkomend drukverlies van 80 Pa voor de extractoren. <b>Ventilatoren</b> F300, F200 met sprinklers (§ 5.9.4, tabel 3); stroomafwaartse mengtemperatuur getoond: <code>T = T0 + Qc/(ṁ·cp)</code>.</li>
+          <li><b>CFD-alternatief</b> (§ 7.2, bijlage B): rookvrije toegang tot 15 m van de brandhaard over minstens 5 m breedte, concentratie ≤ 0,02 g/m³ onder 2 m; hier niet berekend.</li>
         </ul>
-        <h3>Parkeergarage: langsventilatie, criterium brandweerinzet</h3>
-        <ul>
-          <li>Een parkeergarage wordt niet « langs boven » ontrookt: de rook wordt naar de afzuiging geduwd. Stroomafwaarts van de brand wordt de rook <b>bewust gedestratificeerd</b> over de volle hoogte; stroomopwaarts moet de lucht helder blijven zodat de brandweer de brand kan naderen (doel bij parkeergarages, bv. NBN S 21-208-2). Het criterium is dus niet ASET/RSET maar de toegang voor de brandweer.</li>
-          <li><b>Gemiddelde snelheid</b> in de doorstroomde zone: <code>u = V̇ / (W_b·H)</code>.</li>
-          <li><b>Kritische snelheid tegen terugstroming (Kennedy, overgenomen in de bijlage van NFPA 502)</b>: <code>u_c = 0,606·(g·H·Qc/(ρ₀·cp·A·T_f))^(1/3)</code>, <code>T_f = Qc/(ρ₀·cp·A·u_c) + T₀</code>, A = W_b·H (kritisch Froudegetal 4,5, vlakke vloer), iteratief opgelost.</li>
-          <li><b>Lengte van de terugstroming</b> als u &lt; u_c (grootteorde, vorm van Li, Lei en Ingason, 2010): <code>L_b ≈ 18,5·H·ln(u_c/u)</code>.</li>
-          <li><b>Temperatuur stroomafwaarts</b> (volledige menging): <code>T₀/T_afw = 1 − Q_net/(ρ₀·V̇·cp·T₀)</code>.</li>
-        </ul>
-        <p><b>Beperkingen</b>: geen ventilatorkarakteristiek (in werkelijkheid daalt het debiet als de onderdruk stijgt); homogene rooklaag, geen menging aan het plafond noch meesleuring door de aangezogen lucht; doorbraak gemodelleerd door een eenvoudige begrenzing; geen wand- of balkonpluim; parkeergarage behandeld als een eendimensionale gang (jetventilatoren, balken en hellingen niet gemodelleerd); straling, zichtbaarheid en toxiciteit niet berekend. De verwijzingen naar clausules moeten bij de validatie van de tool worden nagekeken. Enkel grootteordes en tendensen.</p>
+        <div class="extra">
+          <h3>Aanvullende toelichting, buiten de Belgische norm</h3>
+          <ul>
+            <li><b>NFPA 92</b> (plugholing): <code>V̇max = 4,16·γ·d^(5/2)·(ΔT/T0)^(1/2)</code>, γ = 0,5 dicht bij een wand. Vgl. 18 van de NBN wordt <code>Vcrit ≈ 6,26·db^(5/2)·(ΔT/T0)^(1/2)·T0/Tc</code>, zonder wandfactor: ruimer ver van de wanden, NFPA 92 strenger dicht bij een wand. De NBN primeert; NFPA 92 en CEN/TR 12101-5 blijven nuttig voor atria (buiten deel 1).</li>
+            <li><b>Kennedy (bijlage bij NFPA 502)</b>: kritische snelheid tegen terugstroming <code>u_c = 0,606·(g·H·Qc/(ρ0·cp·A·T_f))^(1/3)</code>, <code>T_f = Qc/(ρ0·cp·A·u_c) + T0</code>, A = wref·href. Tabel A.1 speelt die rol in de NBN: de vereiste « koude » snelheid waarborgt stroomopwaarts de kritische snelheid bij brand (noot bij tabel A.1). De grafiek rechts vergelijkt beide, ter illustratie.</li>
+            <li><b>Lengte van de terugstroming</b> (vorm van Li, Lei en Ingason, 2010) <code>L ≈ 18,5·H·ln(v_vereist/v)</code>: dient alleen voor de tekening als de snelheid van bijlage A niet gehaald wordt.</li>
+          </ul>
+        </div>
+        <p><b>Beperkingen</b>: geen ventilatorkarakteristiek; homogene rooklaag; doorbraak gemodelleerd door een begrenzing; parkeergebouw eendimensionaal behandeld (stuwkrachteenheden, balken, meetsecties niet gemodelleerd); straling, zichtbaarheid en toxiciteit niet berekend. Enkel grootteordes en toetsing aan de criteria van de norm.</p>
       </div>
     </section>
   </div>
@@ -334,112 +393,160 @@ svg{display:block;width:100%;height:auto}
 /* ---------- i18n ---------- */
 var I18N = {
  fr:{
-  title:"Désenfumage mécanique", subtitle:"Extraction par ventilateurs : simulation pédagogique à deux zones, atrium ou parking",
+  title:"Désenfumage mécanique", subtitle:"Extraction par ventilateurs selon la NBN S 21-208 : grand espace (partie 1) ou parking fermé (partie 2)",
   q629:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
-  scenarios:"Scénarios préréglés", scGood:"Bien dimensionné", scPlug:"Plugholing : une seule grosse bouche", scInlet:"Amenée d'air trop petite (dépression, portes)", scPark:"Parking : balayage (comparaison)",
-  controls:"Paramètres", mode:"Mode", modeAtrium:"Atrium (couche stable)", modeParking:"Parking (balayage)",
-  lVf:"Débit des ventilateurs (volumique)", hVf:"Débit imposé par les ventilateurs, en m³/s aux conditions de la bouche",
-  lN:"Nombre de bouches d'extraction", hN:"Le débit est réparti entre les bouches en plafond", hNpark:"Sans objet en parking : les fumées sont déstratifiées volontairement",
-  lAi:"Amenée d'air naturelle : surface géométrique", hAi:"Ouvertures basses d'air de compensation",
-  lQ:"Puissance du feu", lH:"Hauteur sous plafond", lGrowth:"Croissance du feu",
-  gNone:"Constante (feu établi dès t = 0)", gSlow:"t² lente (α = 0,0029 kW/s²)", gMedium:"t² moyenne (α = 0,0117 kW/s²)", gFast:"t² rapide (α = 0,0469 kW/s²)",
-  hyp:"Hypothèses (modifiables)", hypVol:"Volume et extraction", lA:"Surface au sol (m²)", lGam:"Position des bouches (γ)", gam1:"Plafond, à plus de 2 D d'un mur (γ = 1)", gam05:"Près d'un mur ou en paroi (γ = 0,5)",
-  lDelay:"Mise en route des ventilateurs (s)", lVface:"Vitesse dans la bouche (m/s)",
-  hypAir:"Air de compensation", lCi:"Ci amenée d'air (coefficient de décharge)", lAleak:"Fuites de l'enveloppe (m²)", lVsup:"Amenée mécanique (m³/s)",
-  hypDoor:"Porte d'évacuation (valeurs d'exemple)", lDW:"Largeur du vantail (m)", lDH:"Hauteur du vantail (m)", lFdc:"Force du ferme-porte (N)", lDpMax:"Seuil d'alerte Δp (Pa)", lFmax:"Force max à la poignée (N)",
-  hypEvac:"Évacuation (atrium)", lHp:"Hauteur des personnes (m)", lRset:"RSET, temps d'évacuation (min)", lDur:"Durée simulée (min)", lChi:"Pertes aux parois (% du convectif)",
-  hypPark:"Parking", lWb:"Largeur balayée (m)", lLp:"Longueur entrée d'air → extraction (m)",
-  hypNote:"Air extérieur 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, part convective 70 %. Feu au sol, panache non adossé. Ventilateurs supposés tenir leur débit quelle que soit la dépression.",
-  simulation:"Simulation", play:"Lecture", pause:"Pause", reset:"Réinitialiser", speed:"Vitesse de simulation", steady:"Régime établi (calcul quasi statique)",
-  section:"Coupe du volume", lgSmoke:"fumée", lgAir:"air frais / débits", lgPerson:"hauteur des personnes", lgDoor:"porte (force d'ouverture)",
-  chartAtrium:"Hauteur libre de fumée en fonction du temps", chartParking:"Vitesse d'air et vitesse critique selon la puissance du feu",
-  chart2Title:"Débit par bouche et débit maximal avant percée", lgVb:"débit demandé par bouche", lgVmax:"débit maximal sans percée (Vmax)", lgPlug:"percée (air frais aspiré)",
+  scenarios:"Scénarios préréglés", scGood:"Grand espace bien dimensionné", scLow:"Débit insuffisant : couche stabilisée trop bas", scPlug:"Plugholing : un seul point d'extraction", scPark:"Parking : annexe A respectée",
+  controls:"Paramètres", mode:"Mode", modeSpace:"Grand espace (partie 1)", modeParking:"Parking (partie 2)",
+  lVf:"Débit des ventilateurs", lVfP:"Débit d'extraction (mesuré à froid)",
+  hVfS:"Débit volumique imposé, aux conditions de la fumée (comparé à V, éq. 16)", hVfP:"Comparé au débit de dimensionnement Qd (annexe A.3)",
+  lN:"Nombre de points d'extraction", hN:"Le débit est réparti entre les points, uniformément dans le canton (§ 12.2)",
+  lAi:"Entrée d'air naturelle : surface libre Ai", hAi:"Ouvertures basses s'ouvrant automatiquement (§ 12.3)",
+  lSide:"Foyer carré : côté a", hSide:"Wf = 4·a, Af = a² ; a ≥ 3 m (§ 4.1.2) ; dimension selon la catégorie d'usage (§ 4)",
+  lHc:"Hauteur sous plafond hc (points d'extraction)", lYreq:"Hauteur libre de fumée visée Y", hYreq:"Au moins 3 m (§ 6.1) ; plus haut si la température dépasse 300 °C",
+  lH:"Hauteur du plafond href", lWin:"Largeur de la baie d'entrée d'air win", hWin:"Entrée d'air de la zone EFC du foyer, de préférence la rampe d'accès (§ 5.2, A.2)",
+  hyp:"Hypothèses (modifiables)", hypFire:"Canton et foyer (NBN S 21-208-1)", lA:"Surface du canton (m²)", lQf:"Puissance surfacique qf (kW/m²)", lAlpha:"Part convective α", alpha08:"0,8 : cas général", alpha05:"0,5 : stockage en hauteur sprinklé",
+  lSpr:"Sprinklers (correction de Tc, éq. 17)", no:"non", yes:"oui", lTs:"Température des sprinklers ts (°C)", lDur:"Durée simulée (min)",
+  hypPark:"Zone EFC (NBN S 21-208-2, annexe A)", lSprP:"Sprinklers et pentes de sol (§ 5.6)", sprNo:"Sans sprinklers, ou sprinklé sans pente : 8 MW", sprSlope:"Sprinklé avec pentes de sol : 6 MW",
+  lS:"Surface de la zone EFC S (m²)", lDd:"Distance d entrée → sortie d'air (m)", lDD:"Distance D entre les points les plus éloignés (m)", lHin:"Hauteur libre de la baie d'entrée hin (m)", lLext:"Distance jusqu'à la bouche la plus éloignée (m)", lRamp:"Rampe d'entrée aussi sortie de secours",
+  hypAir:"Air, mise en route", lT0:"Température ambiante t0 (°C)", lDelay:"Mise en fonctionnement (s)", lDelayP:"Extraction en régime après activation (s)", lCi:"Ci de l'entrée d'air", lAleak:"Fuites de l'enveloppe (m²)", lVsup:"Amenée mécanique (m³/s)",
+  hypDoor:"Porte de sortie de secours", lDW:"Largeur du vantail (m)", lDH:"Hauteur du vantail (m)", lFdc:"Force du ferme-porte (N)", lDpMax:"Seuil Δp (Pa)", lFmax:"Force max à la poignée (N)",
+  hypNote:"ρ₀ = 1,225 kg/m³ à 15 °C, corrigée pour t0 ; T0 = t0 + 273 K ; cp = 1 kJ/kg·K (implicite dans l'éq. 9). Ventilateurs supposés tenir leur débit quelle que soit la dépression. Seuils de porte : 60 Pa et 100 N (NBN S 21-208-2, § 5.7.1).",
+  simulation:"Simulation", play:"Lecture", pause:"Pause", reset:"Réinitialiser", speed:"Vitesse de simulation", steady:"Régime établi (calcul de l'annexe A)",
+  section:"Coupe du volume", lgSmoke:"fumée", lgAir:"air frais / débits", lgPerson:"hauteur libre visée Y", lgDoor:"porte (force d'ouverture)",
+  chartSpace:"Hauteur libre de fumée en fonction du temps", chartParking:"Débits de dimensionnement de l'annexe A (m³/h)",
+  chart2Space:"Débit par point et débit critique Vcrit (éq. 18)", chart2Park:"Éclairage complémentaire, hors NBN : vitesse critique de Kennedy",
+  lgVb:"débit par point d'extraction", lgVmax:"débit critique Vcrit (éq. 18)", lgPlug:"percée (air frais aspiré)",
+  extraNote:"Illustration seulement : le critère de la norme belge est la vitesse « à froid » du tableau A.1 (vérifiée dans le verdict), pas la courbe de Kennedy.",
+  designSpace:"Dimensionnement NBN S 21-208-1 au niveau Y = {y} m", designPark:"Dimensionnement NBN S 21-208-2, annexe A",
   tubTitle:"L'analogie de la baignoire", model:"Modèle, formules et limites",
-  tubOk:"Une baignoire qui se vide : tant que l'eau est profonde, elle s'écoule calmement par la bonde. Ici, c'est la même chose à l'envers : la fumée « flotte » sous le plafond et la bouche est sa bonde. Couche épaisse et débit raisonnable : la bouche n'avale que de la fumée.",
-  tubBad:"Quand il ne reste que quelques centimètres d'eau, un vortex se forme à la bonde et avale de l'air en gargouillant. La bouche fait pareil : la couche est trop mince pour son débit, elle la perce et aspire l'air frais du dessous. Le ventilateur tourne, mais une partie de son débit ne sert à rien. Remède : plus de bouches plus petites, pas une plus grosse.",
-  tubPark:"En parking, il n'y a pas de couche à préserver : le balayage mélange volontairement les fumées sur toute la hauteur en aval du foyer. L'analogie de la baignoire et le plugholing ne s'appliquent pas.",
+  tubOk:"Une baignoire qui se vide : tant que l'eau est profonde, elle s'écoule calmement par la bonde. Ici, c'est la même chose à l'envers : la fumée « flotte » sous le plafond et le point d'extraction est sa bonde. Couche épaisse et débit raisonnable : le point n'avale que de la fumée.",
+  tubBad:"Quand il ne reste que quelques centimètres d'eau, un vortex se forme à la bonde et avale de l'air en gargouillant. Le point d'extraction fait pareil : la couche est trop mince pour son débit (au-delà de Vcrit, éq. 18), il la perce et aspire l'air frais du dessous. Remède : plus de points, chacun sous Vcrit.",
+  tubPark:"En parking (option 2), il n'y a pas de couche à préserver : le balayage mélange volontairement les fumées sur toute la hauteur en aval du foyer. L'analogie de la baignoire et le plugholing ne s'appliquent pas.",
   tubDesc:"Baignoire : épaisseur d'eau {d}, {s}.", tubCalm:"écoulement calme", tubVortex:"vortex et air aspiré",
   bath:"bonde", water:"eau", vortex:"vortex",
-  okA:"VERT : désenfumage efficace", badA:"ROUGE : objectif non atteint", okP:"VERT : accès des pompiers possible par l'amont", badP:"ROUGE : accès des pompiers compromis",
-  cAset:"ASET {a} ≥ RSET {r}", cAsetBad:"ASET {a} < RSET {r}",
-  cPlugOk:"Pas de percée en régime établi : {vb} m³/s par bouche ≤ Vmax {vm} m³/s", cPlugBad:"Percée en régime établi : {vb} m³/s par bouche > Vmax {vm} m³/s, {pa} % du débit est de l'air frais",
-  cDoorOk:"Portes ouvrables : Δp {dp} Pa, force {f} N", cDoorBad:"Porte difficile ou impossible à ouvrir : Δp {dp} Pa, force {f} N (seuils {dpm} Pa / {fm} N)",
-  cVcOk:"Pas de retour de fumée : u = {u} m/s ≥ u_c = {uc} m/s", cVcBad:"Retour de fumée en amont : u = {u} m/s < u_c = {uc} m/s, sur environ {lb} m",
+  okA:"VERT : critères de la NBN S 21-208-1 respectés", badA:"ROUGE : au moins un critère de la NBN S 21-208-1 non respecté", okP:"VERT : accès libre de fumée selon l'annexe A de la NBN S 21-208-2", badP:"ROUGE : annexe A de la NBN S 21-208-2 non respectée",
+  cFlow:"Débit installé {v} m³/s ≥ V = {vr} m³/s", cFlowBad:"Débit installé {v} m³/s < V = {vr} m³/s (couche stabilisée à Y ≈ {ys} m)",
+  cY:"Hauteur libre visée Y = {y} m ≥ 3 m", cYBad:"Hauteur libre visée Y = {y} m < 3 m",
+  cTemp:"Température de la couche tc = {tc} °C ≤ 300 °C", cTempBad:"Température de la couche tc = {tc} °C > 300 °C : relever Y",
+  cCrit:"Débit par point {vb} m³/s ≤ Vcrit = {vc} m³/s ({n} points, minimum {nm})", cCritBad:"Débit par point {vb} m³/s > Vcrit = {vc} m³/s : percée ; prévoir au moins {nm} points",
+  cInlet:"Entrée d'air : Ai·Ci = {a} m² ≥ V/5 = {am} m² (vitesse ≤ 5 m/s)", cInletBad:"Entrée d'air : Ai·Ci = {a} m² < V/5 = {am} m² (vitesse > 5 m/s)",
+  cMech:"Amenée mécanique {ms} kg/s ≥ débit massique extrait {me} kg/s", cMechBad:"Amenée mécanique {ms} kg/s < débit massique extrait {me} kg/s",
+  cStart:"Mise en fonctionnement {d} s ≤ 60 s", cStartBad:"Mise en fonctionnement {d} s > 60 s",
+  cArea:"Canton {a} m² ≤ 2 000 m²", cAreaBad:"Canton {a} m² > 2 000 m² : subdiviser",
+  cDoorOk:"Portes ouvrables : Δp {dp} Pa, force {f} N", cDoorBad:"Porte difficile à ouvrir : Δp {dp} Pa, force {f} N (seuils {dpm} Pa / {fm} N)",
+  cZone:"Zone EFC {s} m² ≤ 1 000 m², wref = {w} m ≤ 20 m", cZoneBad:"Zone EFC {s} m² ou wref = {w} m trop grande (≤ 1 000 m², ≤ 20 m)",
+  cDD:"d/D = {r} ≥ 0,6 (balayage de toute la zone)", cDDBad:"d/D = {r} < 0,6 : fermer les baies mal placées par des écrans",
+  cQd:"Débit {v} m³/h ≥ Qd = {qd} m³/h ({k})", cQdBad:"Débit {v} m³/h < Qd = {qd} m³/h ({k})",
+  cVin:"Vitesse à l'entrée d'air {v} m/s ≥ vin = {vr} m/s (largeur {w} m)", cVinBad:"Vitesse à l'entrée d'air {v} m/s < vin = {vr} m/s : retour de fumée vers l'accès",
+  cRamp:"Rampe de secours : {v} m/s ≤ 5 m/s", cRampBad:"Rampe de secours : {v} m/s > 5 m/s, évacuation trop difficile",
+  cDist:"Distance jusqu'à la bouche la plus éloignée {l} m ≤ 200 m", cDistBad:"Distance jusqu'à la bouche la plus éloignée {l} m > 200 m",
+  cDep:"Parking en dépression : pulsion {ms} kg/s < extraction en feu {me} kg/s", cDepBad:"Pulsion {ms} kg/s ≥ extraction en feu {me} kg/s : plus de dépression",
+  cTime:"Extraction en régime à {d} s : entre 2 et 5 min après l'activation", cTimeBad:"Extraction en régime à {d} s : hors de la plage 2 à 5 min",
   cNoFan:"Aucun débit d'extraction",
-  okTextA:"La couche reste au-dessus des personnes pendant l'évacuation, sans percée, et les portes s'ouvrent.",
-  badTextA:"Au moins un critère n'est pas respecté : voir la liste.",
-  okTextP:"L'amont du foyer reste clair : les pompiers peuvent approcher du feu. En aval, la fumée occupe toute la hauteur : c'est voulu. L'évacuation (ASET/RSET) n'est pas le critère de ce mode.",
-  badTextP:"La fumée remonte vers l'amont sous le plafond, ou les portes ne s'ouvrent plus : l'approche des pompiers est compromise.",
-  plugNow:"Percée en cours (t = {t}) : la bouche aspire {pa} % d'air frais. Comme le vortex à la bonde d'une baignoire presque vide.",
-  plugEarly:"Au démarrage, tant que la couche est mince, les bouches aspirent surtout de l'air : c'est normal. Seul le régime établi compte pour le verdict.",
-  notReached:"non atteint en {d} min", time:"Temps", min:"min",
-  rQ:"Puissance du feu", rZ:"Hauteur libre de fumée", rT:"Température de la couche", rP:"Débit du panache", rVf:"Débit des ventilateurs", rMs:"Fumée extraite (masse)", rMsMax:"si la fumée était à 20 °C",
-  rVb:"Débit par bouche", rVmax:"Vmax par bouche (percée)", rAirPct:"Part d'air frais aspiré", rDp:"Pression intérieure", rF:"Force d'ouverture de porte", rVin:"Vitesse à l'amenée d'air", rDD:"Rapport d/D",
-  rU:"Vitesse d'air moyenne u", rUc:"Vitesse critique u_c", rLb:"Retour de fumée (amont)", rTd:"Température en aval", rMout:"Débit massique extrait",
-  axT:"temps (min)", axZ:"hauteur libre (m)", axQ:"puissance du feu (MW)", axU:"vitesse (m/s)", axV:"débit par bouche (m³/s)",
-  persons:"personnes", fire:"feu", inlet:"amenée d'air", fan:"ventilateur", door:"porte", plug:"percée", mech:"amenée méc.",
-  upstream:"amont : air clair", downstream:"aval : fumées déstratifiées", firefighters:"pompiers", backlayer:"retour de fumée", notScale:"échelle verticale dilatée",
-  depr:"dépression", overp:"surpression",
-  roomDescA:"Coupe à t = {t} : couche de fumée jusqu'à {z} m du sol, {n} bouches, {vf} m³/s extraits, pression intérieure {dp} Pa.",
-  roomDescP:"Coupe longitudinale du parking : vitesse d'air {u} m/s, vitesse critique {uc} m/s, retour de fumée {lb} m.",
-  chartDescA:"Courbe de la hauteur libre de fumée ; personnes à {hp} m ; RSET {r} ; ASET {a}.",
-  chartDescP:"Vitesse critique en fonction de la puissance du feu, comparée à la vitesse d'air {u} m/s.",
-  chart2Desc:"Débit par bouche {vb} m³/s comparé au débit maximal avant percée, en fonction du temps.",
-  chart2Park:"Sans objet en parking (fumées déstratifiées).", ucCurve:"u_c (Kennedy)", uLine:"u", noBackl:"pas de retour"
+  cStab:"Couche stabilisée à {ys} m ≥ Y visé {y} m (régime établi vers {ts}, information)", cStabLow:"Couche stabilisée à {ys} m < Y visé {y} m", cStabMove:"Couche non stabilisée après {d} min ({dz} m sur les {w} dernières minutes) : pas de régime établi",
+  cTrB1:"CEN/TR 12101-5 : panache de grand foyer (éq. 7 = B.2) valable si Y = {y} m ≤ 10·a = {l} m", cTr20:"CEN/TR 12101-5 : échauffement de la couche {th} K ≥ 20 K (couche stable)", cTr50:"CEN/TR 12101-5 : si l'échauffement ({th} K) est < 50 K, Y ≥ 3 + 0,5 m (Y = {y} m)", cTr10:"CEN/TR 12101-5 : épaisseur db = {db} m ≥ 1/10 de hc = {h} m",
+  toJustify:"À JUSTIFIER", stabNone:"pas de régime établi", rTst:"Stabilisation (information)", stabL:"stabilisée",
+  okTextA:"La couche se stabilise au-dessus de la hauteur visée (régime établi), sans percée, à une température admissible, avec assez d'air de compensation. Un calcul empirique suppose que ce régime dure : c'est la stabilisation qui compte. Les lignes « À JUSTIFIER » (CEN/TR 12101-5) ne changent pas le verdict.",
+  badTextA:"Au moins un critère n'est pas respecté : voir la liste et la référence de chaque ligne.",
+  okTextP:"L'accès depuis l'entrée d'air reste libre de fumée, air frais dans le dos. En aval, la fumée occupe toute la hauteur : c'est voulu. L'évacuation n'est pas le critère de ce mode.",
+  badTextP:"L'accès libre de fumée n'est pas garanti selon l'annexe A, ou une condition générale de la norme n'est pas respectée.",
+  plugNow:"Percée en cours (t = {t}) : les points aspirent {pa} % d'air frais. Comme le vortex à la bonde d'une baignoire presque vide.",
+  plugEarly:"Au démarrage, tant que la couche est mince, les points aspirent surtout de l'air : c'est normal. Le verdict porte sur le régime établi.",
+  time:"Temps", min:"min",
+  rQ:"Puissance totale qf·Af", rQc:"Flux convectif", rZ:"Hauteur libre de fumée", rT:"Température de la couche", rP:"Débit massique de fumée Mf", rVf:"Débit des ventilateurs", rMs:"Fumée extraite (masse)",
+  rVb:"Débit par point", rVmax:"Vcrit par point (éq. 18)", rAirPct:"Part d'air frais aspiré", rDp:"Pression intérieure", rF:"Force d'ouverture de porte", rVin:"Vitesse à l'entrée d'air", rYss:"Y en régime établi (simulation)",
+  dQf:"Qf = α·qf·Af (éq. 8)", dMf:"Mf (éq. 7)", dTc:"tc = t0 + Qf/Mf (éq. 9-10)", dTdim:"Tc retenue (éq. 11 ou 17)", dV:"V à extraire (éq. 16)", dVc:"Vcrit à db = {db} m (éq. 18)", dN:"Points minimum V/Vcrit", dAiCi:"Ai·Ci minimum V/5 (éq. 19)", dCurt:"Écrans de fumée (§ 7.4)",
+  pQt:"Foyer-type Qt (§ 5.6)", pQc:"Qc = 0,66·Qt (B.3.1)", pWref:"wref = S/d", pVref:"vref (tableau A.1)", pQref:"Qref = vref·wref·href", pVinR:"vin (tableau A.1)", pQin:"Qin = vin·win·hin", pQmin:"Qmin", pQd:"Qd = max", pVf:"Débit installé",
+  pVcold:"Vitesse à l'entrée, à froid", pVhot:"Vitesse amont en feu (estimée)", pMhot:"Débit massique extrait en feu", pTd:"Température en aval (mélange)", pDD:"d/D", pUc:"Complément : u_c de Kennedy", pUz:"Complément : vitesse dans la zone",
+  axT:"temps (min)", axZ:"hauteur libre (m)", axQ:"puissance totale du foyer (MW)", axU:"vitesse (m/s)", axV:"débit par point (m³/s)", axQh:"débit (milliers de m³/h)",
+  persons:"Y visé", fire:"foyer", inlet:"entrée d'air", fan:"ventilateur", door:"porte", plug:"percée", mech:"amenée méc.",
+  upstream:"amont : air frais", downstream1:"aval :", downstream2:"fumée sur toute la hauteur", firefighters:"pompiers", backlayer:"retour de fumée", notScale:"échelle verticale dilatée",
+  depr:"dépression", overp:"surpression", kQmin:"Qmin", kQref:"Qref", kQin:"Qin",
+  roomDescA:"Coupe à t = {t} : couche de fumée jusqu'à {z} m du sol, {n} points d'extraction, {vf} m³/s extraits, pression intérieure {dp} Pa.",
+  roomDescP:"Coupe longitudinale de la zone EFC : vitesse à l'entrée d'air {u} m/s pour {ur} m/s requis, retour de fumée {lb}.",
+  chartDescA:"Courbe de la hauteur libre de fumée ; hauteur visée {y} m ; régime établi {ys} m.",
+  chartDescP:"Barres Qmin, Qref, Qin et Qd comparées au débit installé {v} m³/h.",
+  chart2Desc:"Débit par point {vb} m³/s comparé au débit critique de l'éq. 18, en fonction du temps.",
+  chart2DescP:"Vitesse critique de Kennedy en fonction de la puissance du foyer, comparée à la vitesse dans la zone {u} m/s.",
+  ucCurve:"u_c (Kennedy)", uLine:"u zone", noBackl:"aucun", vreqLine:"vref (A.1)"
  },
  nl:{
-  title:"Mechanische rookafvoer", subtitle:"Afzuiging met ventilatoren: didactische tweezonesimulatie, atrium of parkeergarage",
+  title:"Mechanische rookafvoer", subtitle:"Afzuiging met ventilatoren volgens NBN S 21-208: grote ruimte (deel 1) of gesloten parkeergebouw (deel 2)",
   q629:"Didactisch hulpmiddel / hulp bij tegenberekening: het resultaat gaat niet in een verslag zonder validatie van de tool (Q-6.2.9).",
-  scenarios:"Vooraf ingestelde scenario's", scGood:"Goed gedimensioneerd", scPlug:"Plugholing: één grote afzuigmond", scInlet:"Luchttoevoer te klein (onderdruk, deuren)", scPark:"Parkeergarage: langsventilatie (vergelijking)",
-  controls:"Parameters", mode:"Modus", modeAtrium:"Atrium (stabiele laag)", modeParking:"Parkeergarage (langsventilatie)",
-  lVf:"Debiet van de ventilatoren (volume)", hVf:"Door de ventilatoren opgelegd debiet, in m³/s bij de toestand aan de afzuigmond",
-  lN:"Aantal afzuigmonden", hN:"Het debiet wordt verdeeld over de afzuigmonden in het plafond", hNpark:"Niet van toepassing in een parkeergarage: de rook wordt bewust gedestratificeerd",
-  lAi:"Natuurlijke luchttoevoer: geometrische oppervlakte", hAi:"Lage openingen voor compensatielucht",
-  lQ:"Brandvermogen", lH:"Plafondhoogte", lGrowth:"Brandgroei",
-  gNone:"Constant (volledig ontwikkeld vanaf t = 0)", gSlow:"t² traag (α = 0,0029 kW/s²)", gMedium:"t² gemiddeld (α = 0,0117 kW/s²)", gFast:"t² snel (α = 0,0469 kW/s²)",
-  hyp:"Aannames (aanpasbaar)", hypVol:"Volume en afzuiging", lA:"Vloeroppervlakte (m²)", lGam:"Plaats van de afzuigmonden (γ)", gam1:"Plafond, op meer dan 2 D van een wand (γ = 1)", gam05:"Dicht bij een wand of in een wand (γ = 0,5)",
-  lDelay:"Opstarttijd van de ventilatoren (s)", lVface:"Snelheid in de afzuigmond (m/s)",
-  hypAir:"Compensatielucht", lCi:"Ci luchttoevoer (afvoercoëfficiënt)", lAleak:"Lekken van de gebouwschil (m²)", lVsup:"Mechanische toevoer (m³/s)",
-  hypDoor:"Evacuatiedeur (voorbeeldwaarden)", lDW:"Breedte van het deurblad (m)", lDH:"Hoogte van het deurblad (m)", lFdc:"Kracht van de deurdranger (N)", lDpMax:"Alarmdrempel Δp (Pa)", lFmax:"Max. kracht aan de klink (N)",
-  hypEvac:"Evacuatie (atrium)", lHp:"Hoogte van de personen (m)", lRset:"RSET, evacuatietijd (min)", lDur:"Gesimuleerde duur (min)", lChi:"Wandverliezen (% van convectief)",
-  hypPark:"Parkeergarage", lWb:"Doorstroomde breedte (m)", lLp:"Lengte luchttoevoer → afzuiging (m)",
-  hypNote:"Buitenlucht 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, convectief aandeel 70 %. Brand op de vloer, vrije pluim. De ventilatoren houden hun debiet aan, ongeacht de onderdruk.",
-  simulation:"Simulatie", play:"Afspelen", pause:"Pauze", reset:"Opnieuw", speed:"Simulatiesnelheid", steady:"Stationaire toestand (quasi-statische berekening)",
-  section:"Doorsnede van de ruimte", lgSmoke:"rook", lgAir:"verse lucht / debieten", lgPerson:"hoogte van de personen", lgDoor:"deur (openingskracht)",
-  chartAtrium:"Rookvrije hoogte in functie van de tijd", chartParking:"Luchtsnelheid en kritische snelheid in functie van het brandvermogen",
-  chart2Title:"Debiet per afzuigmond en maximaal debiet vóór doorbraak", lgVb:"gevraagd debiet per afzuigmond", lgVmax:"maximaal debiet zonder doorbraak (Vmax)", lgPlug:"doorbraak (verse lucht aangezogen)",
+  scenarios:"Vooraf ingestelde scenario's", scGood:"Grote ruimte, goed gedimensioneerd", scLow:"Debiet te klein: rooklaag te laag gestabiliseerd", scPlug:"Plugholing: één enkel afzuigpunt", scPark:"Parkeergebouw: bijlage A nageleefd",
+  controls:"Parameters", mode:"Modus", modeSpace:"Grote ruimte (deel 1)", modeParking:"Parkeergebouw (deel 2)",
+  lVf:"Debiet van de ventilatoren", lVfP:"Afzuigdebiet (koud gemeten)",
+  hVfS:"Opgelegd volumedebiet, bij de toestand van de rook (vergeleken met V, vgl. 16)", hVfP:"Vergeleken met het ontwerpdebiet Qd (bijlage A.3)",
+  lN:"Aantal afzuigpunten", hN:"Het debiet wordt over de punten verdeeld, gelijkmatig in het rookcompartiment (§ 12.2)",
+  lAi:"Natuurlijke luchttoevoer: vrije oppervlakte Ai", hAi:"Lage openingen die automatisch openen (§ 12.3)",
+  lSide:"Vierkante brandhaard: zijde a", hSide:"Wf = 4·a, Af = a²; a ≥ 3 m (§ 4.1.2); afmeting volgens de gebruikscategorie (§ 4)",
+  lHc:"Plafondhoogte hc (afzuigpunten)", lYreq:"Beoogde rookvrije hoogte Y", hYreq:"Minstens 3 m (§ 6.1); hoger als de temperatuur boven 300 °C komt",
+  lH:"Plafondhoogte href", lWin:"Breedte van de luchtinlaatmond win", hWin:"Luchtinlaat van de RWA-zone van de brandhaard, bij voorkeur de toegangshelling (§ 5.2, A.2)",
+  hyp:"Aannames (aanpasbaar)", hypFire:"Rookcompartiment en brandhaard (NBN S 21-208-1)", lA:"Oppervlakte van het rookcompartiment (m²)", lQf:"Oppervlaktevermogen qf (kW/m²)", lAlpha:"Convectief aandeel α", alpha08:"0,8: algemeen geval", alpha05:"0,5: gesprinklerde hoge opslag",
+  lSpr:"Sprinklers (correctie van Tc, vgl. 17)", no:"nee", yes:"ja", lTs:"Sprinklertemperatuur ts (°C)", lDur:"Gesimuleerde duur (min)",
+  hypPark:"RWA-zone (NBN S 21-208-2, bijlage A)", lSprP:"Sprinklers en vloerhelling (§ 5.6)", sprNo:"Zonder sprinklers, of gesprinklerd zonder helling: 8 MW", sprSlope:"Gesprinklerd met vloerhelling: 6 MW",
+  lS:"Oppervlakte van de RWA-zone S (m²)", lDd:"Afstand d luchtinlaat → luchtuitlaat (m)", lDD:"Afstand D tussen de verst gelegen punten (m)", lHin:"Vrije hoogte van de inlaatmond hin (m)", lLext:"Afstand tot de verst gelegen afzuigmond (m)", lRamp:"Inrithelling is ook nooduitgang",
+  hypAir:"Lucht, inwerkingtreding", lT0:"Omgevingstemperatuur t0 (°C)", lDelay:"Inwerkingtreding (s)", lDelayP:"Afzuiging in regime na activering (s)", lCi:"Ci van de luchttoevoer", lAleak:"Lekken van de gebouwschil (m²)", lVsup:"Mechanische toevoer (m³/s)",
+  hypDoor:"Nooduitgangsdeur", lDW:"Breedte van het deurblad (m)", lDH:"Hoogte van het deurblad (m)", lFdc:"Kracht van de deurdranger (N)", lDpMax:"Drempel Δp (Pa)", lFmax:"Max. kracht aan de klink (N)",
+  hypNote:"ρ₀ = 1,225 kg/m³ bij 15 °C, gecorrigeerd voor t0; T0 = t0 + 273 K; cp = 1 kJ/kg·K (impliciet in vgl. 9). De ventilatoren houden hun debiet aan, ongeacht de onderdruk. Deurdrempels: 60 Pa en 100 N (NBN S 21-208-2, § 5.7.1).",
+  simulation:"Simulatie", play:"Afspelen", pause:"Pauze", reset:"Opnieuw", speed:"Simulatiesnelheid", steady:"Stationaire toestand (berekening van bijlage A)",
+  section:"Doorsnede van de ruimte", lgSmoke:"rook", lgAir:"verse lucht / debieten", lgPerson:"beoogde rookvrije hoogte Y", lgDoor:"deur (openingskracht)",
+  chartSpace:"Rookvrije hoogte in functie van de tijd", chartParking:"Ontwerpdebieten van bijlage A (m³/h)",
+  chart2Space:"Debiet per punt en kritisch debiet Vcrit (vgl. 18)", chart2Park:"Aanvullende toelichting, buiten de NBN: kritische snelheid van Kennedy",
+  lgVb:"debiet per afzuigpunt", lgVmax:"kritisch debiet Vcrit (vgl. 18)", lgPlug:"doorbraak (verse lucht aangezogen)",
+  extraNote:"Alleen ter illustratie: het criterium van de Belgische norm is de « koude » snelheid van tabel A.1 (getoetst in het oordeel), niet de curve van Kennedy.",
+  designSpace:"Dimensionering NBN S 21-208-1 op niveau Y = {y} m", designPark:"Dimensionering NBN S 21-208-2, bijlage A",
   tubTitle:"De vergelijking met de badkuip", model:"Model, formules en beperkingen",
-  tubOk:"Een badkuip die leegloopt: zolang het water diep is, stroomt het rustig door het afvoerputje. Hier gebeurt hetzelfde, maar omgekeerd: de rook « drijft » onder het plafond en de afzuigmond is zijn afvoerputje. Dikke laag en redelijk debiet: de afzuigmond slikt alleen rook.",
-  tubBad:"Als er nog maar enkele centimeters water staan, vormt zich een draaikolk boven het putje die gorgelend lucht meezuigt. De afzuigmond doet hetzelfde: de rooklaag is te dun voor zijn debiet, hij prikt erdoor en zuigt de verse lucht van eronder aan. De ventilator draait, maar een deel van zijn debiet is nutteloos. Oplossing: meer kleinere afzuigmonden, geen grotere.",
-  tubPark:"In een parkeergarage moet geen rooklaag behouden blijven: de langsventilatie mengt de rook stroomafwaarts van de brand bewust over de volle hoogte. De badkuipvergelijking en plugholing zijn niet van toepassing.",
+  tubOk:"Een badkuip die leegloopt: zolang het water diep is, stroomt het rustig door het afvoerputje. Hier gebeurt hetzelfde, maar omgekeerd: de rook « drijft » onder het plafond en het afzuigpunt is zijn afvoerputje. Dikke laag en redelijk debiet: het punt slikt alleen rook.",
+  tubBad:"Als er nog maar enkele centimeters water staan, vormt zich een draaikolk boven het putje die gorgelend lucht meezuigt. Het afzuigpunt doet hetzelfde: de rooklaag is te dun voor zijn debiet (boven Vcrit, vgl. 18), het prikt erdoor en zuigt verse lucht van eronder aan. Oplossing: meer punten, elk onder Vcrit.",
+  tubPark:"In een parkeergebouw (optie 2) moet geen rooklaag behouden blijven: de horizontale ventilatie mengt de rook stroomafwaarts van de brand bewust over de volle hoogte. De badkuipvergelijking en plugholing zijn niet van toepassing.",
   tubDesc:"Badkuip: waterdiepte {d}, {s}.", tubCalm:"rustige afvoer", tubVortex:"draaikolk en aangezogen lucht",
   bath:"afvoer", water:"water", vortex:"draaikolk",
-  okA:"GROEN: doeltreffende rookafvoer", badA:"ROOD: doel niet bereikt", okP:"GROEN: brandweer kan van stroomopwaarts naderen", badP:"ROOD: brandweerinzet in het gedrang",
-  cAset:"ASET {a} ≥ RSET {r}", cAsetBad:"ASET {a} < RSET {r}",
-  cPlugOk:"Geen doorbraak in stationaire toestand: {vb} m³/s per afzuigmond ≤ Vmax {vm} m³/s", cPlugBad:"Doorbraak in stationaire toestand: {vb} m³/s per afzuigmond > Vmax {vm} m³/s, {pa} % van het debiet is verse lucht",
-  cDoorOk:"Deuren te openen: Δp {dp} Pa, kracht {f} N", cDoorBad:"Deur moeilijk of niet te openen: Δp {dp} Pa, kracht {f} N (drempels {dpm} Pa / {fm} N)",
-  cVcOk:"Geen terugstroming: u = {u} m/s ≥ u_c = {uc} m/s", cVcBad:"Terugstroming stroomopwaarts: u = {u} m/s < u_c = {uc} m/s, over ongeveer {lb} m",
+  okA:"GROEN: criteria van NBN S 21-208-1 vervuld", badA:"ROOD: minstens één criterium van NBN S 21-208-1 niet vervuld", okP:"GROEN: rookvrije toegang volgens bijlage A van NBN S 21-208-2", badP:"ROOD: bijlage A van NBN S 21-208-2 niet nageleefd",
+  cFlow:"Geïnstalleerd debiet {v} m³/s ≥ V = {vr} m³/s", cFlowBad:"Geïnstalleerd debiet {v} m³/s < V = {vr} m³/s (laag stabiliseert op Y ≈ {ys} m)",
+  cY:"Beoogde rookvrije hoogte Y = {y} m ≥ 3 m", cYBad:"Beoogde rookvrije hoogte Y = {y} m < 3 m",
+  cTemp:"Temperatuur van de rooklaag tc = {tc} °C ≤ 300 °C", cTempBad:"Temperatuur van de rooklaag tc = {tc} °C > 300 °C: Y verhogen",
+  cCrit:"Debiet per punt {vb} m³/s ≤ Vcrit = {vc} m³/s ({n} punten, minimum {nm})", cCritBad:"Debiet per punt {vb} m³/s > Vcrit = {vc} m³/s: doorbraak; minstens {nm} punten voorzien",
+  cInlet:"Luchttoevoer: Ai·Ci = {a} m² ≥ V/5 = {am} m² (snelheid ≤ 5 m/s)", cInletBad:"Luchttoevoer: Ai·Ci = {a} m² < V/5 = {am} m² (snelheid > 5 m/s)",
+  cMech:"Mechanische toevoer {ms} kg/s ≥ afgevoerd massadebiet {me} kg/s", cMechBad:"Mechanische toevoer {ms} kg/s < afgevoerd massadebiet {me} kg/s",
+  cStart:"Inwerkingtreding {d} s ≤ 60 s", cStartBad:"Inwerkingtreding {d} s > 60 s",
+  cArea:"Rookcompartiment {a} m² ≤ 2 000 m²", cAreaBad:"Rookcompartiment {a} m² > 2 000 m²: onderverdelen",
+  cDoorOk:"Deuren te openen: Δp {dp} Pa, kracht {f} N", cDoorBad:"Deur moeilijk te openen: Δp {dp} Pa, kracht {f} N (drempels {dpm} Pa / {fm} N)",
+  cZone:"RWA-zone {s} m² ≤ 1 000 m², wref = {w} m ≤ 20 m", cZoneBad:"RWA-zone {s} m² of wref = {w} m te groot (≤ 1 000 m², ≤ 20 m)",
+  cDD:"d/D = {r} ≥ 0,6 (hele zone doorspoeld)", cDDBad:"d/D = {r} < 0,6: slecht geplaatste monden met schermen sluiten",
+  cQd:"Debiet {v} m³/h ≥ Qd = {qd} m³/h ({k})", cQdBad:"Debiet {v} m³/h < Qd = {qd} m³/h ({k})",
+  cVin:"Snelheid aan de luchtinlaat {v} m/s ≥ vin = {vr} m/s (breedte {w} m)", cVinBad:"Snelheid aan de luchtinlaat {v} m/s < vin = {vr} m/s: terugstroming naar de toegang",
+  cRamp:"Helling als nooduitgang: {v} m/s ≤ 5 m/s", cRampBad:"Helling als nooduitgang: {v} m/s > 5 m/s, evacuatie te moeilijk",
+  cDist:"Afstand tot de verst gelegen afzuigmond {l} m ≤ 200 m", cDistBad:"Afstand tot de verst gelegen afzuigmond {l} m > 200 m",
+  cDep:"Parkeergebouw in onderdruk: toevoer {ms} kg/s < afzuiging bij brand {me} kg/s", cDepBad:"Toevoer {ms} kg/s ≥ afzuiging bij brand {me} kg/s: geen onderdruk meer",
+  cTime:"Afzuiging in regime na {d} s: tussen 2 en 5 min na activering", cTimeBad:"Afzuiging in regime na {d} s: buiten het bereik 2 tot 5 min",
   cNoFan:"Geen afzuigdebiet",
-  okTextA:"De rooklaag blijft tijdens de evacuatie boven de personen, zonder doorbraak, en de deuren gaan open.",
-  badTextA:"Minstens één criterium is niet vervuld: zie de lijst.",
-  okTextP:"Stroomopwaarts van de brand blijft de lucht helder: de brandweer kan de brand naderen. Stroomafwaarts vult de rook de volle hoogte: dat is de bedoeling. Evacuatie (ASET/RSET) is in deze modus niet het criterium.",
-  badTextP:"De rook stroomt onder het plafond terug naar stroomopwaarts, of de deuren gaan niet meer open: de brandweerinzet komt in het gedrang.",
-  plugNow:"Doorbraak bezig (t = {t}): de afzuigmond zuigt {pa} % verse lucht aan. Zoals de draaikolk boven het putje van een bijna lege badkuip.",
-  plugEarly:"Bij de start, zolang de rooklaag dun is, zuigen de afzuigmonden vooral lucht aan: dat is normaal. Alleen de stationaire toestand telt voor het oordeel.",
-  notReached:"niet bereikt binnen {d} min", time:"Tijd", min:"min",
-  rQ:"Brandvermogen", rZ:"Rookvrije hoogte", rT:"Temperatuur van de rooklaag", rP:"Debiet van de pluim", rVf:"Debiet van de ventilatoren", rMs:"Afgevoerde rook (massa)", rMsMax:"als de rook 20 °C was",
-  rVb:"Debiet per afzuigmond", rVmax:"Vmax per afzuigmond (doorbraak)", rAirPct:"Aandeel aangezogen verse lucht", rDp:"Binnendruk", rF:"Openingskracht deur", rVin:"Snelheid aan de luchttoevoer", rDD:"Verhouding d/D",
-  rU:"Gemiddelde luchtsnelheid u", rUc:"Kritische snelheid u_c", rLb:"Terugstroming (stroomopwaarts)", rTd:"Temperatuur stroomafwaarts", rMout:"Afgevoerd massadebiet",
-  axT:"tijd (min)", axZ:"rookvrije hoogte (m)", axQ:"brandvermogen (MW)", axU:"snelheid (m/s)", axV:"debiet per afzuigmond (m³/s)",
-  persons:"personen", fire:"brand", inlet:"luchttoevoer", fan:"ventilator", door:"deur", plug:"doorbraak", mech:"mech. toevoer",
-  upstream:"stroomopwaarts: heldere lucht", downstream:"stroomafwaarts: gedestratificeerde rook", firefighters:"brandweer", backlayer:"terugstroming", notScale:"verticale schaal uitvergroot",
-  depr:"onderdruk", overp:"overdruk",
-  roomDescA:"Doorsnede op t = {t}: rooklaag tot {z} m boven de vloer, {n} afzuigmonden, {vf} m³/s afgezogen, binnendruk {dp} Pa.",
-  roomDescP:"Langsdoorsnede van de parkeergarage: luchtsnelheid {u} m/s, kritische snelheid {uc} m/s, terugstroming {lb} m.",
-  chartDescA:"Curve van de rookvrije hoogte; personen op {hp} m; RSET {r}; ASET {a}.",
-  chartDescP:"Kritische snelheid in functie van het brandvermogen, vergeleken met de luchtsnelheid {u} m/s.",
-  chart2Desc:"Debiet per afzuigmond {vb} m³/s vergeleken met het maximale debiet vóór doorbraak, in functie van de tijd.",
-  chart2Park:"Niet van toepassing in een parkeergarage (gedestratificeerde rook).", ucCurve:"u_c (Kennedy)", uLine:"u", noBackl:"geen terugstroming"
+  cStab:"Rooklaag gestabiliseerd op {ys} m ≥ beoogde Y {y} m (stationair rond {ts}, ter informatie)", cStabLow:"Rooklaag gestabiliseerd op {ys} m < beoogde Y {y} m", cStabMove:"Rooklaag niet gestabiliseerd na {d} min ({dz} m over de laatste {w} minuten): geen stationaire toestand",
+  cTrB1:"CEN/TR 12101-5: pluim van een grote vuurhaard (vgl. 7 = B.2) geldig als Y = {y} m ≤ 10·a = {l} m", cTr20:"CEN/TR 12101-5: opwarming van de rooklaag {th} K ≥ 20 K (stabiele laag)", cTr50:"CEN/TR 12101-5: als de opwarming ({th} K) < 50 K is, Y ≥ 3 + 0,5 m (Y = {y} m)", cTr10:"CEN/TR 12101-5: dikte db = {db} m ≥ 1/10 van hc = {h} m",
+  toJustify:"TE VERANTWOORDEN", stabNone:"geen stationaire toestand", rTst:"Stabilisatie (ter informatie)", stabL:"gestabiliseerd",
+  okTextA:"De rooklaag stabiliseert boven de beoogde hoogte (stationaire toestand), zonder doorbraak, bij een toelaatbare temperatuur en met voldoende compensatielucht. Een empirische berekening veronderstelt dat die toestand blijft duren: de stabilisatie telt. De regels « TE VERANTWOORDEN » (CEN/TR 12101-5) wijzigen het oordeel niet.",
+  badTextA:"Minstens één criterium is niet vervuld: zie de lijst en de verwijzing bij elke regel.",
+  okTextP:"De toegang vanaf de luchtinlaat blijft rookvrij, met de verse lucht in de rug. Stroomafwaarts vult de rook de volle hoogte: dat is de bedoeling. Evacuatie is in deze modus niet het criterium.",
+  badTextP:"De rookvrije toegang is volgens bijlage A niet gewaarborgd, of een algemene voorwaarde van de norm is niet vervuld.",
+  plugNow:"Doorbraak bezig (t = {t}): de punten zuigen {pa} % verse lucht aan. Zoals de draaikolk boven het putje van een bijna lege badkuip.",
+  plugEarly:"Bij de start, zolang de rooklaag dun is, zuigen de punten vooral lucht aan: dat is normaal. Het oordeel gaat over de stationaire toestand.",
+  time:"Tijd", min:"min",
+  rQ:"Totaal vermogen qf·Af", rQc:"Convectieve stroom", rZ:"Rookvrije hoogte", rT:"Temperatuur van de rooklaag", rP:"Rookmassadebiet Mf", rVf:"Debiet van de ventilatoren", rMs:"Afgevoerde rook (massa)",
+  rVb:"Debiet per punt", rVmax:"Vcrit per punt (vgl. 18)", rAirPct:"Aandeel aangezogen verse lucht", rDp:"Binnendruk", rF:"Openingskracht deur", rVin:"Snelheid aan de luchttoevoer", rYss:"Y in stationaire toestand (simulatie)",
+  dQf:"Qf = α·qf·Af (vgl. 8)", dMf:"Mf (vgl. 7)", dTc:"tc = t0 + Qf/Mf (vgl. 9-10)", dTdim:"Gebruikte Tc (vgl. 11 of 17)", dV:"Af te voeren V (vgl. 16)", dVc:"Vcrit bij db = {db} m (vgl. 18)", dN:"Minimum punten V/Vcrit", dAiCi:"Minimum Ai·Ci V/5 (vgl. 19)", dCurt:"Rookschermen (§ 7.4)",
+  pQt:"Ontwerpbrand Qt (§ 5.6)", pQc:"Qc = 0,66·Qt (B.3.1)", pWref:"wref = S/d", pVref:"vref (tabel A.1)", pQref:"Qref = vref·wref·href", pVinR:"vin (tabel A.1)", pQin:"Qin = vin·win·hin", pQmin:"Qmin", pQd:"Qd = max", pVf:"Geïnstalleerd debiet",
+  pVcold:"Snelheid aan de inlaat, koud", pVhot:"Stroomopwaartse snelheid bij brand (geschat)", pMhot:"Afgevoerd massadebiet bij brand", pTd:"Temperatuur stroomafwaarts (menging)", pDD:"d/D", pUc:"Aanvulling: u_c van Kennedy", pUz:"Aanvulling: snelheid in de zone",
+  axT:"tijd (min)", axZ:"rookvrije hoogte (m)", axQ:"totaal brandvermogen (MW)", axU:"snelheid (m/s)", axV:"debiet per punt (m³/s)", axQh:"debiet (duizend m³/h)",
+  persons:"beoogde Y", fire:"brand", inlet:"luchttoevoer", fan:"ventilator", door:"deur", plug:"doorbraak", mech:"mech. toevoer",
+  upstream:"stroomopwaarts: verse lucht", downstream1:"stroomafwaarts:", downstream2:"rook over de volle hoogte", firefighters:"brandweer", backlayer:"terugstroming", notScale:"verticale schaal uitvergroot",
+  depr:"onderdruk", overp:"overdruk", kQmin:"Qmin", kQref:"Qref", kQin:"Qin",
+  roomDescA:"Doorsnede op t = {t}: rooklaag tot {z} m boven de vloer, {n} afzuigpunten, {vf} m³/s afgezogen, binnendruk {dp} Pa.",
+  roomDescP:"Langsdoorsnede van de RWA-zone: snelheid aan de luchtinlaat {u} m/s voor {ur} m/s vereist, terugstroming {lb}.",
+  chartDescA:"Curve van de rookvrije hoogte; beoogde hoogte {y} m; stationaire toestand {ys} m.",
+  chartDescP:"Staven Qmin, Qref, Qin en Qd vergeleken met het geïnstalleerde debiet {v} m³/h.",
+  chart2Desc:"Debiet per punt {vb} m³/s vergeleken met het kritische debiet van vgl. 18, in functie van de tijd.",
+  chart2DescP:"Kritische snelheid van Kennedy in functie van het brandvermogen, vergeleken met de snelheid in de zone {u} m/s.",
+  ucCurve:"u_c (Kennedy)", uLine:"u zone", noBackl:"geen", vreqLine:"vref (A.1)"
  }
 };
 var lang = "fr";
@@ -448,137 +555,177 @@ function t(k, vars){ var s = (I18N[lang][k]!==undefined)?I18N[lang][k]:k; if(var
 function fmt(x, n){ return x.toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
 function fmtTime(s){ var m=Math.floor(s/60), r=Math.round(s-60*m); if(r===60){m++;r=0;} return m+" min "+(r<10?"0":"")+r+" s"; }
 
-/* ---------- physics ---------- */
-var G=9.81, RHO0=1.2, T0=293.15, CP=1.0, CHI_C=0.7, E_HANDLE=0.07;
-var ALPHA={none:0, slow:0.00293, medium:0.01172, fast:0.0469};
-
-function plume(Qc, z){
-  if (Qc<=0 || z<=0) return 0;
-  var L = 0.166*Math.pow(Qc,0.4);
-  if (z > L) return 0.071*Math.cbrt(Qc)*Math.pow(z,5/3) + 0.0018*Qc;
-  return 0.032*Math.pow(Qc,0.6)*z;
+/* ---------- physics: NBN S 21-208-1 ---------- */
+var G=9.81, CP=1.0, E_HANDLE=0.07;
+function rho0Of(T0){ return 1.225*288/T0; }                       /* § 11.1 : 1,225 kg/m3 a 15 °C */
+function mfNBN(Wf, Y){ return Y>0 ? 0.188*Wf*Math.pow(Y,1.5) : 0; }   /* § 8, eq. 7 */
+function vcritNBN(db, Tc, T0){                                     /* § 12.2, eq. 18 */
+  if (db<=0 || Tc<=T0) return 0;
+  return 2/Tc*Math.sqrt(G*Math.pow(db,5)*(Tc-T0)*T0);
 }
-/* NFPA 92 plugholing: max volumetric flow per inlet (m3/s) */
-function vmaxInlet(gam, d, dT){ if (d<=0 || dT<=0) return 0; return 4.16*gam*Math.pow(d,2.5)*Math.sqrt(dT/T0); }
-/* make-up air: inside pressure (Pa, negative = depression) */
-function makeup(p, mout, on){
-  var mnat = mout - (on? RHO0*p.Vsup : 0);
-  var Aeff = p.Ci*(p.Ai + p.Aleak);
+/* steady-state design per NBN S 21-208-1 (also used as test hook with Wf, Qf overrides) */
+function designSpace(o){
+  var T0=o.t0+273, rho0=rho0Of(T0);
+  var Wf = o.Wf!==undefined ? o.Wf : 4*o.side, Af = o.Af!==undefined ? o.Af : o.side*o.side;
+  var Qf = o.Qf!==undefined ? o.Qf : o.alpha*o.qf*Af;              /* eq. 8 */
+  var Mf = mfNBN(Wf, o.Y);                                         /* eq. 7 */
+  var th = Qf/Mf, tc = o.t0+th, Tc = T0+th;                        /* eq. 9-12 */
+  var Tdim = o.spr ? (o.ts + tc)/2 + 273 : Tc;                     /* eq. 17 */
+  var V = Mf/rho0*Tdim/T0;                                         /* eq. 16 */
+  var db = o.hc - o.Y, Vc = vcritNBN(db, Tdim, T0);                /* eq. 18 */
+  var Nmin = Vc>0 ? Math.ceil(V/Vc - 1e-9) : Infinity;
+  return {T0:T0, rho0:rho0, Wf:Wf, Af:Af, Q:Af*o.qf, Qf:Qf, Mf:Mf, theta:th, tc:tc, Tc:Tc, Tdim:Tdim, V:V, db:db, Vcrit:Vc, Nmin:Nmin, AiCiMin:V/5, curtain:db+0.5};
+}
+function makeup(p, mout, Vsup, Ain){
+  var rho0=rho0Of(p.t0+273);
+  var mnat = mout - rho0*Vsup;
+  var Aeff = p.Ci*(Ain + p.Aleak);
   var dp;
   if (Aeff<=0) dp = mnat>0 ? -9999 : 9999;
-  else { var x = mnat/Aeff; dp = -Math.sign(x)*x*x/(2*RHO0); }
+  else { var x = mnat/Aeff; dp = -Math.sign(x)*x*x/(2*rho0); }
   dp = Math.max(-9999, Math.min(9999, dp));
-  var vin = p.Ai>0 ? Math.max(0,mnat)/(RHO0*p.Ai) : 0;
+  var vin = Ain>0 ? Math.max(0,mnat)/(rho0*Ain) : 0;
   return {mnat:mnat, dp:dp, vin:vin};
 }
 function doorForce(p, dp){ return p.Fdc + p.dW*(p.dW*p.dH)*Math.abs(dp)/(2*(p.dW-E_HANDLE)); }
 
-function simulateAtrium(p){
-  var dur = Math.max(p.dur*60, Math.ceil(p.rset*60)+120);
-  var A=p.A, H=p.H, Vmaxv=A*H;
-  var alpha = ALPHA[p.growth]||0;
-  var M=1e-6, V=1e-6/RHO0, T=T0, aset=null, out=[], dpMaxAbs=0, fMax=p.Fdc;
+/* regime etabli : couche stabilisee si elle reste dans +/- tol de sa valeur finale
+   pendant au moins max(120 s ; 20 % de la duree) a la fin de la simulation */
+function stability(rows, H){
+  var n=rows.length-1, zE=rows[n].zi, tol=Math.max(0.05, 0.01*H), k=n;
+  while (k>0 && Math.abs(rows[k-1].zi-zE)<=tol) k--;
+  var win=Math.max(120, 0.2*rows[n].t), tS=rows[k].t, zMin=Infinity, tMin=0;
+  for (var i=0;i<=n;i++) if (rows[i].zi<zMin){ zMin=rows[i].zi; tMin=rows[i].t; }
+  var j=Math.max(0, n-Math.round(win));
+  return {zEnd:zE, tStab:tS, stable:(rows[n].t-tS)>=win-1e-9, tol:tol, win:win, drift:zE-rows[j].zi, zMin:zMin, tMin:tMin};
+}
+function simulateSpace(p){
+  var dur = Math.max(5, p.dur)*60;
+  var T0=p.t0+273, rho0=rho0Of(T0);
+  var A=p.A, H=p.hc, Vmaxv=A*H, Wf=4*p.side, Qf=p.alpha*p.qf*p.side*p.side;
+  var M=1e-6, V=1e-6/rho0, T=T0, out=[], dpMaxAbs=0, fMax=p.Fdc;
   for (var s=0;s<=dur;s++){
-    var Q = alpha>0 ? Math.min(p.Q, alpha*s*s) : p.Q;
-    var Qc = CHI_C*Q;
     var d = Math.min(V/A, H), zi = H-d;
-    var rs = RHO0*T0/T;
-    var mp = plume(Qc, zi);
+    var rs = rho0*T0/T;
+    var mp = mfNBN(Wf, zi);
     var on = s>=p.delay;
     var Vf = on ? p.Vf : 0;
     var Vb = Vf/p.n;
-    var vm = vmaxInlet(p.gam, d, T-T0);
-    var Vs = p.n*Math.min(Vb, vm);
+    var vc = vcritNBN(d, T, T0);
+    var Vs = p.n*Math.min(Vb, vc);
     if (M<1e-3) Vs=0;
     var ms = rs*Vs;
     if (ms > M+mp){ ms=M+mp; Vs=ms/rs; }
     var Va = Math.max(0, Vf-Vs);
-    var plug = on && Vf>0 && Vb > vm*1.0001;
-    var mout = ms + RHO0*Va;
-    var mk = makeup(p, mout, on);
+    var plug = on && Vf>0 && Vb > vc*1.0001;
+    var mout = ms + rho0*Va;
+    var mk = makeup(p, mout, on? p.Vsup : 0, p.Ai);
     var F = doorForce(p, mk.dp);
-    if (Math.abs(mk.dp)>dpMaxAbs){ dpMaxAbs=Math.abs(mk.dp); }
+    if (Math.abs(mk.dp)>dpMaxAbs) dpMaxAbs=Math.abs(mk.dp);
     if (F>fMax) fMax=F;
-    out.push({t:s, zi:zi, d:d, T:T, Q:Q, mp:mp, rs:rs, Vf:Vf, Vb:Vb, vm:vm, Vs:Vs, Va:Va, ms:ms, plug:plug, airPct: Vf>0?100*Va/Vf:0, dp:mk.dp, F:F, vin:mk.vin, mout:mout});
-    if (aset===null && zi<=p.hp+1e-9) aset=s;
-    var Qn = Qc*(1-p.chiw/100);
+    out.push({t:s, zi:zi, d:d, T:T, mp:mp, rs:rs, Vf:Vf, Vb:Vb, vm:vc, Vs:Vs, Va:Va, ms:ms, plug:plug, airPct: Vf>0?100*Va/Vf:0, dp:mk.dp, F:F, vin:mk.vin, mout:mout});
     M += mp - ms;
-    V += mp/RHO0 + Qn/(CP*RHO0*T0) - Vs;
+    V += mp/rho0 + Qf/(CP*rho0*T0) - Vs;
     if (M<1e-6) M=1e-6;
-    if (V<1e-6/RHO0) V=1e-6/RHO0;
+    if (V<1e-6/rho0) V=1e-6/rho0;
     if (V>Vmaxv){ M -= (V-Vmaxv)*(M/V); V=Vmaxv; }
-    T = Math.min(Math.max(T0, RHO0*T0*V/M), 1473);
+    T = Math.min(Math.max(T0, rho0*T0*V/M), 1473);
     if (M<=1e-3) T=T0;
   }
-  return {rows:out, aset:aset, dur:dur, last:out[out.length-1], dpMax:dpMaxAbs, fMax:fMax};
+  var last=out[out.length-1];
+  return {rows:out, dur:dur, last:last, st:stability(out, H), dpMax:dpMaxAbs, fMax:fMax, Qf:Qf, Wf:Wf, design:designSpace({t0:p.t0, side:p.side, qf:p.qf, alpha:p.alpha, Y:p.Yreq, hc:p.hc, spr:p.spr, ts:p.ts})};
 }
 
-function critVel(p, Qkw){
-  var Qc=CHI_C*Qkw, Asec=p.Wb*p.H, uc=1, Tf=T0;
+/* ---------- physics: NBN S 21-208-2, annex A ---------- */
+/* required velocity, table A.1 (value used per width class; strict "<" as in the norm) */
+function vrefA1(w, slope){ var base = w<8 ? 1.5 : (w<12 ? 1.4 : 1.3); return slope ? Math.round((base-0.1)*10)/10 : base; }
+function critVel(H, Asec, Qc, T0, rho0){                           /* complementary: Kennedy (NFPA 502 annex) */
+  var uc=1, Tf=T0;
   if (Qc<=0) return {uc:0, Tf:T0};
   for (var k=0;k<60;k++){
-    Tf = Qc/(RHO0*CP*Asec*uc) + T0;
-    var un = 0.606*Math.cbrt(G*p.H*Qc/(RHO0*CP*Asec*Tf));
+    Tf = Qc/(rho0*CP*Asec*uc) + T0;
+    var un = 0.606*Math.cbrt(G*H*Qc/(rho0*CP*Asec*Tf));
     uc = 0.5*uc + 0.5*un;
   }
   return {uc:uc, Tf:Tf};
 }
+function annexA(o){
+  var slope = o.sprP==="slope";
+  var Qt = slope ? 6000 : 8000, Qc = (1-0.34)*Qt;                  /* § 5.6, B.3.1 */
+  var Qmin = (slope ? 100000 : 120000)/3600;                        /* A.3 */
+  var wref = o.S/o.dd, vref = vrefA1(wref, slope), Qref = vref*wref*o.H;
+  var vin = vrefA1(o.win, slope), Qin = vin*o.win*o.hin;
+  var Qd = Math.max(Qmin, Qref, Qin);
+  var key = Qd===Qref ? "kQref" : (Qd===Qin ? "kQin" : "kQmin");
+  return {slope:slope, Qt:Qt, Qc:Qc, Qmin:Qmin, wref:wref, vref:vref, Qref:Qref, vin:vin, Qin:Qin, Qd:Qd, key:key, ratio:o.dd/o.DD};
+}
+function downstream(Qc, Vf, T0, rho0){                             /* fan at fixed volume flow, full mixing */
+  var m = Math.max(0.01, rho0*Vf - Qc/(CP*T0));
+  return {m:m, T:T0 + Qc/(m*CP)};
+}
 function simulateParking(p){
-  var Asec=p.Wb*p.H, u=p.Vf/Asec;
-  var cv=critVel(p, p.Q), uc=cv.uc;
-  var Lb = u<=0 ? p.Lp : (u>=uc ? 0 : Math.min(p.Lp, 18.5*p.H*Math.log(uc/u)));
-  var Qn=CHI_C*p.Q*(1-p.chiw/100);
-  var Td=T0, ratio = p.Vf>0 ? 1 - Qn/(RHO0*p.Vf*CP*T0) : 0;
-  if (p.Vf>0) Td = ratio>0.2 ? T0/ratio : T0/0.2;
-  var mout = p.Vf>0 ? RHO0*T0/Td*p.Vf : 0;
-  var mk = makeup(p, mout, true);
+  var T0=p.t0+273, rho0=rho0Of(T0);
+  var a = annexA(p), Ain = p.win*p.hin;
+  var vCold = p.Vf/Ain;
+  var dn = downstream(a.Qc, p.Vf, T0, rho0);
+  var vHot = p.Vf>0 ? dn.m/(rho0*Ain) : 0;
+  var mk = makeup(p, rho0*p.Vf, p.Vsup, Ain);                       /* doors: cold measurement, § 5.7.1 */
   var F = doorForce(p, mk.dp);
-  return {u:u, uc:uc, Lb:Lb, Td:Td, mout:mout, dp:mk.dp, F:F, vin:mk.vin, Asec:Asec, dur:0};
+  var Lb = p.Vf<=0 ? p.dd : (vCold>=a.vin ? 0 : Math.min(p.dd, 18.5*p.H*Math.log(a.vin/vCold)));
+  var uz = p.Vf/(a.wref*p.H), kc = critVel(p.H, a.wref*p.H, a.Qc, T0, rho0);
+  return {a:a, Ain:Ain, vCold:vCold, vHot:vHot, mHot:dn.m, Td:p.Vf>0?dn.T:T0, dp:mk.dp, F:F, Lb:Lb, uz:uz, uc:kc.uc, T0:T0, rho0:rho0, dur:0};
 }
 
 /* ---------- state & UI ---------- */
 var $ = function(id){ return document.getElementById(id); };
-var ids = ["Vf","n","Ai","Q","H","growth","A","gam","delay","vface","Ci","Aleak","Vsup","dW","dH","Fdc","dpMax","Fmax","hp","rset","dur","chiw","Wb","Lp"];
-var BASE = {Vf:22,n:6,Ai:8,Q:2.5,H:8,growth:"none",A:1500,gam:"1",delay:60,vface:8,Ci:0.6,Aleak:0.2,Vsup:0,dW:0.9,dH:2.1,Fdc:40,dpMax:60,Fmax:100,hp:2,rset:8,dur:20,chiw:30,Wb:12,Lp:60};
+var ids = ["Vf","n","Ai","side","hc","Yreq","H","win","A","qf","alpha","spr","ts","dur","sprP","S","dd","DD","hin","Lext","ramp","t0","delay","Ci","Aleak","Vsup","dW","dH","Fdc","dpMax","Fmax"];
+var BASE = {Vf:26,n:4,Ai:12,side:3,hc:6,Yreq:4,H:2.6,win:12,A:1500,qf:500,alpha:"0.8",spr:"0",ts:68,dur:20,sprP:"no",S:900,dd:50,DD:70,hin:2.6,Lext:120,ramp:"1",t0:15,delay:60,Ci:0.5,Aleak:0.2,Vsup:0,dW:0.9,dH:2.1,Fdc:40,dpMax:60,Fmax:100};
 function ext(o){ var r={}; for (var k in BASE) r[k]=BASE[k]; for (var j in o) r[j]=o[j]; return r; }
 var SCEN = {
-  good:  {mode:"atrium",  v:ext({})},
-  plug:  {mode:"atrium",  v:ext({n:1})},
-  inlet: {mode:"atrium",  v:ext({Ai:2})},
-  park:  {mode:"parking", v:ext({Vf:36,H:2.6,Q:4,Ai:10,Wb:12,Lp:60})}
+  good:    {mode:"space",   v:ext({})},
+  low:     {mode:"space",   v:ext({Vf:20})},
+  plug:    {mode:"space",   v:ext({n:1})},
+  park:    {mode:"parking", v:ext({Vf:62, delay:120, Ci:0.6})}
 };
-var mode="atrium", sim=null, cur=0, playing=false, lastTs=null, params=null;
+var mode="space", sim=null, cur=0, playing=false, lastTs=null, params=null;
 
 function num(id, lo, hi){ var v=parseFloat($(id).value); if(!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
 function readParams(){
-  var p = {Vf:num("Vf",0,80), n:Math.round(num("n",1,12)), Ai:num("Ai",0,20), Q:num("Q",0.5,10)*1000, H:num("H",2.2,30), growth:$("growth").value,
-    A:num("A",50,20000), gam:parseFloat($("gam").value)||1, delay:num("delay",0,600), vface:num("vface",2,20), Ci:num("Ci",0.1,1), Aleak:num("Aleak",0,5), Vsup:num("Vsup",0,80),
-    dW:num("dW",0.6,1.5), dH:num("dH",1.8,3), Fdc:num("Fdc",0,120), dpMax:num("dpMax",10,200), Fmax:num("Fmax",50,200),
-    hp:num("hp",1,5), rset:num("rset",0.5,60), dur:num("dur",5,60), chiw:num("chiw",0,80), Wb:num("Wb",3,100), Lp:num("Lp",20,200)};
-  if (p.hp >= p.H) p.hp = Math.max(0.5, p.H-0.5);
+  var p = {Vf:num("Vf",0,80), n:Math.round(num("n",1,20)), Ai:num("Ai",0,30), side:num("side",3,9), hc:num("hc",3.5,30), Yreq:num("Yreq",3,15), H:num("H",2,4), win:num("win",2,30),
+    A:num("A",50,5000), qf:num("qf",50,2000), alpha:parseFloat($("alpha").value)||0.8, spr:$("spr").value==="1", ts:num("ts",57,182), dur:num("dur",5,60),
+    sprP:$("sprP").value, S:num("S",50,3000), dd:num("dd",2,300), DD:num("DD",2,400), hin:num("hin",1.8,6), Lext:num("Lext",5,500), ramp:$("ramp").value==="1",
+    t0:num("t0",-10,35), delay:num("delay",0,600), Ci:num("Ci",0.1,1), Aleak:num("Aleak",0,5), Vsup:num("Vsup",0,80),
+    dW:num("dW",0.6,1.5), dH:num("dH",1.8,3), Fdc:num("Fdc",0,120), dpMax:num("dpMax",10,200), Fmax:num("Fmax",50,200)};
+  if (p.Yreq > p.hc-0.2) p.Yreq = Math.max(3, p.hc-0.2);
   return p;
 }
 function recompute(keepTime){
   params = readParams();
-  sim = mode==="atrium" ? simulateAtrium(params) : simulateParking(params);
-  if (!keepTime) cur=0;
+  sim = mode==="space" ? simulateSpace(params) : simulateParking(params);
+  if (!keepTime) cur = mode==="space" ? sim.dur : 0;
   cur = Math.min(cur, sim.dur);
   updateOutputs(); drawChart(); drawChart2(); render();
 }
 function updateOutputs(){
-  $("o-Vf").textContent = fmt(params.Vf,0)+" m³/s";
-  $("o-n").textContent = String(params.n);
-  $("o-Ai").textContent = fmt(params.Ai,1)+" m²";
-  $("o-Q").textContent = fmt(params.Q/1000,1)+" MW";
-  $("o-H").textContent = fmt(params.H,1)+" m";
-  var park = mode==="parking";
-  $("f-n").classList.toggle("off", park); $("n").disabled = park;
-  $("h-n").textContent = park ? t("hNpark") : t("hN");
-  $("f-growth").classList.toggle("off", park); $("growth").disabled = park;
+  var park = mode==="parking", p=params;
+  $("o-Vf").textContent = fmt(p.Vf,1)+" m³/s ("+fmt(Math.round(p.Vf*3.6),0)+"·10³ m³/h)";
+  $("o-n").textContent = String(p.n);
+  $("o-Ai").textContent = fmt(p.Ai,1)+" m²";
+  $("o-side").textContent = fmt(p.side,1)+" m (Wf "+fmt(4*p.side,0)+" m)";
+  $("o-hc").textContent = fmt(p.hc,1)+" m";
+  $("o-Yreq").textContent = fmt(p.Yreq,1)+" m";
+  $("o-H").textContent = fmt(p.H,2)+" m";
+  $("o-win").textContent = fmt(p.win,1)+" m";
+  document.querySelectorAll("[data-mode]").forEach(function(e){ e.hidden = e.dataset.mode !== (park?"parking":"space"); });
+  $("l-Vf").textContent = park ? t("lVfP") : t("lVf");
+  $("h-Vf").textContent = park ? t("hVfP") : t("hVfS");
+  $("l-delay").textContent = park ? t("lDelayP") : t("lDelay");
   $("play").disabled = park; $("reset").disabled = park; $("speed").disabled = park;
-  $("h-chart").textContent = park ? t("chartParking") : t("chartAtrium");
-  $("m-atrium").setAttribute("aria-pressed", !park); $("m-parking").setAttribute("aria-pressed", park);
-  $("lg2").hidden = park;
+  $("h-chart").textContent = park ? t("chartParking") : t("chartSpace");
+  $("h-chart2").textContent = park ? t("chart2Park") : t("chart2Space");
+  $("m-space").setAttribute("aria-pressed", !park); $("m-parking").setAttribute("aria-pressed", park);
+  $("lg2").hidden = park; $("extraNote").hidden = !park; $("extraNote").textContent = t("extraNote");
+  $("lg-person").hidden = park;
 }
 function markScenario(key){
   document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scen===key?"true":"false"); });
@@ -590,8 +737,9 @@ function applyScenario(key){
 function setMode(m){
   if (m===mode) return;
   mode=m; markScenario(null); setPlaying(false);
-  if (m==="parking"){ if (parseFloat($("H").value)>4) $("H").value=2.6; }
-  else { if (parseFloat($("H").value)<4) $("H").value=8; }
+  var d=parseFloat($("delay").value);
+  if (m==="parking"){ if (!(d>=120 && d<=300)) $("delay").value=120; if (parseFloat($("Vf").value)<40) $("Vf").value=62; }
+  else { if (d>60) $("delay").value=60; }
   recompute(false);
 }
 
@@ -625,16 +773,18 @@ function doorDraw(svg, C, x, Y1, hpx, F, dp, left){
   el("text",{x:tx,y:Y1-hpx-24,"text-anchor":an,"font-size":14,fill:col,"font-weight":700},svg,t("door"));
   el("text",{x:tx,y:Y1-hpx-8,"text-anchor":an,"font-size":14,fill:col,"font-weight":700},svg,fmt(F,0)+" N");
 }
+function writeRo(target, ro){
+  $(target).innerHTML = ro.map(function(x){ return '<div class="ro'+(x[2]?' alert':'')+(x[3]?' extra':'')+'"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
+}
 
 /* ---------- render ---------- */
-function render(){ if (mode==="atrium") renderAtrium(); else renderParking(); renderTub(); }
-
+function render(){ if (mode==="space") renderSpace(); else renderParking(); renderTub(); }
 function curRow(){ return sim.rows[Math.min(sim.rows.length-1, Math.floor(cur))]; }
 
-function renderAtrium(){
-  var r = curRow(), p = params, svg=$("room"), C=css();
+function renderSpace(){
+  var r = curRow(), p = params, svg=$("room"), C=css(), T0=p.t0+273;
   clearSvg(svg);
-  var X0=110, X1=540, Y0=80, Y1=350, sc=(Y1-Y0)/p.H;
+  var X0=110, X1=540, Y0=80, Y1=350, sc=(Y1-Y0)/p.hc;
   el("line",{x1:20,y1:Y1,x2:640,y2:Y1,stroke:C("--wall"),"stroke-width":2},svg);
   el("rect",{x:X0,y:Y0,width:X1-X0,height:Y1-Y0,fill:C("--room")},svg);
   var zy = Y1 - r.zi*sc, heat=Math.min(1,(r.T-T0)/400);
@@ -642,34 +792,32 @@ function renderAtrium(){
     el("rect",{x:X0,y:Y0,width:X1-X0,height:zy-Y0,fill:C("--smoke"),"fill-opacity":(0.35+0.45*heat).toFixed(2)},svg);
     el("line",{x1:X0,y1:zy,x2:X1,y2:zy,stroke:C("--smoke"),"stroke-width":2},svg);
   }
-  var fx=(X0+X1)/2, qn=Math.min(1,r.Q/6000);
+  var fx=(X0+X1)/2, qn=Math.min(1,sim.Qf/8000);
   if (r.zi>0.05){ var topW=20+r.zi*sc*0.35; el("polygon",{points:[fx-6,Y1-4, fx+6,Y1-4, fx+topW/2,zy, fx-topW/2,zy].join(" "),fill:C("--smoke"),"fill-opacity":"0.28"},svg); }
-  var fh=10+30*qn;
-  el("path",{d:"M"+(fx-14)+" "+Y1+" Q"+(fx-10)+" "+(Y1-fh*0.6)+" "+fx+" "+(Y1-fh)+" Q"+(fx+10)+" "+(Y1-fh*0.6)+" "+(fx+14)+" "+Y1+" Z",fill:C("--fire")},svg);
-  el("text",{x:fx,y:Y1+18,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("fire")+" "+fmt(r.Q/1000,1)+" MW");
-  var hy=Y1-p.hp*sc;
+  var fh=10+30*qn, fw=Math.min(60, 6+p.side*5);
+  el("path",{d:"M"+(fx-fw/2)+" "+Y1+" Q"+(fx-fw/3)+" "+(Y1-fh*0.6)+" "+fx+" "+(Y1-fh)+" Q"+(fx+fw/3)+" "+(Y1-fh*0.6)+" "+(fx+fw/2)+" "+Y1+" Z",fill:C("--fire")},svg);
+  el("text",{x:fx,y:Y1+18,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("fire")+" "+fmt(p.side,1)+" × "+fmt(p.side,1)+" m, Qf "+fmt(sim.Qf/1000,2)+" MW");
+  var hy=Y1-p.Yreq*sc;
   el("line",{x1:X0,y1:hy,x2:X1,y2:hy,stroke:C("--person"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
-  el("text",{x:X0+6,y:hy-6,"font-size":15,fill:C("--person")},svg,t("persons")+" "+fmt(p.hp,1)+" m");
-  person(svg, X0+70, Y1, Math.min(1.8,p.hp)*sc, C("--person"));
-  // inlet opening (left wall)
-  var inH = Math.max(6, Math.min(Y1-Y0-30, (p.Ai/20)*140)), inTop=Y1-inH;
+  el("text",{x:X0+6,y:hy-6,"font-size":15,fill:C("--person")},svg,t("persons")+" "+fmt(p.Yreq,1)+" m");
+  person(svg, X0+70, Y1, Math.min(1.8,p.Yreq)*sc, C("--person"));
+  var inH = Math.max(6, Math.min(Y1-Y0-30, (p.Ai/30)*140)), inTop=Y1-inH;
   el("polyline",{points:[X0,inTop, X0,Y0, X1,Y0, X1,Y1-p.dH*sc].join(" "),fill:"none",stroke:C("--wall"),"stroke-width":5},svg);
   if (p.Ai<=0) el("line",{x1:X0,y1:inTop,x2:X0,y2:Y1,stroke:C("--wall"),"stroke-width":5},svg);
   el("text",{x:X0-8,y:Math.min(inTop,Y1-50)-26,"text-anchor":"end","font-size":15,fill:C("--muted")},svg,t("inlet"));
   el("text",{x:X0-8,y:Math.min(inTop,Y1-50)-9,"text-anchor":"end","font-size":15,fill:C("--muted")},svg,fmt(p.Ai,1)+" m²");
+  var rho0=rho0Of(T0);
   if (r.mout>0.05 && p.Ai>0){
-    var qi=Math.max(0,(r.mout-(r.Vf>0?RHO0*p.Vsup:0)))/RHO0, wi=Math.min(16,2+qi*0.5), yi=Y1-inH/2;
+    var qi=Math.max(0,(r.mout-(r.Vf>0?rho0*p.Vsup:0)))/rho0, wi=Math.min(16,2+qi*0.5), yi=Y1-inH/2;
     if (qi>0.05){ arrow(svg, X0-80,yi, X0+30,yi, wi, C("--air"), "flow"); el("text",{x:X0-80,y:yi+wi/2+16,"font-size":14,"font-weight":700,fill:C("--air")},svg,fmt(qi,1)+" m³/s"); }
   }
-  if (p.Vsup>0 && r.Vf>0){ arrow(svg, X0-80,Y0+40, X0+30,Y0+40, 5, C("--air"), "flow"); el("text",{x:X0-80,y:Y0+30,"font-size":13,fill:C("--air")},svg,t("mech")+" "+fmt(p.Vsup,0)+" m³/s"); }
-  // duct + fan
+  if (p.Vsup>0 && r.Vf>0){ arrow(svg, X0-80,Y0+40, X0+30,Y0+40, 5, C("--air"), "flow"); el("text",{x:X0-80,y:Y0+30,"font-size":13,fill:C("--air")},svg,t("mech")+" "+fmt(p.Vsup,1)+" m³/s"); }
   var dy=Y0-36;
   el("line",{x1:X0+20,y1:dy,x2:X1+40,y2:dy,stroke:C("--wall"),"stroke-width":10,"stroke-opacity":"0.35"},svg);
   fanIcon(svg, X1+60, dy, 18, C("--wall"));
-  el("text",{x:X1+60,y:dy-26,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,fmt(p.Vf,0)+" m³/s");
+  el("text",{x:X1+60,y:dy-26,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,fmt(p.Vf,1)+" m³/s");
   if (r.Vf>0) arrow(svg, X1+80,dy, X1+110,dy, 5, C("--smoke"), "flow");
-  // bouches
-  var bw = Math.max(10, Math.min(70, Math.sqrt((p.Vf/p.n)/p.vface)*28));
+  var bw = Math.max(10, Math.min(70, Math.sqrt(p.Vf/p.n)*12));
   for (var k=0;k<p.n;k++){
     var bx = X0+30 + (k+0.5)*((X1-X0-60)/p.n);
     el("rect",{x:bx-bw/2,y:Y0-6,width:bw,height:6,fill:C("--panel"),stroke:C("--wall"),"stroke-width":2},svg);
@@ -687,109 +835,123 @@ function renderAtrium(){
   if (r.plug) el("text",{x:X0+30+0.5*((X1-X0-60)/p.n)+bw/2+6,y:Math.min(Y1-12,zy+28),"font-size":14,"font-weight":700,fill:C("--bad")},svg,t("plug")+" : "+fmt(r.airPct,0)+" %");
   doorDraw(svg, C, X1, Y1, p.dH*sc, r.F, r.dp);
   el("text",{x:X1+12,y:Y1-p.dH*sc-42,"font-size":14,fill:C("--muted")},svg,"Δp "+fmt(r.dp,0)+" Pa");
-  el("text",{x:X1+12,y:Y0+20,"font-size":15,fill:C("--muted")},svg,"H = "+fmt(p.H,1)+" m");
-  el("text",{x:X1+12,y:Math.max(Y0+40,Math.min(Y1-110,zy+16)),"font-size":15,"font-weight":700,fill:C("--ink")},svg,"z = "+fmt(r.zi,2)+" m");
-  $("roomDesc").textContent = t("roomDescA",{t:fmtTime(r.t), z:fmt(r.zi,2), n:p.n, vf:fmt(r.Vf,0), dp:fmt(r.dp,0)});
-  // warning
+  el("text",{x:X1+12,y:Y0+20,"font-size":15,fill:C("--muted")},svg,"hc = "+fmt(p.hc,1)+" m");
+  el("text",{x:X1+12,y:Math.max(Y0+40,Math.min(Y1-p.dH*sc-64,zy+16)),"font-size":15,"font-weight":700,fill:C("--ink")},svg,"Y = "+fmt(r.zi,2)+" m");
+  $("roomDesc").textContent = t("roomDescA",{t:fmtTime(r.t), z:fmt(r.zi,2), n:p.n, vf:fmt(r.Vf,1), dp:fmt(r.dp,0)});
   var w=$("plugWarn");
   if (r.plug){ w.hidden=false; w.textContent = t("plugNow",{t:fmtTime(r.t), pa:fmt(r.airPct,0)}) + (sim.last.plug ? "" : " "+t("plugEarly")); }
   else w.hidden=true;
-  // readouts
-  var D = Math.sqrt(4*(p.Vf/p.n)/(Math.PI*p.vface));
-  var dpBad=Math.abs(r.dp)>p.dpMax, fBad=r.F>p.Fmax;
   var ro=[
     [t("time"), fmtTime(r.t)],
-    [t("rQ"), fmt(r.Q/1000,2)+" MW"],
     [t("rZ"), fmt(r.zi,2)+" m"],
-    [t("rT"), fmt(r.T-273.15,0)+" °C"],
+    [t("rT"), fmt(r.T-273,0)+" °C"],
     [t("rP"), fmt(r.mp,1)+" kg/s"],
     [t("rVf"), fmt(r.Vf,1)+" m³/s"],
-    [t("rMs"), fmt(r.ms,1)+" kg/s ("+t("rMsMax")+" : "+fmt(RHO0*r.Vs,1)+")"],
+    [t("rMs"), fmt(r.ms,1)+" kg/s"],
     [t("rVb"), fmt(r.Vb,2)+" m³/s"],
     [t("rVmax"), fmt(r.vm,2)+" m³/s", r.plug],
     [t("rAirPct"), fmt(r.airPct,0)+" %", r.plug],
-    [t("rDD"), fmt(D>0?r.d/D:0,1)+" (D ≈ "+fmt(D,2)+" m)", D>0 && Math.round(10*r.d/D)/10<2 && r.Vf>0],
-    [t("rDp"), fmt(r.dp,0)+" Pa ("+(r.dp<=0?t("depr"):t("overp"))+")", dpBad],
-    [t("rF"), fmt(r.F,0)+" N", fBad],
-    [t("rVin"), fmt(r.vin,1)+" m/s"]
+    [t("rDp"), fmt(r.dp,0)+" Pa ("+(r.dp<=0?t("depr"):t("overp"))+")", Math.abs(r.dp)>p.dpMax],
+    [t("rF"), fmt(r.F,0)+" N", r.F>p.Fmax],
+    [t("rVin"), fmt(r.vin,1)+" m/s", r.vin>5],
+    [t("rYss"), sim.st.stable ? fmt(sim.st.zEnd,2)+" m" : t("stabNone"), !sim.st.stable || sim.st.zEnd<p.Yreq-1e-9],
+    [t("rTst"), sim.st.stable ? fmtTime(sim.st.tStab) : "–"]
   ];
-  writeReadouts(ro);
+  writeRo("readouts", ro);
+  var D=sim.design;
+  $("h-design").textContent = t("designSpace",{y:fmt(p.Yreq,1)});
+  writeRo("design", [
+    [t("rQ"), fmt(D.Q/1000,2)+" MW"],
+    [t("dQf"), fmt(D.Qf,0)+" kW"],
+    [t("dMf"), fmt(D.Mf,2)+" kg/s"],
+    [t("dTc"), fmt(D.tc,0)+" °C", D.tc>300],
+    [t("dTdim"), fmt(D.Tdim,1)+" K"],
+    [t("dV"), fmt(D.V,2)+" m³/s ("+fmt(Math.round(D.V*3.6),0)+"·10³ m³/h)", p.Vf<D.V-1e-9],
+    [t("dVc",{db:fmt(D.db,1)}), fmt(D.Vcrit,2)+" m³/s", p.Vf/p.n>D.Vcrit],
+    [t("dN"), isFinite(D.Nmin)?String(D.Nmin):"∞", p.n<D.Nmin],
+    [t("dAiCi"), fmt(D.AiCiMin,2)+" m²"],
+    [t("dCurt"), "≥ "+fmt(D.curtain,1)+" m"]
+  ]);
   $("clock").textContent = fmtTime(r.t)+" / "+fmtTime(sim.dur);
   drawCursor(r);
   renderVerdict();
 }
-function writeReadouts(ro){
-  $("readouts").innerHTML = ro.map(function(x){ return '<div class="ro'+(x[2]?' alert':'')+'"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
-}
 
 function renderParking(){
-  var s=sim, p=params, svg=$("room"), C=css();
+  var s=sim, p=params, a=s.a, svg=$("room"), C=css();
   clearSvg(svg);
-  var X0=60, X1=600, Y0=120, Y1=300, pxm=(X1-X0)/p.Lp;
+  var X0=70, X1=590, Y0=120, Y1=300, pxm=(X1-X0)/p.dd;
   el("line",{x1:20,y1:Y1,x2:640,y2:Y1,stroke:C("--wall"),"stroke-width":2},svg);
   el("rect",{x:X0,y:Y0,width:X1-X0,height:Y1-Y0,fill:C("--room")},svg);
   var fx = X0 + 0.55*(X1-X0);
-  var ok = s.u>=s.uc && p.Vf>0;
-  // downstream smoke full height
+  var ok = p.Vf>0 && s.vCold>=a.vin;
   if (p.Vf>0){
-    el("rect",{x:fx,y:Y0,width:X1-fx,height:Y1-Y0,fill:C("--smoke"),"fill-opacity":Math.min(0.75,0.3+(s.Td-T0)/300).toFixed(2)},svg);
+    el("rect",{x:fx,y:Y0,width:X1-fx,height:Y1-Y0,fill:C("--smoke"),"fill-opacity":Math.min(0.75,0.3+(s.Td-s.T0)/300).toFixed(2)},svg);
   } else {
     el("rect",{x:X0,y:Y0,width:X1-X0,height:(Y1-Y0)*0.6,fill:C("--smoke"),"fill-opacity":"0.6"},svg);
   }
-  // backlayer tongue
   if (s.Lb>0 && p.Vf>0){
     var bl = Math.min(fx-X0, s.Lb*pxm), th=(Y1-Y0)*0.28;
     el("path",{d:"M"+fx+" "+Y0+" L"+(fx-bl)+" "+Y0+" Q"+(fx-bl)+" "+(Y0+th*0.6)+" "+(fx-bl+18)+" "+(Y0+th*0.6)+" L"+fx+" "+(Y0+th)+" Z",fill:C("--smoke"),"fill-opacity":"0.7"},svg);
-    el("text",{x:fx-bl+4,y:Y0+th+18,"font-size":14,"font-weight":700,fill:C("--bad")},svg,t("backlayer")+" ≈ "+fmt(s.Lb,0)+" m");
+    el("text",{x:Math.max(X0+4,fx-bl+4),y:Y0+th+18,"font-size":14,"font-weight":700,fill:C("--bad")},svg,t("backlayer")+" ≈ "+fmt(s.Lb,0)+" m");
   }
-  // walls, inlet at left, extraction at right ceiling
-  var inH = Math.max(6, Math.min(Y1-Y0-10, (p.Ai/20)*(Y1-Y0)));
+  var inH = Math.max(10, Math.min(Y1-Y0, (p.hin/p.H)*(Y1-Y0)));
   el("polyline",{points:[X0,Y1-inH, X0,Y0, X1-40,Y0].join(" "),fill:"none",stroke:C("--wall"),"stroke-width":5},svg);
   el("polyline",{points:[X1,Y0, X1,Y1].join(" "),fill:"none",stroke:C("--wall"),"stroke-width":5},svg);
   el("line",{x1:X1-40,y1:Y0-50,x2:X1-40,y2:Y0,stroke:C("--wall"),"stroke-width":3},svg);
   el("line",{x1:X1,y1:Y0-50,x2:X1,y2:Y0,stroke:C("--wall"),"stroke-width":3},svg);
   fanIcon(svg, X1-20, Y0-30, 14, C("--wall"));
   if (p.Vf>0) arrow(svg, X1-20, Y0+10, X1-20, Y0-62, 6, C("--smoke"), "flow");
-  el("text",{x:X1-46,y:Y0-48,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,t("fan")+" "+fmt(p.Vf,0)+" m³/s");
-  el("text",{x:X0,y:Y0-12,"font-size":14,fill:C("--muted")},svg,t("inlet")+" "+fmt(p.Ai,1)+" m²");
-  // air arrows upstream
+  el("text",{x:X1-46,y:Y0-48,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,t("fan")+" "+fmt(p.Vf*3.6,0)+"·10³ m³/h");
+  el("text",{x:X0,y:Y0-30,"font-size":14,fill:C("--muted")},svg,t("inlet")+" "+fmt(p.win,1)+" × "+fmt(p.hin,2)+" m");
+  el("text",{x:X0,y:Y0-12,"font-size":14,"font-weight":700,fill:ok?C("--air"):C("--bad")},svg,"v = "+fmt(s.vCold,2)+" m/s ≥ "+fmt(a.vin,1)+" ?");
   if (p.Vf>0){
-    for (var k=0;k<3;k++){ var yy=Y0+(Y1-Y0)*(0.35+0.22*k); arrow(svg, X0-40, yy, Math.min(fx-60, X0+120), yy, 3+Math.min(6,s.u*3), C("--air"), "flow"); }
-    for (var j=0;j<3;j++){ var y2=Y0+(Y1-Y0)*(0.25+0.25*j); arrow(svg, fx+40, y2, X1-50, y2, 3, C("--smoke"), "flow"); }
+    for (var k=0;k<3;k++){ var yy=Y0+(Y1-Y0)*(0.4+0.2*k); arrow(svg, X0-40, yy, Math.min(fx-60, X0+120), yy, 3+Math.min(6,s.vCold*2.5), C("--air"), "flow"); }
+    for (var j=0;j<3;j++){ var y2=Y0+(Y1-Y0)*(0.5+0.2*j); arrow(svg, fx+40, y2, X1-60, y2, 3, C("--smoke"), "flow"); }
   }
-  // fire (car)
   el("rect",{x:fx-30,y:Y1-22,width:60,height:16,rx:5,fill:C("--wall"),"fill-opacity":"0.6"},svg);
-  var fh=20+20*Math.min(1,p.Q/8000);
+  var fh=20+20*Math.min(1,a.Qt/8000);
   el("path",{d:"M"+(fx-16)+" "+(Y1-20)+" Q"+(fx-10)+" "+(Y1-20-fh*0.6)+" "+fx+" "+(Y1-20-fh)+" Q"+(fx+10)+" "+(Y1-20-fh*0.6)+" "+(fx+16)+" "+(Y1-20)+" Z",fill:C("--fire")},svg);
-  el("text",{x:fx,y:Y1+18,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("fire")+" "+fmt(p.Q/1000,1)+" MW");
-  // firefighters upstream
+  el("text",{x:fx,y:Y1+18,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("fire")+" "+fmt(a.Qt/1000,0)+" MW");
   var ffx = X0+170, col= ok?C("--ok"):C("--bad");
-  person(svg, ffx, Y1, (Y1-Y0)*0.55, col);
+  person(svg, ffx, Y1, Math.min(Y1-Y0-10,(Y1-Y0)*1.8/p.H), col);
   el("text",{x:ffx,y:Y1+18,"text-anchor":"middle","font-size":14,"font-weight":700,fill:col},svg,t("firefighters"));
   arrow(svg, ffx+16, Y1-40, ffx+60, Y1-40, 3, col);
   el("text",{x:X0+8,y:Y0+18,"font-size":14,fill:C("--air"),"font-weight":700},svg,t("upstream"));
-  el("text",{x:fx+8,y:Y0+18,"font-size":14,fill:C("--ink"),"font-weight":700},svg,t("downstream"));
-  el("text",{x:fx+8,y:Y0+36,"font-size":14,fill:C("--ink")},svg,"≈ "+fmt(s.Td-273.15,0)+" °C");
-  el("text",{x:X0+8,y:Y0+38,"font-size":14,"font-weight":700,fill:C("--air")},svg,"u = "+fmt(s.u,2)+" m/s");
-  // evacuation door on the right wall (exit to a stair), labels to the left
-  doorDraw(svg, C, X1, Y1, (Y1-Y0)*0.5, s.F, s.dp, true);
-  el("text",{x:X1-10,y:Y0+36,"text-anchor":"end","font-size":14,fill:C("--ink")},svg,"Δp "+fmt(s.dp,0)+" Pa");
-  el("text",{x:20,y:Y1+40,"font-size":13,fill:C("--muted")},svg,"H = "+fmt(p.H,1)+" m, L = "+fmt(p.Lp,0)+" m, W_b = "+fmt(p.Wb,0)+" m ("+t("notScale")+")");
-  $("roomDesc").textContent = t("roomDescP",{u:fmt(s.u,2), uc:fmt(s.uc,2), lb:fmt(s.Lb,0)});
+  el("text",{x:fx+8,y:Y0+18,"font-size":13,fill:C("--ink"),"font-weight":700},svg,t("downstream1"));
+  el("text",{x:fx+8,y:Y0+34,"font-size":13,fill:C("--ink"),"font-weight":700},svg,t("downstream2"));
+  el("text",{x:fx+8,y:Y0+52,"font-size":14,fill:C("--ink")},svg,"≈ "+fmt(s.Td-273,0)+" °C");
+  doorDraw(svg, C, X1, Y1, (Y1-Y0)*0.4, s.F, s.dp, true);
+  el("text",{x:X1-10,y:Y1-(Y1-Y0)*0.4-42,"text-anchor":"end","font-size":14,fill:C("--ink")},svg,"Δp "+fmt(s.dp,0)+" Pa");
+  el("text",{x:20,y:Y1+44,"font-size":13,fill:C("--muted")},svg,"href = "+fmt(p.H,2)+" m, d = "+fmt(p.dd,0)+" m, wref = "+fmt(a.wref,1)+" m ("+t("notScale")+")");
+  $("roomDesc").textContent = t("roomDescP",{u:fmt(s.vCold,2), ur:fmt(a.vin,1), lb: s.Lb>0? fmt(s.Lb,0)+" m" : t("noBackl")});
   $("plugWarn").hidden=true;
+  var m3h=function(v){ return fmt(Math.round(v*3600/100)*100,0)+" m³/h"; };
+  $("h-design").textContent = t("designPark");
+  writeRo("design", [
+    [t("pQt"), fmt(a.Qt/1000,0)+" MW"],
+    [t("pQc"), fmt(a.Qc/1000,2)+" MW"],
+    [t("pQmin"), m3h(a.Qmin)],
+    [t("pWref"), fmt(a.wref,1)+" m", a.wref>20],
+    [t("pVref"), fmt(a.vref,1)+" m/s"],
+    [t("pQref"), m3h(a.Qref)],
+    [t("pVinR"), fmt(a.vin,1)+" m/s"],
+    [t("pQin"), m3h(a.Qin)],
+    [t("pQd"), m3h(a.Qd)+" ("+t(a.key)+")"],
+    [t("pVf"), m3h(p.Vf), p.Vf<a.Qd-1e-9],
+    [t("pDD"), fmt(a.ratio,2), a.ratio<0.6]
+  ]);
   var ro=[
-    [t("rQ"), fmt(p.Q/1000,1)+" MW"],
-    [t("rVf"), fmt(p.Vf,1)+" m³/s"],
-    [t("rU"), fmt(s.u,2)+" m/s", !ok],
-    [t("rUc"), fmt(s.uc,2)+" m/s"],
-    [t("rLb"), s.Lb>0? fmt(s.Lb,0)+" m" : t("noBackl"), s.Lb>0],
-    [t("rTd"), fmt(s.Td-273.15,0)+" °C"],
-    [t("rMout"), fmt(s.mout,1)+" kg/s"],
+    [t("pVcold"), fmt(s.vCold,2)+" m/s", s.vCold<a.vin || (p.ramp && s.vCold>5)],
+    [t("pVhot"), fmt(s.vHot,2)+" m/s"],
+    [t("pMhot"), fmt(s.mHot,1)+" kg/s"],
+    [t("pTd"), fmt(s.Td-273,0)+" °C"],
     [t("rDp"), fmt(s.dp,0)+" Pa ("+(s.dp<=0?t("depr"):t("overp"))+")", Math.abs(s.dp)>p.dpMax],
     [t("rF"), fmt(s.F,0)+" N", s.F>p.Fmax],
-    [t("rVin"), fmt(s.vin,1)+" m/s"]
+    [t("pUz"), fmt(s.uz,2)+" m/s", false, true],
+    [t("pUc"), fmt(s.uc,2)+" m/s", false, true]
   ];
-  writeReadouts(ro);
+  writeRo("readouts", ro);
   $("clock").textContent = t("steady");
   renderVerdict();
 }
@@ -798,8 +960,7 @@ function renderParking(){
 function renderTub(){
   var svg=$("tub"), C=css(); clearSvg(svg);
   var park = mode==="parking", r = park?null:curRow();
-  var plug = !park && r.plug, depthRatio = park?0.5:Math.max(0, Math.min(1, r.d/Math.max(1, params.H*0.5)));
-  // tub
+  var plug = !park && r.plug, depthRatio = park?0.5:Math.max(0, Math.min(1, r.d/Math.max(1, params.hc*0.5)));
   var X0=40, X1=300, Yb=150, Yt=40, wTop = Yb - 10 - depthRatio*(Yb-Yt-30);
   if (plug) wTop = Math.max(wTop, Yb-28);
   el("path",{d:"M"+X0+" "+Yt+" L"+X0+" "+(Yb-10)+" Q"+X0+" "+Yb+" "+(X0+10)+" "+Yb+" L"+(X1-10)+" "+Yb+" Q"+X1+" "+Yb+" "+X1+" "+(Yb-10)+" L"+X1+" "+Yt,fill:"none",stroke:C("--wall"),"stroke-width":4},svg);
@@ -819,7 +980,6 @@ function renderTub(){
       arrow(svg, bx, wTop+6, bx, Yb+26, 3, C("--air"), "flow");
     }
   }
-  // inverted mini-section: ceiling with bouche
   var cx0=320, cx1=390;
   el("line",{x1:cx0,y1:40,x2:cx1,y2:40,stroke:C("--wall"),"stroke-width":4},svg);
   if (!park){
@@ -836,59 +996,56 @@ function renderTub(){
 /* ---------- charts ---------- */
 var CH={x0:62,x1:545,y0:24,y1:276};
 function cx(s){ return CH.x0 + (s/sim.dur)*(CH.x1-CH.x0); }
-function cy(z){ return CH.y1 - (z/params.H)*(CH.y1-CH.y0); }
+function cy(z){ return CH.y1 - (z/params.hc)*(CH.y1-CH.y0); }
 function axes(svg, C, xs, ys, xl, yl, box){
   xs.forEach(function(a){ el("line",{x1:a[0],y1:box.y0,x2:a[0],y2:box.y1,stroke:C("--line"),"stroke-width":1},svg); el("text",{x:a[0],y:box.y1+16,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,a[1]); });
   ys.forEach(function(a){ el("line",{x1:box.x0,y1:a[0],x2:box.x1,y2:a[0],stroke:C("--line"),"stroke-width":1},svg); el("text",{x:box.x0-6,y:a[0]+4,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,a[1]); });
   el("text",{x:(box.x0+box.x1)/2,y:box.y1+34,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,xl);
-  el("text",{x:14,y:(box.y0+box.y1)/2,"text-anchor":"middle","font-size":15,fill:C("--muted"),transform:"rotate(-90 14 "+((box.y0+box.y1)/2)+")"},svg,yl);
+  if (yl) el("text",{x:14,y:(box.y0+box.y1)/2,"text-anchor":"middle","font-size":15,fill:C("--muted"),transform:"rotate(-90 14 "+((box.y0+box.y1)/2)+")"},svg,yl);
 }
 function niceStep(max, target){ var raw=max/target, p=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/p; return (f<1.5?1:f<3?2:f<7?5:10)*p; }
 function drawChart(){
   var svg=$("chart"); clearSvg(svg); var C=css(), p=params;
   if (mode==="parking"){
-    var box=CH, qmax=10, s=sim;
-    var ucs=[], umax=0; for (var q=0.5;q<=qmax+1e-9;q+=0.25){ var u=critVel(p,q*1000).uc; ucs.push([q,u]); umax=Math.max(umax,u); }
-    var ymax = Math.max(1, Math.ceil(Math.max(umax, s.u)*1.2*2)/2);
-    var X=function(q){ return box.x0+(q/qmax)*(box.x1-box.x0); }, Y=function(u){ return box.y1-(u/ymax)*(box.y1-box.y0); };
-    var xs=[], ys=[]; for (var i=0;i<=10;i+=2) xs.push([X(i),String(i)]);
-    var st=niceStep(ymax,5); for (var v=0;v<=ymax+1e-9;v+=st) ys.push([Y(v),fmt(v,st<1?1:0)]);
-    axes(svg,C,xs,ys,t("axQ"),t("axU"),box);
-    // region below curve shaded bad
-    var pts=ucs.map(function(a){ return X(a[0]).toFixed(1)+","+Y(a[1]).toFixed(1); });
-    el("polygon",{points:[X(0.5).toFixed(1)+","+Y(0)].concat(pts).concat([X(qmax).toFixed(1)+","+Y(0)]).join(" "),fill:C("--bad"),"fill-opacity":"0.08"},svg);
-    el("polyline",{points:pts.join(" "),fill:"none",stroke:C("--smoke"),"stroke-width":3},svg);
-    el("text",{x:X(qmax)-4,y:Y(ucs[ucs.length-1][1])-8,"text-anchor":"end","font-size":14,"font-weight":700,fill:C("--smoke")},svg,t("ucCurve"));
-    el("line",{x1:box.x0,y1:Y(s.u),x2:box.x1,y2:Y(s.u),stroke:C("--air"),"stroke-width":2.5,"stroke-dasharray":"8 5"},svg);
-    el("text",{x:box.x0+6,y:Y(s.u)-6,"font-size":14,"font-weight":700,fill:C("--air")},svg,t("uLine")+" = "+fmt(s.u,2)+" m/s");
-    var ok=s.u>=s.uc;
-    el("circle",{cx:X(p.Q/1000),cy:Y(s.uc),r:6,fill:ok?C("--ok"):C("--bad")},svg);
-    el("line",{x1:X(p.Q/1000),y1:box.y0,x2:X(p.Q/1000),y2:box.y1,stroke:C("--ink"),"stroke-width":1.5,"stroke-dasharray":"3 4"},svg);
-    $("chartDesc").textContent = t("chartDescP",{u:fmt(s.u,2)});
+    var a=sim.a, bars=[[t("kQmin"),a.Qmin],[t("kQref"),a.Qref],[t("kQin"),a.Qin],["Qd",a.Qd]];
+    var box={x0:70,x1:540,y0:34,y1:270}, vmax=Math.max(a.Qd,p.Vf,1)*3.6*1.15;
+    var X=function(v){ return box.x0+(v*3.6/vmax)*(box.x1-box.x0); };
+    var st=niceStep(vmax,5), xs=[]; for (var v=0;v<=vmax+1e-9;v+=st) xs.push([box.x0+(v/vmax)*(box.x1-box.x0), fmt(v,0)]);
+    axes(svg,C,xs,[],t("axQh"),"",box);
+    var bh=(box.y1-box.y0)/bars.length;
+    bars.forEach(function(b,i){
+      var y=box.y0+i*bh+bh*0.2, isD=i===3, okb = p.Vf>=b[1]-1e-9;
+      el("rect",{x:box.x0,y:y,width:Math.max(1,X(b[1])-box.x0),height:bh*0.6,fill:isD?C("--accent"):C("--wall"),"fill-opacity":isD?"0.85":"0.35"},svg);
+      el("text",{x:box.x0-8,y:y+bh*0.3+5,"text-anchor":"end","font-size":14,"font-weight":isD?700:400,fill:C("--ink")},svg,b[0]);
+      el("text",{x:X(b[1])+6,y:y+bh*0.3+5,"font-size":13,fill:okb?C("--muted"):C("--bad")},svg,fmt(Math.round(b[1]*3.6),0));
+    });
+    var okV=p.Vf>=a.Qd-1e-9;
+    el("line",{x1:X(p.Vf),y1:box.y0,x2:X(p.Vf),y2:box.y1,stroke:okV?C("--ok"):C("--bad"),"stroke-width":3},svg);
+    el("text",{x:Math.min(X(p.Vf)+4, box.x1-4),y:box.y0-8,"text-anchor":X(p.Vf)>box.x1-120?"end":"start","font-size":14,"font-weight":700,fill:okV?C("--ok"):C("--bad")},svg,t("pVf")+" "+fmt(Math.round(p.Vf*3.6),0));
+    $("chartDesc").textContent = t("chartDescP",{v:fmt(Math.round(p.Vf*3600),0)});
     return;
   }
   var durMin=sim.dur/60, stepM=durMin<=12?1:(durMin<=30?5:10), xs2=[], ys2=[];
   for (var m=0;m<=durMin+1e-9;m+=stepM) xs2.push([cx(m*60),String(m)]);
-  var stepZ=p.H<=8?1:(p.H<=16?2:5); for (var z=0;z<=p.H+1e-9;z+=stepZ) ys2.push([cy(z),String(z)]);
+  var stepZ=p.hc<=8?1:(p.hc<=16?2:5); for (var z=0;z<=p.hc+1e-9;z+=stepZ) ys2.push([cy(z),String(z)]);
   axes(svg,C,xs2,ys2,t("axT"),t("axZ"),CH);
-  el("line",{x1:CH.x0,y1:cy(p.hp),x2:CH.x1,y2:cy(p.hp),stroke:C("--person"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
-  el("text",{x:CH.x1-4,y:cy(p.hp)-6,"text-anchor":"end","font-size":14,fill:C("--person")},svg,t("persons")+" "+fmt(p.hp,1)+" m");
-  var rs=p.rset*60;
-  el("line",{x1:cx(rs),y1:CH.y0,x2:cx(rs),y2:CH.y1,stroke:C("--ink"),"stroke-width":2,"stroke-dasharray":"3 4"},svg);
-  el("text",{x:cx(rs)+4,y:CH.y0+12,"font-size":14,"font-weight":700,fill:C("--ink")},svg,"RSET "+fmt(p.rset,1)+" min");
-  // plugholing bands
+  el("line",{x1:CH.x0,y1:cy(p.Yreq),x2:CH.x1,y2:cy(p.Yreq),stroke:C("--person"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("text",{x:Math.max(CH.x0, cx(p.delay))+6,y:cy(p.Yreq)+16,"text-anchor":"start","font-size":14,fill:C("--person")},svg,t("persons")+" "+fmt(p.Yreq,1)+" m");
+  el("line",{x1:cx(p.delay),y1:CH.y0,x2:cx(p.delay),y2:CH.y1,stroke:C("--ink"),"stroke-width":1.5,"stroke-dasharray":"3 4"},svg);
   bands(svg, C, cx, CH);
   var pts2=[]; for (var i2=0;i2<sim.rows.length;i2+=5) pts2.push(cx(sim.rows[i2].t).toFixed(1)+","+cy(sim.rows[i2].zi).toFixed(1));
   el("polyline",{points:pts2.join(" "),fill:"none",stroke:C("--smoke"),"stroke-opacity":"0.3","stroke-width":2},svg);
-  if (sim.aset!==null){
-    var col = sim.aset < rs ? C("--bad") : C("--ok");
-    el("line",{x1:cx(sim.aset),y1:CH.y0,x2:cx(sim.aset),y2:CH.y1,stroke:col,"stroke-width":2},svg);
-    el("circle",{cx:cx(sim.aset),cy:cy(p.hp),r:5,fill:col},svg);
-    el("text",{x:cx(sim.aset)+4,y:CH.y0+30,"font-size":14,"font-weight":700,fill:col},svg,"ASET "+fmt(sim.aset/60,1)+" min");
+  var S=sim.st, okY = S.stable && S.zEnd>=p.Yreq-1e-9;
+  if (S.stable && S.tStab>p.delay){
+    el("line",{x1:cx(S.tStab),y1:CH.y0,x2:cx(S.tStab),y2:CH.y1,stroke:C("--muted"),"stroke-width":1.5,"stroke-dasharray":"2 4"},svg);
+    var lS = cx(S.tStab) > CH.x1-140;
+    el("text",{x:lS?cx(S.tStab)-4:cx(S.tStab)+4,y:CH.y0+12,"text-anchor":lS?"end":"start","font-size":13,fill:C("--muted")},svg,t("stabL")+" ≈ "+fmt(S.tStab/60,1)+" min");
   }
+  el("circle",{cx:cx(sim.dur),cy:cy(S.zEnd),r:6,fill:okY?C("--ok"):C("--bad")},svg);
+  el("text",{x:cx(sim.dur)-8,y:cy(S.zEnd)>CH.y0+40?cy(S.zEnd)-10:cy(S.zEnd)+20,"text-anchor":"end","font-size":14,"font-weight":700,fill:okY?C("--ok"):C("--bad")},svg,fmt(S.zEnd,2)+" m");
   el("polyline",{id:"liveCurve",points:"",fill:"none",stroke:C("--smoke"),"stroke-width":3},svg);
   el("circle",{id:"liveDot",r:5,fill:C("--smoke"),cx:CH.x0,cy:CH.y0},svg);
-  $("chartDesc").textContent = t("chartDescA",{hp:fmt(p.hp,1), r:fmt(p.rset,1)+" min", a: sim.aset===null? t("notReached",{d:fmt(sim.dur/60,0)}) : fmt(sim.aset/60,1)+" min"});
+  $("chartDesc").textContent = t("chartDescA",{y:fmt(p.Yreq,1), ys:fmt(sim.last.zi,2)});
 }
 function bands(svg, C, X, box){
   var start=null;
@@ -906,20 +1063,40 @@ var CH2={x0:62,x1:545,y0:20,y1:246};
 function drawChart2(){
   var svg=$("chart2"); clearSvg(svg); var C=css(), p=params;
   if (mode==="parking"){
-    el("text",{x:280,y:150,"text-anchor":"middle","font-size":16,fill:C("--muted")},svg,t("chart2Park"));
-    $("chart2Desc").textContent=t("chart2Park"); return;
+    var s=sim, qmax=10, box=CH2, ucs=[], umax=0;
+    for (var q=0.5;q<=qmax+1e-9;q+=0.25){ var u=critVel(p.H, s.a.wref*p.H, 0.66*q*1000, s.T0, s.rho0).uc; ucs.push([q,u]); umax=Math.max(umax,u); }
+    var ymax = Math.max(1, Math.ceil(Math.max(umax, s.uz, s.a.vref)*1.2*2)/2);
+    var X=function(q){ return box.x0+(q/qmax)*(box.x1-box.x0); }, Y=function(u){ return box.y1-(u/ymax)*(box.y1-box.y0); };
+    var xs=[], ys=[]; for (var i=0;i<=10;i+=2) xs.push([X(i),String(i)]);
+    var st=niceStep(ymax,5); for (var v=0;v<=ymax+1e-9;v+=st) ys.push([Y(v),fmt(v,st<1?1:0)]);
+    axes(svg,C,xs,ys,t("axQ"),t("axU"),box);
+    var pts=ucs.map(function(a){ return X(a[0]).toFixed(1)+","+Y(a[1]).toFixed(1); });
+    el("polyline",{points:pts.join(" "),fill:"none",stroke:C("--extra"),"stroke-width":3},svg);
+    /* etiquettes : u_c sous la courbe a 3 MW ; u zone et vref a gauche, l'une au-dessus, l'autre en dessous */
+    var u3 = critVel(p.H, s.a.wref*p.H, 0.66*3000, s.T0, s.rho0).uc;
+    el("text",{x:X(3),y:Y(u3)+20,"text-anchor":"start","font-size":14,"font-weight":700,fill:C("--extra")},svg,t("ucCurve"));
+    el("line",{x1:box.x0,y1:Y(s.uz),x2:box.x1,y2:Y(s.uz),stroke:C("--air"),"stroke-width":2.5,"stroke-dasharray":"8 5"},svg);
+    el("line",{x1:box.x0,y1:Y(s.a.vref),x2:box.x1,y2:Y(s.a.vref),stroke:C("--ink"),"stroke-width":1.5,"stroke-dasharray":"3 4"},svg);
+    var uzUp = s.uz >= s.a.vref;
+    el("text",{x:box.x0+6,y:uzUp?Y(s.uz)-6:Y(s.uz)+16,"font-size":14,"font-weight":700,fill:C("--air")},svg,t("uLine")+" = "+fmt(s.uz,2)+" m/s");
+    el("text",{x:box.x0+6,y:uzUp?Y(s.a.vref)+16:Y(s.a.vref)-6,"font-size":13,fill:C("--ink")},svg,t("vreqLine")+" = "+fmt(s.a.vref,1)+" m/s");
+    el("line",{x1:X(s.a.Qt/1000),y1:box.y0,x2:X(s.a.Qt/1000),y2:box.y1,stroke:C("--ink"),"stroke-width":1.5,"stroke-dasharray":"3 4"},svg);
+    el("circle",{cx:X(s.a.Qt/1000),cy:Y(s.uc),r:6,fill:C("--extra")},svg);
+    $("chart2Desc").textContent = t("chart2DescP",{u:fmt(s.uz,2)});
+    return;
   }
-  var vb=p.Vf/p.n, ymax=Math.max(1, vb*2.5);
-  var X=function(s){ return CH2.x0+(s/sim.dur)*(CH2.x1-CH2.x0); }, Y=function(v){ return CH2.y1-(Math.min(v,ymax)/ymax)*(CH2.y1-CH2.y0); };
-  var durMin=sim.dur/60, stepM=durMin<=12?1:(durMin<=30?5:10), xs=[], ys=[];
-  for (var m=0;m<=durMin+1e-9;m+=stepM) xs.push([X(m*60),String(m)]);
-  var st=niceStep(ymax,5); for (var v=0;v<=ymax+1e-9;v+=st) ys.push([Y(v),fmt(v,st<1?1:0)]);
-  axes(svg,C,xs,ys,t("axT"),t("axV"),CH2);
-  bands(svg, C, X, CH2);
-  var a=[], b=[];
-  for (var i=0;i<sim.rows.length;i+=3){ var r=sim.rows[i]; a.push(X(r.t).toFixed(1)+","+Y(r.Vb).toFixed(1)); b.push(X(r.t).toFixed(1)+","+Y(r.vm).toFixed(1)); }
-  el("polyline",{points:b.join(" "),fill:"none",stroke:C("--smoke"),"stroke-width":3},svg);
-  el("polyline",{points:a.join(" "),fill:"none",stroke:C("--accent"),"stroke-width":2.5,"stroke-dasharray":"8 5"},svg);
+  var vb=p.Vf/p.n, ymax=Math.max(1, vb*2.5, sim.design.Vcrit*1.2);
+  ymax=Math.min(ymax, Math.max(1, vb*4));
+  var X2=function(s){ return CH2.x0+(s/sim.dur)*(CH2.x1-CH2.x0); }, Y2=function(v){ return CH2.y1-(Math.min(v,ymax)/ymax)*(CH2.y1-CH2.y0); };
+  var durMin=sim.dur/60, stepM=durMin<=12?1:(durMin<=30?5:10), xs2=[], ys2=[];
+  for (var m=0;m<=durMin+1e-9;m+=stepM) xs2.push([X2(m*60),String(m)]);
+  var st2=niceStep(ymax,5); for (var v2=0;v2<=ymax+1e-9;v2+=st2) ys2.push([Y2(v2),fmt(v2,st2<1?1:0)]);
+  axes(svg,C,xs2,ys2,t("axT"),t("axV"),CH2);
+  bands(svg, C, X2, CH2);
+  var a2=[], b2=[];
+  for (var i2=0;i2<sim.rows.length;i2+=3){ var r=sim.rows[i2]; a2.push(X2(r.t).toFixed(1)+","+Y2(r.Vb).toFixed(1)); b2.push(X2(r.t).toFixed(1)+","+Y2(r.vm).toFixed(1)); }
+  el("polyline",{points:b2.join(" "),fill:"none",stroke:C("--smoke"),"stroke-width":3},svg);
+  el("polyline",{points:a2.join(" "),fill:"none",stroke:C("--accent"),"stroke-width":2.5,"stroke-dasharray":"8 5"},svg);
   el("line",{id:"cur2",x1:CH2.x0,y1:CH2.y0,x2:CH2.x0,y2:CH2.y1,stroke:C("--ink"),"stroke-width":1.5},svg);
   $("chart2Desc").textContent = t("chart2Desc",{vb:fmt(vb,2)});
 }
@@ -934,37 +1111,64 @@ function drawCursor(r){
 }
 
 /* ---------- verdict ---------- */
+function chk(list, ok, keyOk, keyBad, vars, ref){ list.push([ok, t(ok?keyOk:keyBad, vars), ref]); }
 function evaluate(){
-  var p=params, checks=[];
-  if (mode==="atrium"){
-    var rs=p.rset*60, asetOk = sim.aset===null || sim.aset>=rs;
-    var aTxt = sim.aset===null ? t("notReached",{d:fmt(sim.dur/60,0)}) : fmt(sim.aset/60,1)+" min";
-    checks.push([asetOk, t(asetOk?"cAset":"cAsetBad",{a:aTxt, r:fmt(p.rset,1)+" min"})]);
-    var L=sim.last;
-    if (p.Vf<=0) checks.push([false, t("cNoFan")]);
-    else checks.push([!L.plug, t(L.plug?"cPlugBad":"cPlugOk",{vb:fmt(L.Vb,2), vm:fmt(L.vm,2), pa:fmt(L.airPct,0)})]);
-    var dOk = sim.dpMax<=p.dpMax && sim.fMax<=p.Fmax;
-    checks.push([dOk, t(dOk?"cDoorOk":"cDoorBad",{dp:fmt(-sim.dpMax,0), f:fmt(sim.fMax,0), dpm:fmt(p.dpMax,0), fm:fmt(p.Fmax,0)})]);
+  var p=params, c=[];
+  if (mode==="space"){
+    var D=sim.design, L=sim.last, rho0=rho0Of(p.t0+273), S=sim.st;
+    var sv={ys:fmt(S.zEnd,2), y:fmt(p.Yreq,1), ts:fmtTime(S.tStab), d:fmt(sim.dur/60,0), dz:(S.drift>=0?"+":"−")+fmt(Math.abs(S.drift),2), w:fmt(S.win/60,0)};
+    if (!S.stable) c.push([false, t("cStabMove", sv), "§ 6.1"]);
+    else chk(c, S.zEnd>=p.Yreq-1e-9, "cStab","cStabLow", sv, "§ 6.1");
+    if (p.Vf<=0) c.push([false, t("cNoFan"), "§ 12.1"]);
+    else chk(c, p.Vf>=D.V-1e-9, "cFlow","cFlowBad", {v:fmt(p.Vf,1), vr:fmt(D.V,1), ys:fmt(L.zi,2)}, "§ 12.1, éq. 16");
+    chk(c, p.Yreq>=3-1e-9, "cY","cYBad", {y:fmt(p.Yreq,1)}, "§ 6.1");
+    chk(c, D.tc<=300, "cTemp","cTempBad", {tc:fmt(D.tc,0)}, "§ 10");
+    var vb=p.Vf/p.n;
+    chk(c, vb<=D.Vcrit+1e-9, "cCrit","cCritBad", {vb:fmt(vb,2), vc:fmt(D.Vcrit,2), n:p.n, nm:isFinite(D.Nmin)?D.Nmin:"∞"}, "§ 12.2, éq. 18");
+    if (p.Vsup>0){
+      var me=L.mout; chk(c, rho0*p.Vsup>=me-1e-9, "cMech","cMechBad", {ms:fmt(rho0*p.Vsup,1), me:fmt(me,1)}, "§ 12.3 b");
+    } else {
+      var aici=p.Ai*p.Ci, am=p.Vf/5; chk(c, aici>=am-1e-9, "cInlet","cInletBad", {a:fmt(aici,2), am:fmt(am,2)}, "§ 12.3, éq. 19");
+    }
+    chk(c, p.delay<=60, "cStart","cStartBad", {d:fmt(p.delay,0)}, "§ 17.1.1");
+    chk(c, p.A<=2000, "cArea","cAreaBad", {a:fmt(p.A,0)}, "§ 7.2");
+    chk(c, sim.dpMax<=p.dpMax && sim.fMax<=p.Fmax, "cDoorOk","cDoorBad", {dp:fmt(-sim.dpMax,0), f:fmt(sim.fMax,0), dpm:fmt(p.dpMax,0), fm:fmt(p.Fmax,0)}, "208-2 § 5.7.1");
+    /* CEN/TR 12101-5 (complement, la NBN ne dit rien) : a justifier, jamais compte comme non-conformite */
+    var thd=D.Tdim-D.T0;
+    c.push([p.Yreq<=10*p.side+1e-9 ? true : null, t("cTrB1",{y:fmt(p.Yreq,1), l:fmt(10*p.side,0)}), "TR B.1"]);
+    c.push([thd>=20-1e-9 ? true : null, t("cTr20",{th:fmt(thd,0)}), "TR 6.6.2.5"]);
+    c.push([(thd>=50-1e-9 || p.Yreq>=3.5-1e-9) ? true : null, t("cTr50",{th:fmt(thd,0), y:fmt(p.Yreq,1)}), "TR 6.2.2 f"]);
+    c.push([D.db>=0.1*p.hc-1e-9 ? true : null, t("cTr10",{db:fmt(D.db,2), h:fmt(0.1*p.hc,2)}), "TR 6.6.2.10"]);
   } else {
-    var s=sim;
-    if (p.Vf<=0) checks.push([false, t("cNoFan")]);
-    else { var okV = s.u>=s.uc; checks.push([okV, t(okV?"cVcOk":"cVcBad",{u:fmt(s.u,2), uc:fmt(s.uc,2), lb:fmt(s.Lb,0)})]); }
-    var dOk2 = Math.abs(s.dp)<=p.dpMax && s.F<=p.Fmax;
-    checks.push([dOk2, t(dOk2?"cDoorOk":"cDoorBad",{dp:fmt(s.dp,0), f:fmt(s.F,0), dpm:fmt(p.dpMax,0), fm:fmt(p.Fmax,0)})]);
+    var s=sim, a=s.a, m3h=function(v){ return fmt(Math.round(v*3600/100)*100,0); };
+    chk(c, p.S<=1000 && a.wref<=20, "cZone","cZoneBad", {s:fmt(p.S,0), w:fmt(a.wref,1)}, "A.2");
+    chk(c, a.ratio>=0.6-1e-9, "cDD","cDDBad", {r:fmt(a.ratio,2)}, "A.3");
+    if (p.Vf<=0) c.push([false, t("cNoFan"), "A.3"]);
+    else {
+      chk(c, p.Vf>=a.Qd-1e-9, "cQd","cQdBad", {v:m3h(p.Vf), qd:m3h(a.Qd), k:t(a.key)}, "A.3");
+      chk(c, s.vCold>=a.vin-1e-9, "cVin","cVinBad", {v:fmt(s.vCold,2), vr:fmt(a.vin,1), w:fmt(p.win,1)}, "A.3, tab. A.1");
+    }
+    if (p.ramp) chk(c, s.vCold<=5, "cRamp","cRampBad", {v:fmt(s.vCold,2)}, "§ 5.2");
+    chk(c, p.Lext<=200, "cDist","cDistBad", {l:fmt(p.Lext,0)}, "A.3");
+    chk(c, Math.abs(s.dp)<=p.dpMax && s.F<=p.Fmax, "cDoorOk","cDoorBad", {dp:fmt(s.dp,0), f:fmt(s.F,0), dpm:fmt(p.dpMax,0), fm:fmt(p.Fmax,0)}, "§ 5.7.1");
+    if (p.Vsup>0) chk(c, s.rho0*p.Vsup<s.mHot, "cDep","cDepBad", {ms:fmt(s.rho0*p.Vsup,1), me:fmt(s.mHot,1)}, "§ 5.4");
+    chk(c, p.delay>=120 && p.delay<=300, "cTime","cTimeBad", {d:fmt(p.delay,0)}, "§ 7.3");
   }
-  return {ok: checks.every(function(c){ return c[0]; }), checks:checks};
+  return {ok: c.every(function(x){ return x[0]!==false; }), checks:c};
 }
 function renderVerdict(){
   var e=evaluate(), v=$("verdict"), park=mode==="parking";
   v.className="verdict "+(e.ok?"ok":"bad");
   $("vTag").textContent = park ? (e.ok?t("okP"):t("badP")) : (e.ok?t("okA"):t("badA"));
-  $("vChecks").innerHTML = e.checks.map(function(c){ return '<li><span class="mk '+(c[0]?'y':'n')+'">'+(c[0]?'OK':(lang==="nl"?'NIET':'NON'))+'</span><span>'+c[1]+'</span></li>'; }).join("");
+  $("vChecks").innerHTML = e.checks.map(function(c){ var ref = lang==="nl" ? c[2].replace("éq.","vgl.").replace("tab.","tabel") : c[2];
+    var cls = c[0]===true?'y':(c[0]===false?'n':'i'), mk = c[0]===true?'OK':(c[0]===false?(lang==="nl"?'NIET':'NON'):t("toJustify"));
+    return '<li><span class="mk '+cls+'">'+mk+'</span><span>'+c[1]+' <span class="ref">('+ref+')</span></span></li>'; }).join("");
   $("vText").textContent = park ? (e.ok?t("okTextP"):t("badTextP")) : (e.ok?t("okTextA"):t("badTextA"));
 }
 
 /* ---------- playback ---------- */
 function setPlaying(on){
-  playing=on && mode==="atrium"; lastTs=null;
+  playing=on && mode==="space"; lastTs=null;
   $("play").textContent = playing?t("pause"):t("play");
   if (playing) requestAnimationFrame(tick);
 }
@@ -991,7 +1195,7 @@ function setLang(l){ lang=l; try{ localStorage.setItem("seco-outils-lang", l); }
 /* ---------- wiring ---------- */
 $("lang-fr").addEventListener("click", function(){ setLang("fr"); });
 $("lang-nl").addEventListener("click", function(){ setLang("nl"); });
-$("m-atrium").addEventListener("click", function(){ setMode("atrium"); });
+$("m-space").addEventListener("click", function(){ setMode("space"); });
 $("m-parking").addEventListener("click", function(){ setMode("parking"); });
 document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.dataset.scen); }); });
 ids.forEach(function(id){ $(id).addEventListener(($(id).tagName==="SELECT")?"change":"input", function(){ markScenario(null); recompute(true); }); });
@@ -1000,9 +1204,10 @@ $("reset").addEventListener("click", function(){ setPlaying(false); cur=0; rende
 try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ drawChart(); drawChart2(); render(); }); } catch(e){}
 
 /* test hook (read-only) */
-window.__desenfumageMeca = { simulateAtrium:simulateAtrium, simulateParking:simulateParking, critVel:critVel, vmaxInlet:vmaxInlet, scenarios:SCEN,
+window.__desenfumageMeca = { designSpace:designSpace, vcritNBN:vcritNBN, mfNBN:mfNBN, annexA:annexA, vrefA1:vrefA1, downstream:downstream, critVel:critVel,
+  simulateSpace:simulateSpace, simulateParking:simulateParking, scenarios:SCEN,
   get sim(){ return sim; }, get params(){ return params; }, get mode(){ return mode; }, evaluate:function(){ return evaluate(); },
-  seek:function(s){ if (mode==="atrium"){ cur=Math.max(0,Math.min(sim.dur,s)); render(); } } };
+  seek:function(s){ if (mode==="space"){ cur=Math.max(0,Math.min(sim.dur,s)); render(); } } };
 
 applyLang();
 applyScenario("good");

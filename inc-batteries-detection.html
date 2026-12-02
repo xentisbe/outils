@@ -162,7 +162,7 @@ table.calc td.ok{color:var(--ok);font-weight:700} table.calc td.bad{color:var(--
       <div class="field">
         <label for="ed" data-i18n="lEd">Édition de conception</label>
         <select id="ed">
-          <option value="2025" data-i18n="e2025">NBN S 21-100-1:2025 (coefficient selon l'autonomie)</option>
+          <option value="2025" data-i18n="e2025">NBN S 21-100-1:2021 ou 2025 (coefficient selon l'autonomie)</option>
           <option value="1996" data-i18n="e1996">NBN S 21-100, addendum 2 de 1996 (coefficient 1,25)</option>
         </select>
       </div>
@@ -232,9 +232,9 @@ table.calc td.ok{color:var(--ok);font-weight:700} table.calc td.bad{color:var(--
       <p class="disclaimer" data-i18n="banner"></p>
       <div data-lang="fr">
         <ul>
-          <li><b>Capacité minimale</b> (NBN S 21-100-1:2025, 6.7.3, tableau 15) : <code>C20 = coefficient × (A1 × t1 + A2 × t2)</code>, A1 courant de veille, A2 courant d'alarme incendie, t2 = 0,5 h. C20 est la capacité pour une décharge en 20 h.</li>
+          <li><b>Capacité minimale</b> (NBN S 21-100-1:2025, 6.7.3, tableau 15 ; même formule dans l'édition 2021, 6.8.3, tableau 12) : <code>C20 = coefficient × (A1 × t1 + A2 × t2)</code>, A1 courant de veille, A2 courant d'alarme incendie, t2 = 0,5 h. C20 est la capacité pour une décharge en 20 h.</li>
           <li><b>Veille t1 selon la surveillance</b> (R-0408) : 12 h (surveillance humaine permanente, personne compétente pour le défaut) ; 24 h (surveillance permanente sans compétence, ou transmission du défaut en configuration 3 à 5) ; 72 h (sans surveillance humaine permanente).</li>
-          <li><b>Coefficient</b> (édition 2025) : 1,1 × 1,25 sous 20 h ; 1,25 de 20 à 72 h ; 1 à partir de 72 h. <b>Formule de 1996</b> (addendum 2 de la NBN S 21-100, installations existantes conçues selon cette édition, B-0410) : <code>1,25 × (A1 t1 + A2 t2)</code>.</li>
+          <li><b>Coefficient</b> (éditions 2021 et 2025) : 1,1 × 1,25 sous 20 h ; 1,25 de 20 h à moins de 72 h ; 1 à partir de 72 h (seuils de la norme : 20 h et 72 h). <b>Formule de 1996</b> (addendum 2 de la NBN S 21-100, installations existantes conçues selon cette édition, B-0410) : <code>1,25 × (A1 t1 + A2 t2)</code>.</li>
           <li><b>Verdict</b> : conforme si la C20 installée est au moins égale à la C20 calculée ; sinon infraction (R-0408). Autonomie en veille de la batterie installée, pour information : <code>(C20 / coefficient − A2 × t2) / A1</code>.</li>
           <li><b>Exemple de la fiche</b> : A1 = 0,5 A et A2 = 5 A donnent 38,5 Ah (72 h), 18,1 Ah (24 h), 11,7 Ah (12 h) ; 48,1 Ah avec la formule de 1996 à 72 h.</li>
         </ul>
@@ -242,9 +242,9 @@ table.calc td.ok{color:var(--ok);font-weight:700} table.calc td.bad{color:var(--
       </div>
       <div data-lang="nl" hidden>
         <ul>
-          <li><b>Minimale capaciteit</b> (NBN S 21-100-1:2025, 6.7.3, tabel 15): <code>C20 = coëfficiënt × (A1 × t1 + A2 × t2)</code>, A1 ruststroom, A2 brandalarmstroom, t2 = 0,5 h. C20 is de capaciteit bij een ontlading in 20 h.</li>
+          <li><b>Minimale capaciteit</b> (NBN S 21-100-1:2025, 6.7.3, tabel 15; zelfde formule in de uitgave 2021, 6.8.3, tabel 12): <code>C20 = coëfficiënt × (A1 × t1 + A2 × t2)</code>, A1 ruststroom, A2 brandalarmstroom, t2 = 0,5 h. C20 is de capaciteit bij een ontlading in 20 h.</li>
           <li><b>Rusttijd t1 volgens de bewaking</b> (R-0408): 12 h (permanent menselijk toezicht, bekwaam persoon voor de storing); 24 h (permanent toezicht zonder bekwaamheid, of doormelding van de storing in configuratie 3 tot 5); 72 h (zonder permanent menselijk toezicht).</li>
-          <li><b>Coëfficiënt</b> (uitgave 2025): 1,1 × 1,25 onder 20 h; 1,25 van 20 tot 72 h; 1 vanaf 72 h. <b>Formule van 1996</b> (addendum 2 van de NBN S 21-100, bestaande installaties ontworpen volgens die uitgave, B-0410): <code>1,25 × (A1 t1 + A2 t2)</code>.</li>
+          <li><b>Coëfficiënt</b> (uitgaven 2021 en 2025): 1,1 × 1,25 onder 20 h; 1,25 van 20 h tot minder dan 72 h; 1 vanaf 72 h (drempels van de norm: 20 h en 72 h). <b>Formule van 1996</b> (addendum 2 van de NBN S 21-100, bestaande installaties ontworpen volgens die uitgave, B-0410): <code>1,25 × (A1 t1 + A2 t2)</code>.</li>
           <li><b>Besluit</b>: conform als de geplaatste C20 minstens gelijk is aan de berekende C20; anders inbreuk (R-0408). Rustautonomie van de geplaatste batterij, ter informatie: <code>(C20 / coëfficiënt − A2 × t2) / A1</code>.</li>
           <li><b>Voorbeeld van de fiche</b>: A1 = 0,5 A en A2 = 5 A geven 38,5 Ah (72 h), 18,1 Ah (24 h), 11,7 Ah (12 h); 48,1 Ah met de formule van 1996 bij 72 h.</li>
         </ul>
@@ -397,7 +397,7 @@ var TOOL_I18N = {
   sc72:"Sans surveillance permanente, 38 Ah installés", sc24:"Transmission du défaut (24 h), 24 Ah installés", sc1996:"Installation conçue avec la formule de 1996",
   lA1:"Courant de veille A1 (mesuré)", hA1:"À la pince en sortie de batterie, secteur coupé.", lA2:"Courant d'alarme A2 (mesuré)", hA2:"Alarme générale, circuit le plus chargé en sirènes.",
   lSurv:"Surveillance et transmission", s12:"Surveillance humaine permanente, personne compétente pour le défaut : 12 h", s24:"Surveillance permanente sans compétence, ou défaut transmis (config. 3 à 5) : 24 h", s72:"Sans surveillance humaine permanente : 72 h",
-  lEd:"Édition de conception", e2025:"NBN S 21-100-1:2025 (coefficient selon l'autonomie)", e1996:"NBN S 21-100, addendum 2 de 1996 (coefficient 1,25)",
+  lEd:"Édition de conception", e2025:"NBN S 21-100-1:2021 ou 2025 (coefficient selon l'autonomie)", e1996:"NBN S 21-100, addendum 2 de 1996 (coefficient 1,25)",
   lCinst:"Batterie installée : capacité C20", hCinst:"Deux batteries de 12 V en série (24 V) gardent la capacité d'une seule.",
   lT2:"Durée d'alarme t2 (h)", hypNote:"La norme fixe t2 = 0,5 h ; ne la modifier que pour une étude qui l'impose.",
   schemaTitle:"ECS, batterie et sirènes", chartTitle:"Besoin cumulé et capacité",
@@ -418,7 +418,7 @@ var TOOL_I18N = {
   sc72:"Zonder permanent toezicht, 38 Ah geplaatst", sc24:"Doormelding van de storing (24 h), 24 Ah geplaatst", sc1996:"Installatie ontworpen met de formule van 1996",
   lA1:"Ruststroom A1 (gemeten)", hA1:"Met de stroomtang aan de batterijuitgang, net uitgeschakeld.", lA2:"Alarmstroom A2 (gemeten)", hA2:"Algemeen alarm, kring met de meeste sirenes.",
   lSurv:"Bewaking en doormelding", s12:"Permanent menselijk toezicht, bekwaam persoon voor de storing: 12 h", s24:"Permanent toezicht zonder bekwaamheid, of storing doorgemeld (config. 3 tot 5): 24 h", s72:"Zonder permanent menselijk toezicht: 72 h",
-  lEd:"Ontwerpuitgave", e2025:"NBN S 21-100-1:2025 (coëfficiënt volgens autonomie)", e1996:"NBN S 21-100, addendum 2 van 1996 (coëfficiënt 1,25)",
+  lEd:"Ontwerpuitgave", e2025:"NBN S 21-100-1:2021 of 2025 (coëfficiënt volgens autonomie)", e1996:"NBN S 21-100, addendum 2 van 1996 (coëfficiënt 1,25)",
   lCinst:"Geplaatste batterij: capaciteit C20", hCinst:"Twee batterijen van 12 V in serie (24 V) behouden de capaciteit van één batterij.",
   lT2:"Alarmduur t2 (h)", hypNote:"De norm legt t2 = 0,5 h op; enkel wijzigen voor een studie die het oplegt.",
   schemaTitle:"Brandmeldcentrale, batterij en sirenes", chartTitle:"Cumulatieve behoefte en capaciteit",

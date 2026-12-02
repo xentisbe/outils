@@ -80,7 +80,8 @@ svg{display:block;width:100%;height:auto}
 .ro .k{font-size:.78rem;color:var(--muted)}
 .ro .v{font-weight:700;font-variant-numeric:tabular-nums}
 .warn{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--bad-bg);color:var(--ink);border-left:4px solid var(--bad);font-size:.9rem}
-.warn[hidden]{display:none}
+.info{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--accent-soft);color:var(--ink);border-left:4px solid var(--accent);font-size:.9rem}
+.warn[hidden],.info[hidden]{display:none}
 .note{font-size:.88rem;color:var(--muted)}
 .model p,.model li{font-size:.9rem}
 .model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
@@ -92,6 +93,23 @@ svg{display:block;width:100%;height:auto}
 body.paused .flow{animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){.flow{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* mode NBN S 21-208-1 + CEN/TR 12101-5 */
+.modebar{max-width:1400px;margin:12px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.modebar .lbl{font-weight:700;margin-right:4px}
+@media (max-width:900px){.modebar{padding:0 16px}}
+main[hidden],[data-showe][hidden]{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{display:block;font-size:.85rem;font-weight:600}
+.grid2 input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.grid2 .check{display:flex;gap:8px;align-items:center;margin-top:6px}
+.grid2 .check input{width:22px;height:22px;accent-color:var(--accent)}
+.hint{color:var(--muted);font-size:.8rem;margin-top:6px}
+.tblwrap{overflow-x:auto}
+.checks{width:100%;border-collapse:collapse;font-size:.88rem}
+.checks th,.checks td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.checks th{font-size:.8rem;color:var(--muted)}
+.checks td.st{font-weight:800;white-space:nowrap}
+.checks .okc{color:var(--ok)} .checks .badc{color:var(--bad)} .checks .infc{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -106,8 +124,13 @@ body.paused .flow{animation-play-state:paused}
   </div>
 </header>
 <p class="qnote" id="qnote" data-i18n="qnote">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9)</p>
+<div class="modebar" role="group" aria-labelledby="modeLbl">
+  <span class="lbl" id="modeLbl" data-i18n="modeLbl">Mode</span>
+  <button type="button" id="mode-free" aria-pressed="true" data-i18n="modeFree">Libre (formule de Law, NFPA 92)</button>
+  <button type="button" id="mode-nbn" aria-pressed="false" data-i18n="modeNbn">NBN S 21-208-1 + CEN/TR 12101-5 (méthode SECO)</button>
+</div>
 
-<main>
+<main id="freeMain">
   <div class="stack">
     <section class="panel" aria-labelledby="h-scen">
       <h2 id="h-scen" data-i18n="scenarios">Scénarios d'exemple</h2>
@@ -160,16 +183,15 @@ body.paused .flow{animation-play-state:paused}
         <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
         <div class="hyp">
           <div><label for="Hs" data-i18n="lHs">Hauteur du bord de déversement au-dessus du foyer H (m)</label><input type="number" id="Hs" min="2" max="10" step="0.1" value="3.5"></div>
-          <div><label for="chi" data-i18n="lChi">Part convective du feu (%)</label><input type="number" id="chi" min="40" max="100" step="5" value="70"></div>
+          <div><label for="chi" data-i18n="lChi">Flux convectif à l'ouverture du local (% de Q)</label><input type="number" id="chi" min="20" max="100" step="5" value="50"></div>
           <div><label for="cfg" data-i18n="lCfg">Panache dans l'atrium</label>
             <select id="cfg">
               <option value="free" data-i18n="cfgFree">Libre, deux faces (C = 0,36)</option>
               <option value="adhered" data-i18n="cfgAdh">Adossé à une paroi, une face (C ≈ 0,18)</option>
             </select></div>
           <div><label for="dl" data-i18n="lDl">Épaisseur de couche sous plafond (dessin, m)</label><input type="number" id="dl" min="1" max="10" step="0.5" value="3"></div>
-          <div><label for="dTmin" data-i18n="lDT">Échauffement minimal de la couche (K)</label><input type="number" id="dTmin" min="0" max="100" step="1" value="15"></div>
         </div>
-        <p class="note" data-i18n="hypNote">Air ambiant 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K. Régime établi (feu constant). Pertes de chaleur aux parois négligées. Le feu est au niveau du sol de l'atrium pour la comparaison axisymétrique.</p>
+        <p class="note" data-i18n="hypNote">Air ambiant 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K. Régime établi (feu constant). Flux convectif à l'ouverture : CEN/TR 12101-5, 6.3.2.3 (50 % de qf·Af sans sprinkleurs) et 6.3.2.4 (25 % avec sprinkleurs), ou valeurs du tableau 3 (par exemple 5 MW pour un commerce sprinklé). Pertes aux parois de l'atrium négligées. Comparaison axisymétrique : même flux convectif, feu au sol de l'atrium.</p>
       </details>
     </section>
   </div>
@@ -191,6 +213,8 @@ body.paused .flow{animation-play-state:paused}
       </div>
       <div class="warn" id="wValid" hidden></div>
       <div class="warn" id="wCool" hidden></div>
+      <div class="info" id="wWarm" hidden></div>
+      <div class="info" id="wScr" hidden></div>
       <div class="warn" id="wBelow" hidden></div>
     </section>
 
@@ -213,7 +237,7 @@ body.paused .flow{animation-play-state:paused}
         <div class="legend">
           <span style="color:var(--smoke)" data-i18n="lgSpill">panache déversé (configuration choisie)</span>
           <span style="color:var(--alt)" id="lgAlt"></span>
-          <span style="color:var(--fire)" data-i18n="lgAxi">panache axisymétrique (même feu dans l'atrium)</span>
+          <span style="color:var(--fire)" data-i18n="lgAxi">panache axisymétrique (même flux convectif au sol de l'atrium)</span>
           <span style="color:var(--air)" data-i18n="lgCap">capacité de l'extraction</span>
         </div>
         <div class="readouts" id="readouts"></div>
@@ -225,29 +249,158 @@ body.paused .flow{animation-play-state:paused}
       <p class="disclaimer" data-i18n="qnote">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9)</p>
       <div data-lang="fr">
         <ul>
-          <li><b>Feu</b> : Q<sub>c</sub> = χ·Q (kW), χ = part convective (70 % par défaut). Régime établi.</li>
+          <li><b>Critère</b> : un calcul empirique suppose que le régime établi dure ; le verdict porte sur la hauteur à laquelle la couche se stabilise dans l'atrium, comparée à la hauteur visée. Il n'y a pas de temps dans ce modèle.</li>
+          <li><b>Feu</b> : Q<sub>c</sub> = χ·Q (kW), χ = part du flux convectif qui sort du local : 50 % sans sprinkleurs et 25 % avec sprinkleurs selon le CEN/TR 12101-5, 6.3.2.3 et 6.3.2.4 (pertes dans le local, 6.3.1), ou valeur du tableau 3 (6.3.2.2). Régime établi.</li>
           <li><b>Panache déversé (balcon) — formule de Law (1986), reprise dans NFPA 92, § 5.5.2 (panaches déversés de balcon)</b> : <code>Ṁ = C·(Qc·W²)^(1/3)·(z_b + d_b)</code> (kg/s), avec <code>d_b = 0,25·H</code> (hauteur virtuelle liée au trajet sous le balcon), H = hauteur du bord de déversement au-dessus du foyer (m), z_b = hauteur de montée au-dessus du bord (m), W = largeur du panache au bord (m).</li>
-          <li><b>Coefficient C</b> : 0,36 pour un panache libre qui entraîne de l'air sur ses deux faces (valeur de Law / NFPA 92) ; environ 0,18 pour un panache adossé à une paroi qui n'entraîne que d'un côté (approximation : moitié de l'entraînement, à justifier au cas par cas, cf. travaux BRE de Morgan et al., BR 368, et Harrison).</li>
+          <li><b>Coefficient C</b> : 0,36 pour un panache libre qui entraîne de l'air sur ses deux faces (valeur de Law / NFPA 92) ; environ 0,18 pour un panache adossé à une paroi qui n'entraîne que d'un côté (approximation : moitié de l'entraînement, à justifier au cas par cas). Les deux formes sont définies au CEN/TR 12101-5, 6.5.1 (figures 3a et 3b) ; pour le calcul, le TR renvoie au BRE BR 368 (annexe E.1), dont la méthode du mode NBN utilise α = 0,16 (libre) et 0,077 (adossé), soit un rapport d'environ 0,48, cohérent avec la moitié retenue ici.</li>
           <li><b>Largeur W</b> : avec écrans de canalisation, W = écartement des écrans (au moins w) ; sans écrans, la fumée s'étale sous le balcon : <code>W = w + b</code> (NFPA 92, § 5.5.2) ; sans balcon (b = 0), W = w.</li>
-          <li><b>Comparaison axisymétrique</b> (Heskestad, NFPA 92, § 5.5.1) pour le même feu posé au sol de l'atrium, z = H + z_b : <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> au-dessus de la flamme (z &gt; 0,166·Qc^(2/5)), sinon <code>ṁ = 0,032·Qc^(3/5)·z</code>.</li>
+          <li><b>Comparaison axisymétrique</b> (Heskestad, NFPA 92, § 5.5.1) pour le même flux convectif posé au sol de l'atrium, z = H + z_b : <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> au-dessus de la flamme (z &gt; 0,166·Qc^(2/5)), sinon <code>ṁ = 0,032·Qc^(3/5)·z</code>. C'est l'éq. B.6 du CEN/TR 12101-5 sans origine virtuelle (petit foyer) ; pour un grand foyer (z ≤ 10·√Af, B.1), le TR utilise B.2, qui donne davantage d'entraînement : cette courbe sert seulement de repère.</li>
           <li><b>Couche dans l'atrium (régime établi)</b> : la couche se stabilise là où le débit extrait égale le débit amené par le panache. Température de couche <code>T = T₀ + Qc/(cp·Ṁ)</code> ; débit volumique à extraire <code>V = Ṁ·T/(ρ₀·T₀) = Ṁ/ρ₀ + Qc/(ρ₀·cp·T₀)</code>.</li>
           <li><b>Hauteur d'équilibre</b> pour une extraction V donnée : <code>Ṁ_eq = ρ₀·V − Qc/(cp·T₀)</code>, puis <code>z_eq = Ṁ_eq / (C·(Qc·W²)^(1/3)) − 0,25·H</code>.</li>
-          <li><b>Verdict</b> : VERT si z_eq ≥ z_b visée (la couche reste au-dessus de la hauteur de dégagement visée), ROUGE sinon.</li>
+          <li><b>Verdict</b> : VERT si la couche se stabilise à z_eq ≥ z_b visée, ROUGE sinon.</li>
+          <li><b>Repères du CEN/TR 12101-5</b> (affichés en avertissement, sans changer le verdict) : échauffement de la couche stabilisée ≥ 20 K (6.6.2.5) ; sous 50 K, + 0,5 m de hauteur libre (6.5.2.3) ; écrans de canalisation au moins 0,1 m plus profonds que la couche qui s'écoule sous le balcon (6.4.2.3, D.2) et inutiles si le balcon dépasse de moins de 1,5 m (6.4.2.2, note) ; montée ≤ 9/10 de la hauteur du bord au plafond (6.5.2.1) ; balcons servant d'évacuation au-dessus d'un bord de déversement : saillie de plus de 4,5 m (6.5.2.5) ; réservoir et local sinistré ≤ 1 000 m² en naturel, 1 300 m² en mécanique (6.6.2.8).</li>
         </ul>
         <p><b>Limites</b> : formule de Law établie pour des hauteurs de montée modérées (de l'ordre de 15 m au plus) et des panaches de largeur raisonnable ; au-delà, le panache tend vers un comportement axisymétrique et la formule devient majorante ou incertaine. Le débit qui sort du local n'est pas calculé séparément (feu supposé contrôlé par le combustible, ouverture assez grande) ; pas de retombée ni de « plug-holing » sous les extracteurs ; pas de pertes de chaleur aux parois (couche plus chaude que la réalité) ; pas de stratification ; pas de vent ni d'interaction avec les amenées d'air (à vérifier séparément). Un échauffement de couche faible (quelques kelvins) rend la couche peu stable : signalé par un avertissement. Ordres de grandeur et tendances seulement.</p>
       </div>
       <div data-lang="nl" hidden>
         <ul>
-          <li><b>Brand</b>: Q<sub>c</sub> = χ·Q (kW), χ = convectief aandeel (standaard 70 %). Stationaire toestand.</li>
+          <li><b>Criterium</b>: een empirische berekening veronderstelt dat de stationaire toestand blijft duren; het oordeel gaat over de hoogte waarop de rooklaag in het atrium stabiliseert, vergeleken met de beoogde hoogte. Dit model kent geen tijd.</li>
+          <li><b>Brand</b>: Q<sub>c</sub> = χ·Q (kW), χ = deel van de convectieve stroom dat de ruimte verlaat: 50 % zonder sprinklers en 25 % met sprinklers volgens CEN/TR 12101-5, 6.3.2.3 en 6.3.2.4 (verliezen in de ruimte, 6.3.1), of waarde uit tabel 3 (6.3.2.2). Stationaire toestand.</li>
           <li><b>Overlooppluim (balkonpluim) — formule van Law (1986), overgenomen in NFPA 92, § 5.5.2 (balcony spill plumes)</b>: <code>Ṁ = C·(Qc·W²)^(1/3)·(z_b + d_b)</code> (kg/s), met <code>d_b = 0,25·H</code> (virtuele hoogte voor het traject onder het balkon), H = hoogte van de overlooprand boven de brandhaard (m), z_b = stijghoogte boven de rand (m), W = breedte van de pluim aan de rand (m).</li>
-          <li><b>Coëfficiënt C</b>: 0,36 voor een vrije pluim die aan beide zijden lucht aanzuigt (waarde van Law / NFPA 92); ongeveer 0,18 voor een pluim tegen een wand die maar aan één zijde aanzuigt (benadering: de helft van de aanzuiging, geval per geval te verantwoorden, cf. BRE-werk van Morgan et al., BR 368, en Harrison).</li>
+          <li><b>Coëfficiënt C</b>: 0,36 voor een vrije pluim die aan beide zijden lucht aanzuigt (waarde van Law / NFPA 92); ongeveer 0,18 voor een pluim tegen een wand die maar aan één zijde aanzuigt (benadering: de helft van de aanzuiging, geval per geval te verantwoorden). Beide vormen worden gedefinieerd in CEN/TR 12101-5, 6.5.1 (afbeeldingen 3a en 3b); voor de berekening verwijst het TR naar BRE BR 368 (bijlage E.1), waarvan de methode van de NBN-modus α = 0,16 (vrij) en 0,077 (tegen een wand) gebruikt, een verhouding van ongeveer 0,48, in lijn met de hier gebruikte helft.</li>
           <li><b>Breedte W</b>: met geleideschermen is W = de afstand tussen de schermen (minstens w); zonder schermen spreidt de rook zich onder het balkon: <code>W = w + b</code> (NFPA 92, § 5.5.2); zonder balkon (b = 0) is W = w.</li>
-          <li><b>Vergelijking met een axisymmetrische pluim</b> (Heskestad, NFPA 92, § 5.5.1) voor dezelfde brand op de vloer van het atrium, z = H + z_b: <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> boven de vlam (z &gt; 0,166·Qc^(2/5)), anders <code>ṁ = 0,032·Qc^(3/5)·z</code>.</li>
+          <li><b>Vergelijking met een axisymmetrische pluim</b> (Heskestad, NFPA 92, § 5.5.1) voor dezelfde convectieve stroom op de vloer van het atrium, z = H + z_b: <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> boven de vlam (z &gt; 0,166·Qc^(2/5)), anders <code>ṁ = 0,032·Qc^(3/5)·z</code>. Dat is vgl. B.6 van CEN/TR 12101-5 zonder virtuele oorsprong (kleine vuurhaard); voor een grote vuurhaard (z ≤ 10·√Af, B.1) gebruikt het TR vgl. B.2, die meer aanzuiging geeft: deze curve dient enkel als referentie.</li>
           <li><b>Rooklaag in het atrium (stationair)</b>: de rooklaag stabiliseert waar het afgezogen debiet gelijk is aan het debiet dat de pluim aanvoert. Temperatuur van de rooklaag <code>T = T₀ + Qc/(cp·Ṁ)</code>; af te zuigen volumedebiet <code>V = Ṁ·T/(ρ₀·T₀) = Ṁ/ρ₀ + Qc/(ρ₀·cp·T₀)</code>.</li>
           <li><b>Evenwichtshoogte</b> voor een gegeven afzuiging V: <code>Ṁ_ev = ρ₀·V − Qc/(cp·T₀)</code>, daarna <code>z_ev = Ṁ_ev / (C·(Qc·W²)^(1/3)) − 0,25·H</code>.</li>
-          <li><b>Oordeel</b>: GROEN als z_ev ≥ de beoogde z_b (de rooklaag blijft boven de beoogde rookvrije hoogte), anders ROOD.</li>
+          <li><b>Oordeel</b>: GROEN als de rooklaag stabiliseert op z_ev ≥ de beoogde z_b, anders ROOD.</li>
+          <li><b>Referenties uit CEN/TR 12101-5</b> (als waarschuwing getoond, zonder het oordeel te wijzigen): opwarming van de gestabiliseerde rooklaag ≥ 20 K (6.6.2.5); onder 50 K + 0,5 m rookvrije hoogte (6.5.2.3); geleideschermen minstens 0,1 m dieper dan de laag die onder het balkon stroomt (6.4.2.3, D.2) en overbodig als het balkon minder dan 1,5 m uitsteekt (6.4.2.2, noot); stijging ≤ 9/10 van de hoogte van de rand tot het plafond (6.5.2.1); balkons die als vluchtweg dienen boven een overlooprand: uitsprong van meer dan 4,5 m (6.5.2.5); rookreservoir en brandruimte ≤ 1 000 m² bij natuurlijke afvoer, 1 300 m² bij mechanische (6.6.2.8).</li>
         </ul>
         <p><b>Beperkingen</b>: de formule van Law is opgesteld voor matige stijghoogtes (orde van grootte hoogstens 15 m) en pluimen van redelijke breedte; daarboven gedraagt de pluim zich meer axisymmetrisch en wordt de formule conservatief of onzeker. Het debiet dat uit de ruimte stroomt, wordt niet apart berekend (brandstofgecontroleerde brand, voldoende grote opening); geen terugval of « plug-holing » onder de afzuigers; geen warmteverliezen aan de wanden (rooklaag warmer dan in werkelijkheid); geen stratificatie; geen wind of interactie met de luchttoevoer (apart na te gaan). Een kleine opwarming van de rooklaag (enkele kelvin) maakt de laag weinig stabiel: dit wordt gemeld. Enkel grootteordes en tendensen.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main id="nbnMain" hidden>
+  <div class="stack">
+    <section class="panel" aria-labelledby="hd-scen">
+      <h2 id="hd-scen" data-i18n="dScen">Exemples (cas des Excel SECO)</h2>
+      <div class="scen">
+        <button type="button" data-dscen="gsq" data-i18n="dScGsq">Excel « SHEVS » 2024 : panache libre, exutoires</button>
+        <button type="button" data-dscen="dev" data-i18n="dScDev">Excel « Déversement » : panache adossé, extraction mécanique</button>
+      </div>
+      <p class="note" data-i18n="scNote">Valeurs d'exemple, pas des valeurs de conception.</p>
+    </section>
+    <section class="panel" aria-labelledby="hd-fire">
+      <h2 id="hd-fire" data-i18n="dFire">Foyer et local sinistré (CEN/TR 12101-5, annexes C et D)</h2>
+      <div class="grid2">
+        <div><label for="d_P" data-i18n="dP">Périmètre du foyer Wf (m)</label><input type="number" id="d_P" min="1" max="60" step="0.5" value="6"></div>
+        <div><label for="d_Qc" data-i18n="dQc">Flux convectif Qf (kW)</label><input type="number" id="d_Qc" min="50" max="20000" step="50" value="400"></div>
+        <div><label for="d_W" data-i18n="dW">Largeur de l'ouverture W (m)</label><input type="number" id="d_W" min="0.5" max="40" step="0.1" value="2.5"></div>
+        <div><label for="d_HW" data-i18n="dHW">Hauteur de l'ouverture HW (m)</label><input type="number" id="d_HW" min="0.5" max="10" step="0.05" value="2.1"></div>
+        <div><label for="d_Dd" data-i18n="dDd">Retombée devant l'ouverture Dd (m)</label><input type="number" id="d_Dd" min="0" max="3" step="0.01" value="0.6"></div>
+        <div><label class="check"><input type="checkbox" id="d_large"><span data-i18n="dLarge">Grand local (magasin, salle)</span></label></div>
+        <div><label class="check"><input type="checkbox" id="d_rise"><span data-i18n="dRise">Montée entre l'ouverture et le balcon</span></label></div>
+        <div><label class="check"><input type="checkbox" id="d_adh"><span data-i18n="dAdh">Panache adossé à une paroi</span></label></div>
+        <div><label class="check"><input type="checkbox" id="d_free" checked><span data-i18n="dFree">Extrémités du panache libres</span></label></div>
+      </div>
+      <div class="hint" data-i18n="dFireHint">Foyer de la NBN S 21-208-1 : Wf selon l'art. 4 et Qf = α·qf·Af (8), ou foyer de dimensionnement justifié.</div>
+    </section>
+    <section class="panel" aria-labelledby="hd-atr">
+      <h2 id="hd-atr" data-i18n="dAtr">Atrium et réservoir (NBN S 21-208-1, art. 6, 7, 10 et 13)</h2>
+      <div class="grid2">
+        <div><label for="d_he" data-i18n="dHe">Bord de déversement au-dessus du sol de l'atrium (m)</label><input type="number" id="d_he" min="0" max="60" step="0.05" value="2.5"></div>
+        <div><label for="d_X" data-i18n="dX">Montée X du bord à la base de la couche (m)</label><input type="number" id="d_X" min="0.2" max="40" step="0.05" value="6"></div>
+        <div><label for="d_hc" data-i18n="dHc">Hauteur des exutoires ou bouches hc (m)</label><input type="number" id="d_hc" min="2" max="80" step="0.05" value="10.6"></div>
+        <div><label for="d_to" data-i18n="dTo">Température ambiante to (°C)</label><input type="number" id="d_to" min="-10" max="40" step="1" value="15"></div>
+        <div><label for="d_Ac" data-i18n="dAc">Surface du canton (m²)</label><input type="number" id="d_Ac" min="10" max="20000" step="10" value="1000"></div>
+        <div><label for="d_Amez" data-i18n="dAmez">Surface sous le balcon ou la mezzanine (m²)</label><input type="number" id="d_Amez" min="0" max="20000" step="10" value="500"></div>
+        <div><label class="check"><input type="checkbox" id="d_occ" checked><span data-i18n="dOcc">Niveau du balcon occupé (13.1)</span></label></div>
+        <div><label class="check"><input type="checkbox" id="d_spr"><span data-i18n="dSpr">Volume sprinklé</span></label></div>
+        <div><label for="d_ts" data-i18n="dTs">Température des sprinkleurs ts (°C)</label><input type="number" id="d_ts" min="40" max="200" step="1" value="68"></div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="hd-ext">
+      <h2 id="hd-ext" data-i18n="dExt">Extraction (art. 11 ou 12)</h2>
+      <div class="field"><label for="d_ext" data-i18n="dExtT">Type d'extraction</label>
+        <select id="d_ext"><option value="nat" data-i18n="dNat">Naturelle : exutoires (11)</option><option value="mech" data-i18n="dMech">Mécanique : extracteurs (12)</option></select></div>
+      <div class="grid2">
+        <div data-showe="nat"><label for="d_n" data-i18n="dN">Nombre d'exutoires</label><input type="number" id="d_n" min="1" max="200" step="1" value="8"></div>
+        <div data-showe="nat"><label for="d_Av" data-i18n="dAv">Surface libre Av par exutoire (m²)</label><input type="number" id="d_Av" min="0.1" max="30" step="0.1" value="6.2"></div>
+        <div data-showe="nat"><label for="d_Cv" data-i18n="dCv">Coefficient Cv</label><input type="number" id="d_Cv" min="0.1" max="1" step="0.01" value="0.7"></div>
+        <div data-showe="nat"><label for="d_r" data-i18n="dR">Rapport AvCv/AiCi</label><input type="number" id="d_r" min="0.05" max="1.5" step="0.01" value="1"></div>
+        <div data-showe="mech"><label for="d_V" data-i18n="dV">Débit d'extraction prévu (m³/s)</label><input type="number" id="d_V" min="0.5" max="500" step="0.5" value="45"></div>
+        <div data-showe="mech"><label for="d_np" data-i18n="dNp">Nombre de points d'extraction</label><input type="number" id="d_np" min="1" max="200" step="1" value="4"></div>
+        <div data-showe="mech"><label for="d_Ai" data-i18n="dAi">AiCi des amenées d'air (m²)</label><input type="number" id="d_Ai" min="0" max="2000" step="0.5" value="10"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="hd-res">
+      <h2 id="hd-res" class="sr" data-i18n="dRes">Résultat</h2>
+      <div class="toolbar"><button type="button" id="d_anim" class="primary" aria-pressed="false" data-i18n="pauseAnim">Figer l'animation</button></div>
+      <div id="d_verdict" class="verdict ok" role="status" aria-live="polite" style="margin-top:12px">
+        <div class="tag" id="d_vTag"></div>
+        <div class="times">
+          <span><span data-i18n="dVM">Débit de fumée Mr</span> <b id="d_vM"></b></span>
+          <span><span id="d_vReqL"></span> <b id="d_vReq"></b></span>
+          <span><span id="d_vProvL"></span> <b id="d_vProv"></b></span>
+          <span><span data-i18n="dVY">Couche stabilisée à Y =</span> <b id="d_vY"></b></span>
+        </div>
+        <div class="note" id="d_vText"></div>
+      </div>
+    </section>
+    <div class="viz">
+      <section class="panel" aria-labelledby="hd-sec">
+        <h2 id="hd-sec" data-i18n="dSec">Coupe : local, balcon, atrium (régime établi)</h2>
+        <svg id="d_room" viewBox="0 0 660 440" role="img" aria-labelledby="d_roomDesc"><desc id="d_roomDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--smoke)" data-i18n="lgSmoke">fumée / couche</span>
+          <span style="color:var(--air)" data-i18n="lgExt">extraction</span>
+          <span style="color:var(--person)" data-i18n="dLgY">base de la couche (Y)</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="hd-chart">
+        <h2 id="hd-chart" data-i18n="dChart">Débit massique en fonction de la montée X</h2>
+        <svg id="d_chart" viewBox="0 0 560 340" role="img" aria-labelledby="d_chartDesc"><desc id="d_chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--smoke)" data-i18n="dLgBre">BR 368, méthode des Excel (renvoi du CEN/TR 12101-5, E.1)</span>
+          <span style="color:var(--alt)" data-i18n="dLgLaw">formule de Law (mode libre), comparaison</span>
+        </div>
+        <div class="readouts" id="d_readouts"></div>
+      </section>
+    </div>
+    <section class="panel" aria-labelledby="hd-chk">
+      <h2 id="hd-chk" data-i18n="dChk">Critères vérifiés (renvois aux clauses)</h2>
+      <div class="tblwrap"><table class="checks" id="d_checks"></table></div>
+    </section>
+    <section class="panel model" aria-labelledby="hd-model">
+      <h2 id="hd-model" data-i18n="dModel">Méthode : formules, sources et limites</h2>
+      <p class="disclaimer" data-i18n="qnote">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9)</p>
+      <div data-lang="fr">
+        <p><b>Cadre normatif</b> : la NBN S 21-208-1 (1995) exclut les atria et les bâtiments à étages de son domaine (1.2) et renvoie le panache déversé sous le rebord d'une mezzanine à une partie ultérieure (13.3.2) qui n'a pas été publiée ; la NBN S 21-208-3 traite des baies de ventilation des cages d'escaliers et ne s'applique pas ici. La pratique SECO (Excel « SHEVS » et « Déversement ») calcule donc le débit du panache déversé par le CEN/TR 12101-5 (annexes C et D ; pour la montée du panache, le TR renvoie au BRE BR 368 en E.1 sans donner lui-même de formule) et dimensionne le réservoir avec les formules et critères de la NBN S 21-208-1. Il s'agit d'une étude particulière au sens de 1.1.</p>
+        <ul>
+          <li><b>Débit sortant du local</b> (CEN/TR 12101-5, annexe C) : <code>MW = Ce·Wf·W·HW^(3/2) / [W^(2/3) + (Ce·Wf/2)^(2/3)/Cd]^(3/2)</code>, Ce = 0,337 (0,19 pour un grand local) ; Cd = 1, 0,8 ou 0,65 selon la retombée Dd comparée à l'épaisseur de couche à l'ouverture (procédure C.1 a) à d) ; l'impression du TR inverse un signe en d), l'outil retient Dd ≤ 0,25·DW → 1, Dd ≥ 2·DW → 0,65, sinon 0,8) ; épaisseur <code>DW = (0,36/Cd)·[MW·TW/(W·√(θW·To))]^0,67</code> selon la forme de l'éq. D.3, que le TR conseille en C.1 a) ; débit doublé s'il y a une montée avant le balcon (D.2) ; θW ≥ 68 K requis pour la validité de C.1.</li>
+          <li><b>Rotation au bord</b> (BRE BR 368, méthode des Excel ; renvoi du CEN/TR 12101-5, E.1) : épaisseur, vitesse et flux B de la couche au bord (K<sub>M</sub> = 1,3, K<sub>Q</sub> = 0,95), <code>My = (2/3)·ρo·W·α'·√(2·g·θ/To)·D^(3/2) + MB</code>, α' = 1,1.</li>
+          <li><b>Montée dans l'atrium</b> (BRE BR 368, idem ; formes libre et adossée définies au TR 6.5.1) : source gaussienne équivalente (λ = 0,9 ; α = 0,16 libre, 0,077 adossé), fonctions tabulées par morceaux comme dans les Excel, entraînement aux extrémités libres <code>ΔMr = 4·b̄·ū·α·X·ρo</code> ; panache adossé : flux doublés puis débit divisé par 2.</li>
+          <li><b>Réservoir</b> (NBN S 21-208-1) : <code>θc = Qf/Mr</code> (9), <code>tc = to + θc</code> (10), <code>Tc = To + θc</code> (11), <code>To = to + 273</code> (12) ; Y = bord + X ; <code>db = hc − Y</code>. Naturel : <code>AvCv</code> par (13) avec le rapport AvCv/AiCi saisi, <code>(AvCv)crit = 1,4·db²</code> (15), 1 exutoire par 400 m² (11.2), sprinkleurs <code>tc = min(tc ; 1,5·ts)</code> (11.1). Mécanique : <code>V = Mr·Tc/(ρo·To)</code> (16), sprinkleurs <code>Tc = (ts + to + θc)/2 + 273</code> (17), <code>Vcrit = (2/Tc)·√(g·db⁵·(Tc − To)·To)</code> (18), <code>AiCi ≥ V/5</code> (19). ρo = 1,225 kg/m³.</li>
+          <li><b>Mezzanine</b> (13.1, 13.2) : base de couche au moins 3 m au-dessus du niveau occupé où la fumée peut se répandre ; déversement admis seulement si la surface sous la mezzanine ≤ 1000 m².</li>
+        </ul>
+        <p><b>Écarts relevés dans les Excel</b> : surface critique 1,5·(hc − X)² au lieu de 1,4·db² (15) ; la version 2021 de l'Excel « SHEVS » utilise la surface du foyer au lieu du périmètre dans l'annexe C, omet le facteur 2 de (13) et prend db = hc − X ; ces erreurs sont corrigées dans la version 2024, que l'outil reproduit. Limites : régime établi, pas de pertes aux parois, pas de vent ; à valider (Q-6.2.9).</p>
+        <p><b>Critère et CEN/TR 12101-5</b> : un calcul empirique suppose que le régime établi dure ; le verdict porte sur la couche stabilisée (Y atteignable avec ce qui est prévu ≥ Y visé) et sur les critères de la NBN. Les lignes « TR » du tableau (couche ≥ 20 K, 6.6.2.5 ; + 0,5 m sous 50 K, 6.5.2.3 ; X ≤ 9/10, 6.5.2.1 ; db ≥ 1/10, 6.6.2.10 ; surfaces ≤ 1000 / 1300 m², 6.6.2.8) sont « à justifier » et ne comptent jamais comme non-conformités. La règle des 50 K reprise dans les Excel vient du TR, 6.5.2.3. Divergences NBN / TR : canton 2000 m² (7.2) contre 1000 / 1300 m² pour un réservoir alimenté par un déversement (6.6.2.8) ; surface sous la mezzanine 1000 m² (13.2) contre 1000 / 1300 m² (6.6.2.8) ; base de couche 3 m au-dessus du balcon occupé (13.1) contre 3,0 m ou 2,5 m selon le type de bâtiment (tableau 2) ; tc ≤ 300 °C (art. 10) contre 550 °C (6.6.2.2).</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <p><b>Normatief kader</b>: NBN S 21-208-1 (1995) sluit atria en gebouwen met verdiepingen uit (1.2) en verwijst de overlooppluim onder de rand van een mezzanine naar een later deel (13.3.2) dat niet verschenen is; NBN S 21-208-3 behandelt de ventilatieopeningen van trappenhuizen en is hier niet van toepassing. De SECO-praktijk (Excel « SHEVS » en « Déversement ») berekent het debiet van de overlooppluim dus met CEN/TR 12101-5 (bijlagen C en D; voor de stijging van de pluim verwijst het TR in E.1 naar BRE BR 368, zonder zelf een formule te geven) en dimensioneert het rookreservoir met de formules en criteria van NBN S 21-208-1. Het gaat om een bijzondere studie in de zin van 1.1.</p>
+        <ul>
+          <li><b>Debiet uit de ruimte</b> (CEN/TR 12101-5, bijlage C): <code>MW = Ce·Wf·W·HW^(3/2) / [W^(2/3) + (Ce·Wf/2)^(2/3)/Cd]^(3/2)</code>, Ce = 0,337 (0,19 voor een grote ruimte); Cd = 1, 0,8 of 0,65 volgens de valrand Dd vergeleken met de laagdikte aan de opening (procedure C.1 a) tot d); de druk van het TR keert in d) een teken om, de tool neemt Dd ≤ 0,25·DW → 1, Dd ≥ 2·DW → 0,65, anders 0,8); dikte <code>DW = (0,36/Cd)·[MW·TW/(W·√(θW·To))]^0,67</code> volgens de vorm van vgl. D.3, die het TR in C.1 a) aanraadt; debiet verdubbeld als de rook stijgt vóór het balkon (D.2); θW ≥ 68 K vereist voor de geldigheid van C.1.</li>
+          <li><b>Rotatie aan de rand</b> (BRE BR 368, methode van de Excel-bestanden; verwijzing in CEN/TR 12101-5, E.1): dikte, snelheid en flux B van de laag aan de rand (K<sub>M</sub> = 1,3, K<sub>Q</sub> = 0,95), <code>My = (2/3)·ρo·W·α'·√(2·g·θ/To)·D^(3/2) + MB</code>, α' = 1,1.</li>
+          <li><b>Stijging in het atrium</b> (BRE BR 368, idem; vrije en aanliggende vorm gedefinieerd in TR 6.5.1): equivalente gaussische bron (λ = 0,9; α = 0,16 vrij, 0,077 tegen een wand), stuksgewijs getabelleerde functies zoals in de Excel-bestanden, aanzuiging aan de vrije uiteinden <code>ΔMr = 4·b̄·ū·α·X·ρo</code>; pluim tegen een wand: fluxen verdubbeld, debiet daarna gedeeld door 2.</li>
+          <li><b>Rookreservoir</b> (NBN S 21-208-1): <code>θc = Qf/Mr</code> (9), <code>tc = to + θc</code> (10), <code>Tc = To + θc</code> (11), <code>To = to + 273</code> (12); Y = rand + X; <code>db = hc − Y</code>. Natuurlijk: <code>AvCv</code> volgens (13) met de ingevulde verhouding AvCv/AiCi, <code>(AvCv)krit = 1,4·db²</code> (15), 1 verluchter per 400 m² (11.2), sprinklers <code>tc = min(tc ; 1,5·ts)</code> (11.1). Mechanisch: <code>V = Mr·Tc/(ρo·To)</code> (16), sprinklers <code>Tc = (ts + to + θc)/2 + 273</code> (17), <code>Vkrit = (2/Tc)·√(g·db⁵·(Tc − To)·To)</code> (18), <code>AiCi ≥ V/5</code> (19). ρo = 1,225 kg/m³.</li>
+          <li><b>Mezzanine</b> (13.1, 13.2): onderkant rooklaag minstens 3 m boven het bezette niveau waar de rook zich kan verspreiden; overloop enkel toegelaten als de oppervlakte onder de mezzanine ≤ 1000 m².</li>
+        </ul>
+        <p><b>Afwijkingen in de Excel-bestanden</b>: kritische oppervlakte 1,5·(hc − X)² in plaats van 1,4·db² (15); de versie 2021 van « SHEVS » gebruikt de oppervlakte van de vuurhaard in plaats van de omtrek in bijlage C, laat de factor 2 van (13) weg en neemt db = hc − X; die fouten zijn verbeterd in de versie 2024, die de tool reproduceert. Beperkingen: stationaire toestand, geen wandverliezen, geen wind; te valideren (Q-6.2.9).</p>
+        <p><b>Criterium en CEN/TR 12101-5</b>: een empirische berekening veronderstelt dat de stationaire toestand blijft duren; het oordeel gaat over de gestabiliseerde rooklaag (haalbare Y met wat voorzien is ≥ beoogde Y) en over de criteria van de NBN. De regels « TR » in de tabel (rooklaag ≥ 20 K, 6.6.2.5; + 0,5 m onder 50 K, 6.5.2.3; X ≤ 9/10, 6.5.2.1; db ≥ 1/10, 6.6.2.10; oppervlakten ≤ 1000 / 1300 m², 6.6.2.8) zijn « te verantwoorden » en tellen nooit als niet-conformiteit. De regel van 50 K uit de Excel-bestanden komt uit het TR, 6.5.2.3. Verschillen NBN / TR: rookvak 2000 m² (7.2) tegenover 1000 / 1300 m² voor een reservoir gevoed door overloop (6.6.2.8); oppervlakte onder de mezzanine 1000 m² (13.2) tegenover 1000 / 1300 m² (6.6.2.8); onderkant rooklaag 3 m boven het bezette balkon (13.1) tegenover 3,0 m of 2,5 m volgens het gebouwtype (tabel 2); tc ≤ 300 °C (art. 10) tegenover 550 °C (6.6.2.2).</p>
       </div>
     </section>
   </div>
@@ -267,21 +420,23 @@ var I18N = {
   lScr:"Écrans de canalisation sous le balcon", ls:"Écartement des écrans", hs:"Pris au moins égal à w (les écrans encadrent l'ouverture).",
   lzb:"Hauteur de montée visée z_b", hzb:"Du bord de déversement à la base de la couche de fumée visée dans l'atrium.",
   lV:"Débit d'extraction prévu", hV:"Débit volumique extrait en toiture de l'atrium, à la température de la couche.",
-  hyp:"Hypothèses (modifiables)", lHs:"Hauteur du bord de déversement au-dessus du foyer H (m)", lChi:"Part convective du feu (%)", lCfg:"Panache dans l'atrium",
-  cfgFree:"Libre, deux faces (C = 0,36)", cfgAdh:"Adossé à une paroi, une face (C ≈ 0,18)", lDl:"Épaisseur de couche sous plafond (dessin, m)", lDT:"Échauffement minimal de la couche (K)",
-  hypNote:"Air ambiant 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K. Régime établi (feu constant). Pertes de chaleur aux parois négligées. Le feu est au niveau du sol de l'atrium pour la comparaison axisymétrique.",
+  hyp:"Hypothèses (modifiables)", lHs:"Hauteur du bord de déversement au-dessus du foyer H (m)", lChi:"Flux convectif à l'ouverture du local (% de Q)", lCfg:"Panache dans l'atrium",
+  cfgFree:"Libre, deux faces (C = 0,36)", cfgAdh:"Adossé à une paroi, une face (C ≈ 0,18)", lDl:"Épaisseur de couche sous plafond (dessin, m)",
+  hypNote:"Air ambiant 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K. Régime établi (feu constant). Flux convectif à l'ouverture : CEN/TR 12101-5, 6.3.2.3 (50 % de qf·Af sans sprinkleurs) et 6.3.2.4 (25 % avec sprinkleurs), ou valeurs du tableau 3 (par exemple 5 MW pour un commerce sprinklé). Pertes aux parois de l'atrium négligées. Comparaison axisymétrique : même flux convectif, feu au sol de l'atrium.",
   simulation:"Simulation", pauseAnim:"Figer l'animation", playAnim:"Animer",
   vNeed:"Extraction nécessaire", vHave:"Extraction prévue", vZeq:"Couche stabilisée à",
-  ok:"VERT : extraction suffisante pour la hauteur visée", bad:"ROUGE : extraction insuffisante pour la hauteur visée",
+  ok:"VERT : couche stabilisée au-dessus de la hauteur visée", bad:"ROUGE : couche stabilisée sous la hauteur visée",
   okText:"La couche se stabilise à {z} au-dessus du bord de déversement, au-dessus de la hauteur visée ({t}).",
-  badText:"La couche descend jusqu'à {z} au-dessus du bord de déversement, sous la hauteur visée ({t}). Il faudrait extraire {n}.",
+  badText:"La couche se stabilise à {z} au-dessus du bord de déversement, sous la hauteur visée ({t}). Il faudrait extraire {n}.",
   belowEdge:"sous le bord", badBelow:"La couche descend sous le bord de déversement. Il faudrait extraire {n} pour la hauteur visée.",
   wValid:"Hauteur de montée supérieure à 15 m : hors du domaine usuel de la formule de Law ; résultat incertain (souvent majorant).",
-  wCool:"Couche peu chaude à la hauteur visée (ΔT = {dt} K < {min} K) : flottabilité faible, risque de stratification et de dispersion de la fumée.",
+  wCool:"Couche stabilisée peu chaude (ΔT = {dt} K < 20 K) : couche instable selon le CEN/TR 12101-5, 6.6.2.5 (flottabilité faible, risque de dispersion de la fumée). Information, sans effet sur le verdict.",
+  wWarm:"Échauffement de la couche stabilisée {dt} K < 50 K : le CEN/TR 12101-5, 6.5.2.3, ajoute 0,5 m à la hauteur libre minimale. Information, sans effet sur le verdict.",
+  wScr:"Balcon de moins de 1,5 m : le CEN/TR 12101-5 (6.4.2.2, note) ne recommande pas d'écrans de canalisation.",
   wBelow:"L'extraction ne suffit même pas au débit présent au bord de déversement : la fumée remplit l'atrium jusque sous le balcon et envahit les niveaux supérieurs.",
   section:"Coupe : local, balcon, atrium", plan:"Vue en plan sous le balcon",
   lgSmoke:"fumée / couche", lgExt:"extraction", lgTarget:"base de couche visée", lgScreen:"écrans de canalisation",
-  chartTitle:"Débit massique en fonction de la hauteur de montée", lgSpill:"panache déversé (configuration choisie)", lgAltOn:"même balcon sans écrans", lgAltOff:"même balcon avec écrans (W = w)", lgAxi:"panache axisymétrique (même feu dans l'atrium)", lgCap:"capacité de l'extraction",
+  chartTitle:"Débit massique en fonction de la hauteur de montée", lgSpill:"panache déversé (configuration choisie)", lgAltOn:"même balcon sans écrans", lgAltOff:"même balcon avec écrans (W = w)", lgAxi:"panache axisymétrique (même flux convectif au sol de l'atrium)", lgCap:"capacité de l'extraction",
   model:"Modèle, formules et limites",
   axZ:"hauteur de montée z_b (m)", axM:"débit massique (kg/s)", target:"visée", eq:"équilibre", cap:"capacité",
   rQc:"Puissance convective Qc", rW:"Largeur du panache W", rM0:"Débit au bord (z_b = 0)", rMt:"Débit à la hauteur visée", rVt:"Volume à extraire (visée)", rTt:"Température de couche (visée)", rAxi:"Panache axisymétrique (visée)", rRatio:"Rapport déversé / axisymétrique", rMcap:"Capacité d'extraction (massique)",
@@ -300,21 +455,23 @@ var I18N = {
   lScr:"Geleideschermen onder het balkon", ls:"Afstand tussen de schermen", hs:"Minstens gelijk aan w genomen (de schermen omkaderen de opening).",
   lzb:"Beoogde stijghoogte z_b", hzb:"Van de overlooprand tot de beoogde onderkant van de rooklaag in het atrium.",
   lV:"Voorzien afzuigdebiet", hV:"Volumedebiet afgezogen aan het dak van het atrium, bij de temperatuur van de rooklaag.",
-  hyp:"Aannames (aanpasbaar)", lHs:"Hoogte van de overlooprand boven de brandhaard H (m)", lChi:"Convectief aandeel van de brand (%)", lCfg:"Pluim in het atrium",
-  cfgFree:"Vrij, twee zijden (C = 0,36)", cfgAdh:"Tegen een wand, één zijde (C ≈ 0,18)", lDl:"Dikte van de rooklaag onder het plafond (tekening, m)", lDT:"Minimale opwarming van de rooklaag (K)",
-  hypNote:"Omgevingslucht 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K. Stationaire toestand (constante brand). Warmteverliezen aan de wanden verwaarloosd. Voor de axisymmetrische vergelijking ligt de brand op de vloer van het atrium.",
+  hyp:"Aannames (aanpasbaar)", lHs:"Hoogte van de overlooprand boven de brandhaard H (m)", lChi:"Convectieve stroom aan de opening van de ruimte (% van Q)", lCfg:"Pluim in het atrium",
+  cfgFree:"Vrij, twee zijden (C = 0,36)", cfgAdh:"Tegen een wand, één zijde (C ≈ 0,18)", lDl:"Dikte van de rooklaag onder het plafond (tekening, m)",
+  hypNote:"Omgevingslucht 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K. Stationaire toestand (constante brand). Convectieve stroom aan de opening: CEN/TR 12101-5, 6.3.2.3 (50 % van qf·Af zonder sprinklers) en 6.3.2.4 (25 % met sprinklers), of waarden uit tabel 3 (bijvoorbeeld 5 MW voor een gesprinklerde winkel). Wandverliezen in het atrium verwaarloosd. Axisymmetrische vergelijking: zelfde convectieve stroom, brand op de vloer van het atrium.",
   simulation:"Simulatie", pauseAnim:"Animatie stilzetten", playAnim:"Animeren",
   vNeed:"Nodige afzuiging", vHave:"Voorziene afzuiging", vZeq:"Rooklaag stabiliseert op",
-  ok:"GROEN: afzuiging volstaat voor de beoogde hoogte", bad:"ROOD: afzuiging volstaat niet voor de beoogde hoogte",
+  ok:"GROEN: rooklaag gestabiliseerd boven de beoogde hoogte", bad:"ROOD: rooklaag gestabiliseerd onder de beoogde hoogte",
   okText:"De rooklaag stabiliseert op {z} boven de overlooprand, boven de beoogde hoogte ({t}).",
-  badText:"De rooklaag zakt tot {z} boven de overlooprand, onder de beoogde hoogte ({t}). Er zou {n} moeten worden afgezogen.",
+  badText:"De rooklaag stabiliseert op {z} boven de overlooprand, onder de beoogde hoogte ({t}). Er zou {n} moeten worden afgezogen.",
   belowEdge:"onder de rand", badBelow:"De rooklaag zakt onder de overlooprand. Er zou {n} moeten worden afgezogen voor de beoogde hoogte.",
   wValid:"Stijghoogte groter dan 15 m: buiten het gebruikelijke toepassingsgebied van de formule van Law; resultaat onzeker (vaak conservatief).",
-  wCool:"Weinig warme rooklaag op de beoogde hoogte (ΔT = {dt} K < {min} K): zwakke opwaartse kracht, risico op stratificatie en verspreiding van de rook.",
+  wCool:"Weinig warme gestabiliseerde rooklaag (ΔT = {dt} K < 20 K): onstabiele laag volgens CEN/TR 12101-5, 6.6.2.5 (zwakke opwaartse kracht, risico op verspreiding van de rook). Ter informatie, zonder invloed op het oordeel.",
+  wWarm:"Opwarming van de gestabiliseerde rooklaag {dt} K < 50 K: CEN/TR 12101-5, 6.5.2.3, telt 0,5 m bij de minimale rookvrije hoogte. Ter informatie, zonder invloed op het oordeel.",
+  wScr:"Balkon van minder dan 1,5 m: CEN/TR 12101-5 (6.4.2.2, noot) beveelt geen geleideschermen aan.",
   wBelow:"De afzuiging volstaat zelfs niet voor het debiet aan de overlooprand: de rook vult het atrium tot onder het balkon en dringt de bovenverdiepingen binnen.",
   section:"Doorsnede: ruimte, balkon, atrium", plan:"Grondplan onder het balkon",
   lgSmoke:"rook / rooklaag", lgExt:"afzuiging", lgTarget:"beoogde onderkant rooklaag", lgScreen:"geleideschermen",
-  chartTitle:"Massadebiet in functie van de stijghoogte", lgSpill:"overlooppluim (gekozen configuratie)", lgAltOn:"zelfde balkon zonder schermen", lgAltOff:"zelfde balkon met schermen (W = w)", lgAxi:"axisymmetrische pluim (zelfde brand in het atrium)", lgCap:"capaciteit van de afzuiging",
+  chartTitle:"Massadebiet in functie van de stijghoogte", lgSpill:"overlooppluim (gekozen configuratie)", lgAltOn:"zelfde balkon zonder schermen", lgAltOff:"zelfde balkon met schermen (W = w)", lgAxi:"axisymmetrische pluim (zelfde convectieve stroom op de vloer van het atrium)", lgCap:"capaciteit van de afzuiging",
   model:"Model, formules en beperkingen",
   axZ:"stijghoogte z_b (m)", axM:"massadebiet (kg/s)", target:"beoogd", eq:"evenwicht", cap:"capaciteit",
   rQc:"Convectief vermogen Qc", rW:"Breedte van de pluim W", rM0:"Debiet aan de rand (z_b = 0)", rMt:"Debiet op beoogde hoogte", rVt:"Af te zuigen volume (beoogd)", rTt:"Temperatuur rooklaag (beoogd)", rAxi:"Axisymmetrische pluim (beoogd)", rRatio:"Verhouding overloop / axisymmetrisch", rMcap:"Afzuigcapaciteit (massa)",
@@ -353,23 +510,25 @@ function compute(p){
   var Mcap = RHO0*p.V - p.Qc/(CP*T0);
   var zeq = Mcap/K - 0.25*p.Hs;
   var Mx = axi(p.Qc, p.Hs + p.zb);
-  return {W:W, Walt:Walt, K:K, M0:M0, Mt:Mt, Vt:Vt, Tt:T0+dTt, dTt:dTt, Mcap:Mcap, zeq:zeq, Mx:Mx,
+  var dTeq = Mcap>0 ? p.Qc/(CP*Mcap) : Infinity;                    /* couche stabilisee */
+  return {W:W, Walt:Walt, K:K, M0:M0, Mt:Mt, Vt:Vt, Tt:T0+dTt, dTt:dTt, Mcap:Mcap, zeq:zeq, dTeq:dTeq, Mx:Mx,
     ok: zeq >= p.zb - 1e-9, below: Mcap < M0};
 }
 
 /* ---------- state & UI ---------- */
 var $ = function(id){ return document.getElementById(id); };
-var ids = ["Q","w","b","scr","s","zb","V","Hs","chi","cfg","dl","dTmin"];
+var ids = ["Q","w","b","scr","s","zb","V","Hs","chi","cfg","dl"];
+/* flux convectif a l'ouverture : 50 % de Q sans sprinkleurs (CEN/TR 12101-5, 6.3.2.3) */
 var SCEN = {
-  screens:   {Q:2.5, w:6, b:4, scr:true,  s:6, zb:6,  V:100, Hs:3.5, chi:70, cfg:"free", dl:3, dTmin:15},
-  noscreens: {Q:2.5, w:6, b:4, scr:false, s:6, zb:6,  V:100, Hs:3.5, chi:70, cfg:"free", dl:3, dTmin:15},
-  tall:      {Q:2.5, w:6, b:4, scr:true,  s:6, zb:12, V:100, Hs:3.5, chi:70, cfg:"free", dl:3, dTmin:15}
+  screens:   {Q:5, w:6, b:4, scr:true,  s:6, zb:5,  V:100, Hs:3.5, chi:50, cfg:"free", dl:3},
+  noscreens: {Q:5, w:6, b:4, scr:false, s:6, zb:5,  V:100, Hs:3.5, chi:50, cfg:"free", dl:3},
+  tall:      {Q:5, w:6, b:4, scr:true,  s:6, zb:12, V:100, Hs:3.5, chi:50, cfg:"free", dl:3}
 };
 var params=null, res=null, animOn=true;
 function num(id, lo, hi){ var v=parseFloat($(id).value); if(!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
 function readParams(){
   var p = {Q:num("Q",0.5,6)*1000, w:num("w",1,20), b:num("b",0,8), scr:$("scr").checked, s:num("s",1,30), zb:num("zb",1,25), V:num("V",10,300),
-    Hs:num("Hs",2,10), chi:num("chi",40,100), cfg:$("cfg").value==="adhered"?"adhered":"free", dl:num("dl",1,10), dTmin:num("dTmin",0,100)};
+    Hs:num("Hs",2,10), chi:num("chi",20,100), cfg:$("cfg").value==="adhered"?"adhered":"free", dl:num("dl",1,10)};
   p.Qc = p.Q*p.chi/100;
   return p;
 }
@@ -400,7 +559,10 @@ function renderVerdict(){
   $("vZeq").textContent = zeqText();
   $("vText").textContent = res.ok ? t("okText",{z:zeqText(), t:fmt(params.zb,1)+" m"}) : res.zeq<0 ? t("badBelow",{n:fmt(res.Vt,0)+" m³/s"}) : t("badText",{z:zeqText(), t:fmt(params.zb,1)+" m", n:fmt(res.Vt,0)+" m³/s"});
   $("wValid").hidden = !(params.zb > 15); $("wValid").textContent = t("wValid");
-  $("wCool").hidden = !(res.dTt < params.dTmin); $("wCool").textContent = t("wCool",{dt:fmt(res.dTt,1), min:fmt(params.dTmin,0)});
+  var lay = res.zeq >= 0 && isFinite(res.dTeq);
+  $("wCool").hidden = !(lay && res.dTeq < 20); $("wCool").textContent = t("wCool",{dt:fmt(res.dTeq,1)});
+  $("wWarm").hidden = !(lay && res.dTeq >= 20 && res.dTeq < 50); $("wWarm").textContent = t("wWarm",{dt:fmt(res.dTeq,1)});
+  $("wScr").hidden = !(params.scr && params.b > 0 && params.b < 1.5); $("wScr").textContent = t("wScr");
   $("wBelow").hidden = !res.below; $("wBelow").textContent = t("wBelow");
 }
 function renderReadouts(){
@@ -596,6 +758,8 @@ function applyLang(){
   document.title = lang==="nl" ? "Rookafvoer bij overloop" : "Désenfumage par déversement";
   $("anim").textContent = animOn?t("pauseAnim"):t("playAnim");
   if (res) recompute();
+  var da=$("d_anim"); if (da) da.textContent = dAnimOn?t("pauseAnim"):t("playAnim");
+  if (dres) dRecompute();
 }
 function setLang(l){ lang=l; try{ localStorage.setItem("seco-deversement-lang", l); }catch(e){} applyLang(); }
 
@@ -607,11 +771,282 @@ ids.forEach(function(id){ var e=$(id); e.addEventListener((e.tagName==="SELECT"|
 $("anim").addEventListener("click", function(){ animOn=!animOn; document.body.classList.toggle("paused", !animOn); $("anim").setAttribute("aria-pressed", String(!animOn)); $("anim").textContent = animOn?t("pauseAnim"):t("playAnim"); });
 try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ recompute(); }); } catch(e){}
 
+/* ==========================================================================
+   Mode NBN S 21-208-1 + CEN/TR 12101-5 (méthode des Excel SECO)
+   ========================================================================== */
+var DI18N = {
+ fr:{
+  modeLbl:"Mode", modeFree:"Libre (formule de Law, NFPA 92)", modeNbn:"NBN S 21-208-1 + CEN/TR 12101-5 (méthode SECO)",
+  dScen:"Exemples (cas des Excel SECO)", dScGsq:"Excel « SHEVS » 2024 : panache libre, exutoires", dScDev:"Excel « Déversement » : panache adossé, extraction mécanique",
+  dFire:"Foyer et local sinistré (CEN/TR 12101-5, annexes C et D)", dP:"Périmètre du foyer Wf (m)", dQc:"Flux convectif Qf (kW)", dW:"Largeur de l'ouverture W (m)", dHW:"Hauteur de l'ouverture HW (m)", dDd:"Retombée devant l'ouverture Dd (m)",
+  dLarge:"Grand local (magasin, salle)", dRise:"Montée entre l'ouverture et le balcon", dAdh:"Panache adossé à une paroi", dFree:"Extrémités du panache libres",
+  dFireHint:"Foyer de la NBN S 21-208-1 : Wf selon l'art. 4 et Qf = α·qf·Af (8), ou foyer de dimensionnement justifié.",
+  dAtr:"Atrium et réservoir (NBN S 21-208-1, art. 6, 7, 10 et 13)", dHe:"Bord de déversement au-dessus du sol de l'atrium (m)", dX:"Montée X du bord à la base de la couche (m)", dHc:"Hauteur des exutoires ou bouches hc (m)", dTo:"Température ambiante to (°C)", dAc:"Surface du canton (m²)", dAmez:"Surface sous le balcon ou la mezzanine (m²)", dOcc:"Niveau du balcon occupé (13.1)", dSpr:"Volume sprinklé", dTs:"Température des sprinkleurs ts (°C)",
+  dExt:"Extraction (art. 11 ou 12)", dExtT:"Type d'extraction", dNat:"Naturelle : exutoires (11)", dMech:"Mécanique : extracteurs (12)", dN:"Nombre d'exutoires", dAv:"Surface libre Av par exutoire (m²)", dCv:"Coefficient Cv", dR:"Rapport AvCv/AiCi", dV:"Débit d'extraction prévu (m³/s)", dNp:"Nombre de points d'extraction", dAi:"AiCi des amenées d'air (m²)",
+  dRes:"Résultat", dVM:"Débit de fumée Mr", dVY:"Couche stabilisée à Y =", dNone:"aucune hauteur", dReqN:"AvCv requis", dProvN:"AvCv prévu", dReqM:"V requis", dProvM:"V prévu",
+  dSec:"Coupe : local, balcon, atrium (régime établi)", dLgY:"base de la couche (Y)", dChart:"Débit massique en fonction de la montée X", dLgBre:"BR 368, méthode des Excel (renvoi du CEN/TR 12101-5, E.1)", dLgLaw:"formule de Law (mode libre), comparaison",
+  dChk:"Critères vérifiés (renvois aux clauses)", dModel:"Méthode : formules, sources et limites",
+  dOk:"CONFORME aux critères vérifiés", dBad:"NON CONFORME : {n} critère(s) non respecté(s)",
+  dOkText:"Réservoir dimensionné pour Y = {y} ; méthode hors domaine de la NBN S 21-208-1 : étude particulière à faire valider.", dBadText:"Voir les critères en rouge ci-dessous.",
+  thCl:"Clause", thCrit:"Critère", thVal:"Valeurs", thSt:"État", sOk:"OK", sBad:"NON", sChk:"À JUSTIFIER", inf:"impossible",
+  k12:"Atrium hors domaine de la NBN S 21-208-1 : panache déversé selon le CEN/TR 12101-5 (étude particulière)", kDb:"Couche sous les exutoires ou bouches (db = hc − Y > 0)",
+  k72:"Surface du canton ≤ 2000 m²", k132:"Surface sous la mezzanine ≤ 1000 m² pour admettre le déversement", k131:"Base de couche ≥ 3 m au-dessus du niveau occupé du balcon (X ≥ 3 m)", k61:"Y ≥ 3 m",
+  k10:"Température des fumées tc ≤ {lim} °C", kTh:"CEN/TR 12101-5 : si θc < 50 K, hauteur libre minimale + 0,5 m (3,5 m au lieu de 3 m)", kT20:"CEN/TR 12101-5 : échauffement de la couche θc ≥ 20 K (couche stable)", kX9:"CEN/TR 12101-5 : montée X ≤ 9/10 de la hauteur du bord au plafond", kDb10:"CEN/TR 12101-5 : épaisseur db ≥ 1/10 de la hauteur du bord au plafond", kRes:"CEN/TR 12101-5 : canton et surface sous la mezzanine ≤ 1000 m² (naturel) ou 1300 m² (mécanique)",
+  k111:"Couche stabilisée à Y ou plus haut : Σ AvCv prévu ≥ AvCv requis", k112a:"AvCv d'un exutoire ≤ (AvCv)crit", k112d:"Au moins 1 exutoire par 400 m²", k14:"Rapport AvCv/AiCi ≤ 1",
+  k121:"Couche stabilisée à Y ou plus haut : débit prévu ≥ V requis", k122:"Débit par point ≤ Vcrit", k123:"AiCi ≥ V/5 (vitesse d'entrée ≤ 5 m/s)",
+  rMW:"Débit sortant du local MW", rCd:"Coefficient Cd", rMB:"Débit sous le balcon MB", rMy:"Débit au bord (après rotation)", rMr:"Débit dans la couche Mr", rY:"Hauteur libre Y", rDb:"Épaisseur db", rTc:"Température tc (10)", rTcd:"Température retenue", rAv:"AvCv requis (13)", rAvG:"Av requise (÷ Cv)", rCrit:"(AvCv)crit (15)", rNmin:"Nombre minimal d'exutoires", rV:"V requis (16)", rVcrit:"Vcrit par point (18)", rNp:"Nombre minimal de points", rAiM:"AiCi minimal (19)", rLaw:"Law, même X (comparaison)",
+  axX:"montée X (m)", axM:"débit massique (kg/s)", target:"visée",
+  dRoomDesc:"Coupe : feu de {q} kW dans le local, ouverture {w} m, montée X = {x} m, couche à Y = {y} m au-dessus du sol de l'atrium.",
+  dChartDesc:"Débit massique du panache déversé selon le CEN/TR 12101-5 et selon Law en fonction de la montée X ; X visé {x} m.",
+  room:"local", atrium:"atrium", edge:"bord de déversement"
+ },
+ nl:{
+  modeLbl:"Modus", modeFree:"Vrij (formule van Law, NFPA 92)", modeNbn:"NBN S 21-208-1 + CEN/TR 12101-5 (SECO-methode)",
+  dScen:"Voorbeelden (gevallen uit de SECO-Excelbestanden)", dScGsq:"Excel « SHEVS » 2024: vrije pluim, rookluiken", dScDev:"Excel « Déversement »: pluim tegen een wand, mechanische afzuiging",
+  dFire:"Vuurhaard en brandruimte (CEN/TR 12101-5, bijlagen C en D)", dP:"Omtrek van de vuurhaard Wf (m)", dQc:"Convectieve warmtestroom Qf (kW)", dW:"Breedte van de opening W (m)", dHW:"Hoogte van de opening HW (m)", dDd:"Valrand vóór de opening Dd (m)",
+  dLarge:"Grote ruimte (winkel, zaal)", dRise:"Stijging tussen de opening en het balkon", dAdh:"Pluim tegen een wand", dFree:"Vrije uiteinden van de pluim",
+  dFireHint:"Vuurhaard volgens NBN S 21-208-1: Wf volgens art. 4 en Qf = α·qf·Af (8), of een verantwoorde ontwerpbrand.",
+  dAtr:"Atrium en rookreservoir (NBN S 21-208-1, art. 6, 7, 10 en 13)", dHe:"Overlooprand boven de vloer van het atrium (m)", dX:"Stijging X van de rand tot de onderkant van de rooklaag (m)", dHc:"Hoogte van de verluchters of roosters hc (m)", dTo:"Omgevingstemperatuur to (°C)", dAc:"Oppervlakte van het rookvak (m²)", dAmez:"Oppervlakte onder het balkon of de mezzanine (m²)", dOcc:"Balkonniveau bezet (13.1)", dSpr:"Gesprinklerde ruimte", dTs:"Werkingstemperatuur sprinklers ts (°C)",
+  dExt:"Afvoer (art. 11 of 12)", dExtT:"Type afvoer", dNat:"Natuurlijk: RWA-verluchters (11)", dMech:"Mechanisch: RWA-ventilatoren (12)", dN:"Aantal verluchters", dAv:"Vrije oppervlakte Av per verluchter (m²)", dCv:"Coëfficiënt Cv", dR:"Verhouding AvCv/AiCi", dV:"Voorzien afzuigdebiet (m³/s)", dNp:"Aantal afzuigpunten", dAi:"AiCi van de luchttoevoer (m²)",
+  dRes:"Resultaat", dVM:"Rookdebiet Mr", dVY:"Rooklaag gestabiliseerd op Y =", dNone:"geen hoogte", dReqN:"Vereiste AvCv", dProvN:"Voorziene AvCv", dReqM:"Vereist V", dProvM:"Voorzien V",
+  dSec:"Doorsnede: ruimte, balkon, atrium (stationair)", dLgY:"onderkant rooklaag (Y)", dChart:"Massadebiet in functie van de stijging X", dLgBre:"BR 368, methode van de Excel-bestanden (verwijzing in CEN/TR 12101-5, E.1)", dLgLaw:"formule van Law (vrije modus), vergelijking",
+  dChk:"Gecontroleerde criteria (met verwijzing naar de bepalingen)", dModel:"Methode: formules, bronnen en beperkingen",
+  dOk:"CONFORM met de gecontroleerde criteria", dBad:"NIET CONFORM: {n} criterium/criteria niet voldaan",
+  dOkText:"Rookreservoir gedimensioneerd voor Y = {y}; methode buiten het toepassingsgebied van NBN S 21-208-1: bijzondere studie, te laten valideren.", dBadText:"Zie de rode criteria hieronder.",
+  thCl:"Bepaling", thCrit:"Criterium", thVal:"Waarden", thSt:"Status", sOk:"OK", sBad:"NEE", sChk:"TE VERANTWOORDEN", inf:"onmogelijk",
+  k12:"Atrium buiten het toepassingsgebied van NBN S 21-208-1: overlooppluim volgens CEN/TR 12101-5 (bijzondere studie)", kDb:"Rooklaag onder de verluchters of roosters (db = hc − Y > 0)",
+  k72:"Oppervlakte rookvak ≤ 2000 m²", k132:"Oppervlakte onder de mezzanine ≤ 1000 m² om overloop toe te laten", k131:"Onderkant rooklaag ≥ 3 m boven het bezette balkonniveau (X ≥ 3 m)", k61:"Y ≥ 3 m",
+  k10:"Rooktemperatuur tc ≤ {lim} °C", kTh:"CEN/TR 12101-5: als θc < 50 K, minimale rookvrije hoogte + 0,5 m (3,5 m in plaats van 3 m)", kT20:"CEN/TR 12101-5: opwarming van de rooklaag θc ≥ 20 K (stabiele laag)", kX9:"CEN/TR 12101-5: stijging X ≤ 9/10 van de hoogte van de rand tot het plafond", kDb10:"CEN/TR 12101-5: dikte db ≥ 1/10 van de hoogte van de rand tot het plafond", kRes:"CEN/TR 12101-5: rookvak en oppervlakte onder de mezzanine ≤ 1000 m² (natuurlijk) of 1300 m² (mechanisch)",
+  k111:"Rooklaag gestabiliseerd op Y of hoger: voorziene Σ AvCv ≥ vereiste AvCv", k112a:"AvCv van één verluchter ≤ (AvCv)krit", k112d:"Minstens 1 verluchter per 400 m²", k14:"Verhouding AvCv/AiCi ≤ 1",
+  k121:"Rooklaag gestabiliseerd op Y of hoger: voorzien debiet ≥ vereist V", k122:"Debiet per punt ≤ Vkrit", k123:"AiCi ≥ V/5 (instroomsnelheid ≤ 5 m/s)",
+  rMW:"Debiet uit de ruimte MW", rCd:"Coëfficiënt Cd", rMB:"Debiet onder het balkon MB", rMy:"Debiet aan de rand (na rotatie)", rMr:"Debiet in de rooklaag Mr", rY:"Rookvrije hoogte Y", rDb:"Dikte db", rTc:"Temperatuur tc (10)", rTcd:"Gebruikte temperatuur", rAv:"Vereiste AvCv (13)", rAvG:"Vereiste Av (÷ Cv)", rCrit:"(AvCv)krit (15)", rNmin:"Minimaal aantal verluchters", rV:"Vereist V (16)", rVcrit:"Vkrit per punt (18)", rNp:"Minimaal aantal punten", rAiM:"Minimale AiCi (19)", rLaw:"Law, zelfde X (vergelijking)",
+  axX:"stijging X (m)", axM:"massadebiet (kg/s)", target:"beoogd",
+  dRoomDesc:"Doorsnede: brand van {q} kW in de ruimte, opening {w} m, stijging X = {x} m, rooklaag op Y = {y} m boven de vloer van het atrium.",
+  dChartDesc:"Massadebiet van de overlooppluim volgens CEN/TR 12101-5 en volgens Law in functie van de stijging X; beoogde X {x} m.",
+  room:"ruimte", atrium:"atrium", edge:"overlooprand"
+ }
+};
+(function(){ for (var lk in DI18N) for (var kk in DI18N[lk]) I18N[lk][kk]=DI18N[lk][kk]; })();
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
+
+var DG=9.81, DRHO=1.225;
+/* BRE BR 368 (renvoi du CEN/TR 12101-5, E.1) : fonctions tabulées par morceaux, reprises des Excel */
+function dI1(v){ if (v>1.549) return (v-0.75)/0.9607; if (v>1.242) return (v-0.843)/0.8594; if (v>1.059) return (v-0.9429)/0.6243; return (v-1)/0.3714; }
+function dU2(I){ if (I>1.896) return 1; if (I>0.786) return 0.0908*I+0.821; return Math.pow(I,0.35); }
+function dP2(I){ if (I>0.832) return 0.9607*I+0.75; if (I>0.464) return 0.8594*I+0.8429; if (I>0.186) return 0.6243*I+0.9429; return 0.3714*I+1; }
+function dB2(I){ if (I>2.161) return 0.938*I+0.82; if (I>1.296) return 0.89*I+0.95; if (I>0.896) return 0.81*I+1.071; if (I>0.65) return 0.619*I+1.214; if (I>0.543) return 0.331*I+1.414; if (I>0.421) return 0.0627*I+1.55; if (I>0.348) return 1.821-0.6*I; return Math.pow(I,-0.4); }
+/* débit massique du panache déversé après une montée X (kg/s) */
+function dSpill(q, X){
+  var Ta=q.To, Ce=q.large?0.19:0.337, P=q.P, W=q.W, HW=q.HW, Qc=q.Qc;
+  function Mw(Cd){ return Ce*P*W*Math.pow(HW,1.5)/Math.pow(Math.pow(W,2/3)+Math.pow(Ce*P/2,2/3)/Cd,1.5); }       /* annexe C */
+  function Dw(Cd,M){ var th=Qc/M, T=Ta+th; return 0.36/Cd*Math.pow(M*T/W/Math.sqrt(th)/Math.sqrt(Ta),0.67); }   /* annexe D */
+  var M0=Mw(0.65), D0=Dw(0.65,M0), Cd = q.Dd<=0.25*D0 ? 1 : (q.Dd>=2*D0 ? 0.65 : 0.8);
+  var MW=Mw(Cd), MB=MW*(q.rise?2:1);
+  var tw=Qc/MB, KM=1.3, KQ=0.95, tcw=tw*KM/KQ, Tcw=tcw+Ta, rho=273/Ta*1.293;
+  var Dwb=Math.pow(3*MB*Tcw/(2*KM*W*rho*Math.sqrt(2*DG*tcw*Ta)),2/3);
+  var v=0.96*KM/Math.cbrt(KQ)*Math.cbrt(DG*Qc*Tcw/(rho*W*Ta*Ta));
+  var B=rho/2*tcw/Tcw*DG*v*Dwb*Dwb;
+  var My=2/3*rho*W*1.1*Math.sqrt(2*DG*tcw/Ta)*Math.pow(Dwb,1.5)+MB;
+  var f=q.adh?2:1, alpha=q.adh?0.077:0.16, lam=0.9;
+  var Bf=B*f, Myf=My*f, Qw=Qc*f, A=Myf/W, Qo=Qw/W;
+  var e10=(A+Qo/Ta)/(Math.sqrt(Math.PI)*rho), e11=Qo*Math.sqrt(1+lam*lam)/(Ta*lam*(A+Qo/Ta));
+  var e12=2*Bf/(Math.sqrt(Math.PI)*rho*(1/Math.sqrt(3)-e11*lam/Math.sqrt(1+3*lam*lam)));
+  var uG=Math.sqrt(e12/e10), bG=e10/uG;
+  var F=Math.pow(2/Math.PI,0.25)*Math.sqrt(alpha/lam/e11)*uG/Math.sqrt(DG*bG);
+  var vG=1/Math.cbrt(1-F*F), Xp=2/Math.sqrt(Math.PI)*alpha*X/bG;
+  var I=Xp/Math.cbrt(F*F*(1-F*F))+dI1(vG);
+  var up=dU2(I)*Math.cbrt(F), pp=1/Math.cbrt(1-F*F)/dP2(I), bp=dB2(I)*Math.cbrt(F*F*(1-F*F));
+  var b=bp*bG, u=up*uG/F;
+  var mr=Math.sqrt(Math.PI)*rho*u*b*(1-pp*e11*lam/Math.sqrt(1+lam*lam));
+  var dMr=q.free ? 4*(bG+b)/2*(uG+u)/2*alpha*X*rho : 0;
+  return {Mr:(mr*W+dMr)/f, MW:MW, MB:MB, My:My, Cd:Cd, F:F, ok:isFinite(F) && F<1};
+}
+var DIDS=["d_P","d_Qc","d_W","d_HW","d_Dd","d_large","d_rise","d_adh","d_free","d_he","d_X","d_hc","d_to","d_Ac","d_Amez","d_occ","d_spr","d_ts","d_ext","d_n","d_Av","d_Cv","d_r","d_V","d_np","d_Ai"];
+var DBASE={d_P:6,d_Qc:400,d_W:2.5,d_HW:2.1,d_Dd:0.6,d_large:false,d_rise:false,d_adh:false,d_free:true,d_he:2.5,d_X:6,d_hc:10.6,d_to:15,d_Ac:1000,d_Amez:500,d_occ:true,d_spr:false,d_ts:68,d_ext:"nat",d_n:8,d_Av:6.2,d_Cv:0.7,d_r:1,d_V:45,d_np:4,d_Ai:10};
+function dmk(o){ var r={},k; for(k in DBASE) r[k]=DBASE[k]; for(k in o) r[k]=o[k]; return r; }
+var DSCEN={
+  /* CALCUL - SHEVS_Désenfumage.xlsx (2024), onglets RESULT_SPILL et SPILL PLUME : hc 10,6 m, Y 8,5 m, X 6 m */
+  gsq: dmk({}),
+  /* CALCUL - Déversement.xlsx : Wf 9 m, Qc 2500 kW, W 16 m, HW 3,7 m, Dd 0,16 m, X 1,4 m, hc = 10 m */
+  dev: dmk({d_P:9,d_Qc:2500,d_W:16,d_HW:3.7,d_Dd:0.16,d_adh:true,d_free:true,d_he:3.7,d_X:1.4,d_hc:10,d_ext:"mech",d_V:45,d_np:4,d_Ai:10,d_Ac:1500})
+};
+var dmode="free", dp=null, dres=null, dAnimOn=true;
+function dRead(){
+  var c=function(id){ return $(id).checked; };
+  var p={P:num("d_P",1,60), Qc:num("d_Qc",50,20000), W:num("d_W",0.5,40), HW:num("d_HW",0.5,10), Dd:num("d_Dd",0,3), large:c("d_large"), rise:c("d_rise"), adh:c("d_adh"), free:c("d_free"),
+    he:num("d_he",0,60), X:num("d_X",0.2,40), hc:num("d_hc",2,80), to:num("d_to",-10,40), Ac:num("d_Ac",10,20000), Amez:num("d_Amez",0,20000), occ:c("d_occ"), spr:c("d_spr"), ts:num("d_ts",40,200),
+    ext:$("d_ext").value==="mech"?"mech":"nat", n:Math.round(num("d_n",1,200)), Av:num("d_Av",0.1,30), Cv:num("d_Cv",0.1,1), r:num("d_r",0.05,1.5), V:num("d_V",0.5,500), np:Math.round(num("d_np",1,200)), Ai:num("d_Ai",0,2000)};
+  p.To=p.to+273; return p;
+}
+function dLaw(p, X){ return 0.36*Math.cbrt(p.Qc*p.W*p.W)*(X+0.25*Math.max(p.he,0.1)); }
+/* exigence pour une montée X : AvCv (13) en naturel, V (16) en mécanique */
+function dReq(p, X){
+  var Mr=dSpill(p, X).Mr, To=p.To, th=p.Qc/Mr, tc=p.to+th, db=p.hc-(p.he+X);
+  if (!(Mr>0) || !(db>0)) return Infinity;
+  if (p.ext==="nat"){ var Tc=(p.spr?Math.min(tc,1.5*p.ts):tc)+273, thd=Tc-To; return thd>0 ? Mr/DRHO*Math.sqrt((Tc*Tc+p.r*p.r*To*Tc)/(2*DG*db*thd*To)) : Infinity; }
+  var Tm=(p.spr?(p.ts+tc)/2:tc)+273; return Mr*Tm/(DRHO*To);
+}
+/* hauteur où la couche se stabilise avec ce qui est prévu (bissection sur X) */
+function dYstab(p){
+  var prov = p.ext==="nat" ? p.n*p.Av*p.Cv : p.V, lo=0.05, hi=p.hc-p.he-0.01;
+  if (!(hi>lo) || !(dReq(p,lo)<=prov)) return null;
+  for (var k=0;k<50;k++){ var m=(lo+hi)/2; if (dReq(p,m)<=prov) lo=m; else hi=m; }
+  return p.he+lo;
+}
+function dCompute(p){
+  var sp=dSpill(p, p.X), Mr=sp.Mr, To=p.To;
+  var th=p.Qc/Mr, tc=p.to+th, Y=p.he+p.X, db=p.hc-Y, r={sp:sp, Mr:Mr, th:th, tc:tc, Y:Y, db:db, law:dLaw(p,p.X)};
+  var checks=[]; function add(cl,key,ok,det,vars){ checks.push({cl:cl,txt:t(key,vars||{}),ok:ok,det:det}); }
+  add("1.1, 1.2, 13.3.2", "k12", null, "CEN/TR 12101-5 C, D ; BR 368 (TR E.1)");
+  add("2.21", "kDb", db>0, "db = "+fmt(db,2)+" m");
+  add("7.2", "k72", p.Ac<=2000+1e-9, fmt(p.Ac,0)+" m²");
+  add("13.2", "k132", p.Amez<=1000+1e-9, fmt(p.Amez,0)+" m²");
+  if (p.occ) add("13.1", "k131", p.X>=3-1e-9, "X = "+fmt(p.X,2)+" m");
+  add("6.1", "k61", Y>=3-1e-9, "Y = "+fmt(Y,2)+" m");
+  var lim = (p.occ && p.X<3) || Y<3 ? 200 : 300;
+  add("10", "k10", tc<=lim+1e-9, "tc = "+fmt(tc,1)+" °C", {lim:lim});
+  /* CEN/TR 12101-5 (complément, la NBN ne dit rien) : à justifier, jamais compté comme non-conformité */
+  var hS = p.hc - p.he, yMin = p.occ ? p.X : Y;
+  add("TR 6.6.2.5", "kT20", th>=20-1e-9 ? true : null, "θc = "+fmt(th,1)+" K");
+  add("TR 6.5.2.3", "kTh", (th>=50-1e-9 || yMin>=3.5-1e-9) ? true : null, "θc = "+fmt(th,1)+" K ; "+(p.occ?"X":"Y")+" = "+fmt(yMin,2)+" m");
+  add("TR 6.5.2.1", "kX9", hS>0 && p.X<=0.9*hS+1e-9 ? true : null, "X = "+fmt(p.X,2)+" ≤ 0,9 × "+fmt(hS,2)+" = "+fmt(0.9*hS,2)+" m");
+  add("TR 6.6.2.10", "kDb10", hS>0 && db>=0.1*hS-1e-9 ? true : null, "db = "+fmt(db,2)+" ≥ 0,1 × "+fmt(hS,2)+" = "+fmt(0.1*hS,2)+" m");
+  var aLim = p.ext==="nat" ? 1000 : 1300;
+  add("TR 6.6.2.8", "kRes", (p.Ac<=aLim+1e-9 && p.Amez<=aLim+1e-9) ? true : null, fmt(p.Ac,0)+" / "+fmt(p.Amez,0)+" ≤ "+fmt(aLim,0)+" m²");
+  if (p.ext==="nat"){
+    var tcd=p.spr?Math.min(tc,1.5*p.ts):tc, Tc=tcd+273, thd=Tc-To;
+    var req = (db>0 && thd>0) ? Mr/DRHO*Math.sqrt((Tc*Tc+p.r*p.r*To*Tc)/(2*DG*db*thd*To)) : Infinity;   /* (13) */
+    var crit=1.4*db*db, u=p.Av*p.Cv, prov=p.n*u, n400=Math.max(1,Math.ceil(p.Ac/400-1e-9));
+    r.tcd=tcd; r.req=req; r.prov=prov; r.crit=crit; r.nmin=Math.max(isFinite(req)&&crit>0?Math.ceil(req/crit-1e-9):Infinity, n400); r.avG=req/p.Cv;
+    add("11.1 (13)", "k111", isFinite(req) && prov>=req-1e-9, fmt(prov,2)+" ≥ "+(isFinite(req)?fmt(req,2):t("inf"))+" m² ; "+dYtxt(dYstab(p)));
+    add("11.2 a) (15)", "k112a", db>0 && u<=crit+1e-9, fmt(u,2)+" ≤ "+fmt(crit,2)+" m²");
+    add("11.2 d)", "k112d", p.n>=n400, p.n+" ≥ "+n400);
+    add("11.1 (14)", "k14", p.r<=1+1e-9, "AvCv/AiCi = "+fmt(p.r,2));
+  } else {
+    var tcm = p.spr ? (p.ts+tc)/2 : tc, Tm=tcm+273;                                     /* (17) */
+    var V=Mr*Tm/(DRHO*To);                                                              /* (16) */
+    var Vc = db>0 ? 2/Tm*Math.sqrt(DG*Math.pow(db,5)*(Tm-To)*To) : 0;                     /* (18) */
+    r.tcd=tcm; r.req=V; r.prov=p.V; r.Vcrit=Vc; r.npmin=Vc>0?Math.ceil(V/Vc-1e-9):Infinity; r.AiMin=V/5;
+    add("12.1 (16)", "k121", p.V>=V-1e-9, fmt(p.V,1)+" ≥ "+fmt(V,1)+" m³/s ; "+dYtxt(dYstab(p)));
+    add("12.2 (18)", "k122", Vc>0 && p.V/p.np<=Vc+1e-9, fmt(p.V/p.np,1)+" ≤ "+fmt(Vc,1)+" m³/s");
+    add("12.3 (19)", "k123", p.Ai>=p.V/5-1e-9, fmt(p.Ai,1)+" ≥ "+fmt(p.V/5,1)+" m²");
+  }
+  r.yStab = dYstab(p);
+  var fails=0; checks.forEach(function(c){ if (c.ok===false) fails++; });
+  r.checks=checks; r.fails=fails; r.ok=fails===0; return r;
+}
+function dShow(){ var e=$("d_ext").value; document.querySelectorAll("#nbnMain [data-showe]").forEach(function(x){ x.hidden = x.dataset.showe!==e; }); $("d_ts").disabled=!$("d_spr").checked; }
+function dRecompute(){ dShow(); dp=dRead(); dres=dCompute(dp); dVerdict(); dDraw(); dChart(); dReadouts(); dChecks(); }
+function dYtxt(y){ return t("dVY")+" "+(y===null?t("dNone"):fmt(y,2)+" m"); }
+function dNum(x,n,u){ return isFinite(x) ? fmt(x,n)+u : t("inf"); }
+function dVerdict(){
+  var r=dres, p=dp, nat=p.ext==="nat", u=nat?" m²":" m³/s";
+  $("d_verdict").className="verdict "+(r.ok?"ok":"bad");
+  $("d_vTag").textContent = r.ok ? t("dOk") : t("dBad",{n:r.fails});
+  $("d_vM").textContent = fmt(r.Mr,2)+" kg/s";
+  $("d_vReqL").textContent = nat?t("dReqN"):t("dReqM"); $("d_vProvL").textContent = nat?t("dProvN"):t("dProvM");
+  $("d_vReq").textContent = dNum(r.req,2,u); $("d_vProv").textContent = dNum(r.prov,2,u);
+  $("d_vY").textContent = r.yStab===null ? t("dNone") : fmt(r.yStab,2)+" m";
+  $("d_vText").textContent = r.ok ? t("dOkText",{y:fmt(r.Y,2)+" m"}) : t("dBadText");
+}
+function dReadouts(){
+  var r=dres, p=dp, ro=[[t("rMW"),fmt(r.sp.MW,2)+" kg/s"],[t("rCd"),fmt(r.sp.Cd,2)],[t("rMB"),fmt(r.sp.MB,2)+" kg/s"],[t("rMy"),fmt(r.sp.My,2)+" kg/s"],[t("rMr"),fmt(r.Mr,2)+" kg/s"],
+    [t("rY"),fmt(r.Y,2)+" m"],[t("rDb"),fmt(r.db,2)+" m"],[t("rTc"),fmt(r.tc,1)+" °C"],[t("rTcd"),fmt(r.tcd,1)+" °C"]];
+  if (p.ext==="nat") ro=ro.concat([[t("rAv"),dNum(r.req,2," m²")],[t("rAvG"),dNum(r.avG,2," m²")],[t("rCrit"),fmt(r.crit,2)+" m²"],[t("rNmin"),isFinite(r.nmin)?String(r.nmin):t("inf")]]);
+  else ro=ro.concat([[t("rV"),fmt(r.req,2)+" m³/s ("+fmt(r.req*3600,0)+" m³/h)"],[t("rVcrit"),fmt(r.Vcrit,2)+" m³/s"],[t("rNp"),isFinite(r.npmin)?String(r.npmin):t("inf")],[t("rAiM"),fmt(r.AiMin,2)+" m²"]]);
+  ro.push([t("rLaw"), fmt(r.law,1)+" kg/s"]);
+  $("d_readouts").innerHTML = ro.map(function(x){ return '<div class="ro"><div class="k">'+esc(x[0])+'</div><div class="v">'+esc(x[1])+'</div></div>'; }).join("");
+}
+function dChecks(){
+  var h='<thead><tr><th scope="col">'+esc(t("thCl"))+'</th><th scope="col">'+esc(t("thCrit"))+'</th><th scope="col">'+esc(t("thVal"))+'</th><th scope="col">'+esc(t("thSt"))+'</th></tr></thead><tbody>';
+  dres.checks.forEach(function(c){ var cls=c.ok===true?"okc":(c.ok===false?"badc":"infc"), st=c.ok===true?t("sOk"):(c.ok===false?t("sBad"):t("sChk"));
+    h+='<tr><td>'+esc(c.cl)+'</td><td>'+esc(c.txt)+'</td><td>'+esc(c.det)+'</td><td class="st '+cls+'">'+esc(st)+'</td></tr>'; });
+  $("d_checks").innerHTML=h+'</tbody>';
+}
+function dDraw(){
+  var p=dp, r=dres, svg=$("d_room"), C=colors(); clearSvg(svg);
+  var FY=410, TY=40, Htot=Math.max(p.hc, r.Y+0.5)*1.04, sc=(FY-TY)/Htot;
+  var XL=30, XF=200, XR=620, yE=FY-p.he*sc, yRoomF=yE+Math.max(p.HW+p.Dd,2.5)*sc, yC=FY-p.hc*sc, yL=FY-Math.min(r.Y,p.hc)*sc;
+  if (yRoomF>FY) yRoomF=FY;
+  el("rect",{x:XF,y:yC,width:XR-XF,height:FY-yC,fill:C("--room")},svg);
+  el("rect",{x:XL,y:yE,width:XF-XL,height:yRoomF-yE,fill:C("--room")},svg);
+  var heat=Math.min(1, r.th/80);
+  if (yL>yC) el("rect",{x:XF,y:yC,width:XR-XF,height:yL-yC,fill:C("--smoke"),"fill-opacity":(0.3+0.45*heat).toFixed(2)},svg);
+  el("rect",{x:XL,y:yE,width:XF-XL,height:(yRoomF-yE)*0.4,fill:C("--smoke"),"fill-opacity":"0.45"},svg);
+  var sm=C("--smoke"), spread=(yE-yL)*0.25+8;
+  el("polygon",{points:[XF,yE, XF+16,yE, XF+16+spread,yL, XF-4,yL].join(" "),fill:sm,"fill-opacity":"0.3"},svg);
+  el("path",{d:"M"+(XL+40)+" "+(yE+12)+" L"+(XF-6)+" "+(yE+12)+" Q"+(XF+8)+" "+(yE+12)+" "+(XF+8)+" "+(yE-12)+" L"+(XF+8+spread*0.4)+" "+(yL+10),fill:"none",stroke:sm,"stroke-width":5,"class":"flow"},svg);
+  var ac=C("--air"), my=(yE+yL)/2;
+  if (yE-yL>40) arrow(svg, XF+120+spread, my, XF+40+spread*0.6, my, 2.5, ac, "flow");
+  for (var k=0;k<3;k++){ var ex=XF+220+k*80; arrow(svg, ex, yC+18, ex, yC-26, 4, p.ext==="nat"?sm:ac, "flow"); }
+  var wc=C("--wall");
+  el("line",{x1:10,y1:FY,x2:650,y2:FY,stroke:wc,"stroke-width":3},svg);
+  el("line",{x1:XR,y1:yC,x2:XR,y2:FY,stroke:wc,"stroke-width":5},svg);
+  el("line",{x1:XF,y1:yC,x2:XR,y2:yC,stroke:wc,"stroke-width":5,"stroke-dasharray":"60 30"},svg);
+  el("line",{x1:XL,y1:yE,x2:XF,y2:yE,stroke:wc,"stroke-width":6},svg);
+  el("line",{x1:XL,y1:yE,x2:XL,y2:yRoomF,stroke:wc,"stroke-width":5},svg);
+  el("line",{x1:XL,y1:yRoomF,x2:XF,y2:yRoomF,stroke:wc,"stroke-width":4},svg);
+  if (p.Dd>0) el("line",{x1:XF-4,y1:yE,x2:XF-4,y2:yE+p.Dd*sc+2,stroke:wc,"stroke-width":5},svg);
+  el("line",{x1:XF,y1:yC,x2:XF,y2:yE,stroke:wc,"stroke-width":5},svg);
+  var fx=XL+60; el("path",{d:"M"+(fx-12)+" "+yRoomF+" Q"+(fx-8)+" "+(yRoomF-18)+" "+fx+" "+(yRoomF-28)+" Q"+(fx+8)+" "+(yRoomF-18)+" "+(fx+12)+" "+yRoomF+" Z",fill:C("--fire")},svg);
+  el("text",{x:fx+16,y:yRoomF-6,"font-size":13,fill:C("--fire")},svg,fmt(p.Qc,0)+" kW");
+  el("text",{x:XL+6,y:yE-8,"font-size":13,fill:C("--muted")},svg,t("room"));
+  el("text",{x:XR-8,y:FY-8,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,t("atrium"));
+  var pc=C("--person");
+  el("line",{x1:XF,y1:yL,x2:XR,y2:yL,stroke:pc,"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("text",{x:XR-6,y:yL+16,"text-anchor":"end","font-size":14,"font-weight":700,fill:pc},svg,"Y = "+fmt(r.Y,2)+" m · X = "+fmt(p.X,2)+" m");
+  el("text",{x:XF+8,y:Math.max(yC+18,(yC+yL)/2),"font-size":14,"font-weight":700,fill:C("--ink")},svg,"Mr "+fmt(r.Mr,1)+" kg/s · tc "+fmt(r.tc,0)+" °C · db "+fmt(r.db,2)+" m");
+  el("text",{x:XF+8,y:yE+16,"font-size":13,fill:C("--muted")},svg,t("edge")+" "+fmt(p.he,2)+" m");
+  el("text",{x:XF+8,y:yC-10,"font-size":13,fill:C("--muted")},svg,"hc "+fmt(p.hc,2)+" m");
+  $("d_roomDesc").textContent = t("dRoomDesc",{q:fmt(p.Qc,0), w:fmt(p.W,1), x:fmt(p.X,2), y:fmt(r.Y,2)});
+}
+function dChart(){
+  var p=dp, r=dres, svg=$("d_chart"), C=colors(); clearSvg(svg);
+  var xMax=Math.max(10, Math.ceil(p.X*2/5)*5), N=80, pb=[], pl=[], mMax=0;
+  for (var i=0;i<=N;i++){ var x=0.1+(xMax-0.1)*i/N, a=dSpill(p,x).Mr, b=dLaw(p,x); pb.push([x,a]); pl.push([x,b]); if (isFinite(a)) mMax=Math.max(mMax,a); mMax=Math.max(mMax,b); }
+  var stepM=niceStep(Math.max(mMax,1)*1.08/6); mMax=Math.ceil(mMax*1.08/stepM)*stepM;
+  function X(x){ return CH.x0 + x/xMax*(CH.x1-CH.x0); } function Y(m){ return CH.y1 - Math.max(0,m)/mMax*(CH.y1-CH.y0); }
+  var stepX=xMax<=20?2:5;
+  for (var z=0; z<=xMax+1e-9; z+=stepX){ el("line",{x1:X(z),y1:CH.y0,x2:X(z),y2:CH.y1,stroke:C("--line"),"stroke-width":1},svg); el("text",{x:X(z),y:CH.y1+16,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,String(z)); }
+  for (var m=0; m<=mMax+1e-9; m+=stepM){ el("line",{x1:CH.x0,y1:Y(m),x2:CH.x1,y2:Y(m),stroke:C("--line"),"stroke-width":1},svg); el("text",{x:CH.x0-6,y:Y(m)+4,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,String(Math.round(m))); }
+  el("text",{x:(CH.x0+CH.x1)/2,y:CH.y1+36,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("axX"));
+  el("text",{x:14,y:(CH.y0+CH.y1)/2,"text-anchor":"middle","font-size":15,fill:C("--muted"),transform:"rotate(-90 14 "+((CH.y0+CH.y1)/2)+")"},svg,t("axM"));
+  function line(arr,col,w,dash){ var a={points:arr.filter(function(q){return isFinite(q[1]);}).map(function(q){return X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1);}).join(" "),fill:"none",stroke:col,"stroke-width":w}; if(dash) a["stroke-dasharray"]=dash; el("polyline",a,svg); }
+  line(pl, C("--alt"), 2.5, "7 5"); line(pb, C("--smoke"), 3.5);
+  el("line",{x1:X(p.X),y1:CH.y0,x2:X(p.X),y2:CH.y1,stroke:C("--person"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("text",{x:X(p.X)+4,y:CH.y0+12,"font-size":14,"font-weight":700,fill:C("--person")},svg,t("target")+" X "+fmt(p.X,2)+" m");
+  el("circle",{cx:X(p.X),cy:Y(r.Mr),r:5,fill:r.ok?C("--ok"):C("--bad")},svg);
+  el("text",{x:X(p.X)+8,y:Y(r.Mr)+18,"font-size":14,"font-weight":700,fill:C("--ink")},svg,fmt(r.Mr,1)+" kg/s");
+  $("d_chartDesc").textContent = t("dChartDesc",{x:fmt(p.X,2)});
+}
+function dMark(key){ document.querySelectorAll("[data-dscen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.dscen===key?"true":"false"); }); }
+function dApply(key){ var s=DSCEN[key]; DIDS.forEach(function(id){ var e=$(id); if (e.type==="checkbox") e.checked=!!s[id]; else e.value=s[id]; }); dMark(key); dRecompute(); }
+function setMode(m, store){
+  dmode = m==="nbn"?"nbn":"free";
+  $("freeMain").hidden = dmode!=="free"; $("nbnMain").hidden = dmode!=="nbn";
+  $("mode-free").setAttribute("aria-pressed", String(dmode==="free")); $("mode-nbn").setAttribute("aria-pressed", String(dmode==="nbn"));
+  if (dmode==="nbn") dRecompute(); else recompute();
+  if (store){ try { localStorage.setItem("seco-deversement-mode", dmode); } catch(e){} }
+}
+$("mode-free").addEventListener("click", function(){ setMode("free", true); });
+$("mode-nbn").addEventListener("click", function(){ setMode("nbn", true); });
+document.querySelectorAll("[data-dscen]").forEach(function(b){ b.addEventListener("click", function(){ dApply(b.dataset.dscen); }); });
+DIDS.forEach(function(id){ var e=$(id); e.addEventListener((e.tagName==="SELECT"||e.type==="checkbox")?"change":"input", function(){ dMark(null); dRecompute(); }); });
+$("d_anim").addEventListener("click", function(){ dAnimOn=!dAnimOn; document.body.classList.toggle("paused", !dAnimOn); $("d_anim").setAttribute("aria-pressed", String(!dAnimOn)); $("d_anim").textContent = dAnimOn?t("pauseAnim"):t("playAnim"); });
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ if (dmode==="nbn") dRecompute(); }); } catch(e){}
+window.__deversementNBN = { spill:dSpill, compute:function(o){ var p=dRead(); for (var k in o) p[k]=o[k]; p.To=p.to+273; return dCompute(p); }, scenarios:DSCEN, apply:dApply, setMode:setMode, get res(){ return dres; }, get params(){ return dp; } };
+
 /* test hook (read-only) */
 window.__deversement = { compute:compute, axi:axi, scenarios:SCEN, get res(){ return res; }, get params(){ return params; } };
 
 applyLang();
 applyScenario("screens");
+dApply("gsq");
+(function(){
+  var m=null; try { m = new URLSearchParams(location.search).get("mode"); } catch(e){}
+  if (m!=="nbn" && m!=="free"){ try { m = localStorage.getItem("seco-deversement-mode"); } catch(e){ m=null; } }
+  setMode(m==="nbn" ? "nbn" : "free", false);
+})();
 })();
 </script>
 </body>

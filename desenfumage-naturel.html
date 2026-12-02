@@ -104,6 +104,20 @@ svg{display:block;width:100%;height:auto}
 @keyframes dash{to{stroke-dashoffset:-14}}
 @media (prefers-reduced-motion: reduce){.flow{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* mode NBN S 21-208-1 */
+.modebar{max-width:1400px;margin:12px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.modebar .lbl{font-weight:700;margin-right:4px}
+@media (max-width:900px){.modebar{padding:0 16px}}
+main[hidden],[data-show][hidden]{display:none}
+body.paused .flow{animation-play-state:paused}
+.grid2 .check{margin:22px 0 0}
+.tblwrap{overflow-x:auto}
+.checks{width:100%;border-collapse:collapse;font-size:.88rem}
+.checks th,.checks td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.checks th{font-size:.8rem;color:var(--muted)}
+.checks td.st{font-weight:800;white-space:nowrap}
+.checks .okc{color:var(--ok)} .checks .badc{color:var(--bad)} .checks .infc{color:var(--muted)}
+.big{font-size:1.25rem}
 </style>
 </head>
 <body>
@@ -118,8 +132,13 @@ svg{display:block;width:100%;height:auto}
   </div>
 </header>
 <div class="banner"><p data-i18n="qnote">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p></div>
+<div class="modebar" role="group" aria-labelledby="modeLbl">
+  <span class="lbl" id="modeLbl" data-i18n="modeLbl">Mode</span>
+  <button type="button" id="mode-free" aria-pressed="true" data-i18n="modeFree">Simulation libre (deux zones)</button>
+  <button type="button" id="mode-nbn" aria-pressed="false" data-i18n="modeNbn">Dimensionnement NBN S 21-208-1</button>
+</div>
 
-<main>
+<main id="freeMain">
   <div class="stack">
     <section class="panel" aria-labelledby="h-scen">
       <h2 id="h-scen" data-i18n="scenarios">Scénarios préréglés (exemples)</h2>
@@ -197,11 +216,12 @@ svg{display:block;width:100%;height:auto}
         <div class="hyp">
           <div><label for="A" data-i18n="lA">Surface au sol (m²)</label><input type="number" id="A" min="20" max="20000" step="10" value="1000"></div>
           <div><label for="H" data-i18n="lH">Hauteur du volume (m)</label><input type="number" id="H" min="2.5" max="30" step="0.5" value="6"></div>
-          <div><label for="hp" data-i18n="lHp">Hauteur des personnes (m)</label><input type="number" id="hp" min="1" max="5" step="0.1" value="2"></div>
-          <div><label for="rset" data-i18n="lRset">RSET, temps d'évacuation (min)</label><input type="number" id="rset" min="0.5" max="60" step="0.5" value="8"></div>
-          <div><label for="dur" data-i18n="lDur">Durée simulée (min)</label><input type="number" id="dur" min="5" max="60" step="1" value="20"></div>
+          <div><label for="hp" data-i18n="lHp">Hauteur libre exigée (m)</label><input type="number" id="hp" min="1" max="10" step="0.1" value="2.5"></div>
+          <div><label for="dur" data-i18n="lDur">Durée simulée (min)</label><input type="number" id="dur" min="5" max="60" step="1" value="30"></div>
+          <div><label for="qfA" data-i18n="lQfA">Puissance surfacique du foyer qf (kW/m²)</label><input type="number" id="qfA" min="100" max="1500" step="25" value="250"></div>
           <div><label for="chiw" data-i18n="lChi">Pertes aux parois (% du convectif)</label><input type="number" id="chiw" min="0" max="80" step="5" value="30"></div>
         </div>
+        <p class="note" data-i18n="hpNote">Hauteur libre exigée : CEN/TR 12101-5, tableau 2 (3,0 m bâtiments publics, 2,5 m non publics) ; NBN S 21-208-1, 6.1 : Y ≥ 3 m dans son domaine. qf fixe la surface du foyer Af = Q/qf (250 kW/m² : valeur basse de l'annexe A du TR et valeur du 5.1 de la NBN en naturel).</p>
         <h3 data-i18n="cpTitle">Coefficients de pression du vent Cp (exemples)</h3>
         <div class="hyp">
           <div><label for="cpWind" data-i18n="pWind">Façade au vent</label><input type="number" id="cpWind" min="-2" max="1.5" step="0.1" value="0.7"></div>
@@ -210,7 +230,7 @@ svg{display:block;width:100%;height:auto}
           <div><label for="cpRoof" data-i18n="pRoof">Toiture plate (dépression)</label><input type="number" id="cpRoof" min="-2" max="1.5" step="0.1" value="-0.7"></div>
           <div><label for="cpRoofUp" data-i18n="pRoofUp">Toiture, zone en surpression</label><input type="number" id="cpRoofUp" min="-2" max="1.5" step="0.1" value="0.2"></div>
         </div>
-        <p class="note" data-i18n="hypNote">Air extérieur 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, part convective 70 %. Feu au sol, au centre, panache non adossé. Cp d'exemple inspirés de l'EN 1991-1-4 (§ 7.2.2 tableau 7.1 pour h/d ≤ 0,25 ; § 7.2.3 tableau 7.2) : à remplacer par les valeurs du projet.</p>
+        <p class="note" data-i18n="hypNote">Air extérieur 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, part convective 80 % (CEN/TR 12101-5, 6.2.2 d). Feu carré au sol, au centre, panache non adossé. Cp d'exemple inspirés de l'EN 1991-1-4 (§ 7.2.2 tableau 7.1 pour h/d ≤ 0,25 ; § 7.2.3 tableau 7.2) : à remplacer par les valeurs du projet.</p>
       </details>
     </section>
   </div>
@@ -235,12 +255,16 @@ svg{display:block;width:100%;height:auto}
       <div id="verdict" class="verdict ok" role="status" aria-live="polite" style="margin-top:12px">
         <div class="tag" id="vTag"></div>
         <div class="times">
-          <span>ASET <b id="vAset"></b></span>
-          <span>RSET <b id="vRset"></b></span>
+          <span><span data-i18n="vZst">Hauteur de couche stabilisée</span> <b id="vZst"></b></span>
+          <span><span data-i18n="vZreq">Hauteur libre exigée</span> <b id="vZreq"></b></span>
+          <span><span data-i18n="vTst">Stabilisation (information)</span> <b id="vTst"></b></span>
         </div>
         <div class="note" id="vText"></div>
+        <div class="note" id="vTrans"></div>
         <div class="note" id="vBern"></div>
       </div>
+      <div class="warn" id="trCool" hidden></div>
+      <div class="info" id="trWarm" hidden></div>
       <div class="warn" id="reverse" hidden data-i18n="reverse">Refoulement par un exutoire : l'air extérieur entre par le toit et brasse la fumée.</div>
       <div class="warn" id="ratioWarn" hidden></div>
       <div class="info" id="pathInfo" hidden></div>
@@ -259,12 +283,14 @@ svg{display:block;width:100%;height:auto}
         </div>
       </section>
       <section class="panel" aria-labelledby="h-chart">
-        <h2 id="h-chart" data-i18n="chartTitle">Hauteur libre de fumée en fonction du temps</h2>
+        <h2 id="h-chart" data-i18n="chartTitle">Hauteur libre de fumée dans le temps</h2>
         <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
         <div class="legend">
           <span style="color:var(--smoke)" data-i18n="lgModel">modèle complet</span>
           <span style="color:var(--accent)" data-i18n="lgBern">Bernoulli seul (K = 0)</span>
+          <span style="color:var(--person)" data-i18n="lgReq">hauteur libre exigée</span>
         </div>
+        <p class="note" data-i18n="chartNote">La réalité dans le temps : descente transitoire de la couche, temps de stabilisation, effet d'une prise d'air trop petite, du vent ou d'un refoulement. Le verdict porte seulement sur la hauteur en régime établi.</p>
         <div class="readouts" id="readouts"></div>
       </section>
     </div>
@@ -275,32 +301,221 @@ svg{display:block;width:100%;height:auto}
       <div data-lang="fr">
         <ul>
           <li><b>Deux zones</b> : une couche chaude homogène sous le plafond (masse M, température T) et de l'air frais à 20 °C en dessous. Pas de temps de 1 s, intégration explicite.</li>
-          <li><b>Panache (Heskestad, SFPE Handbook)</b>, Q<sub>c</sub> = 0,7·Q (kW), z = hauteur libre de fumée (m) : au-dessus de la flamme <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> (kg/s) ; dans la flamme (z ≤ L = 0,166·Qc^(2/5)) <code>ṁ = 0,032·Qc^(3/5)·z</code>.</li>
+          <li><b>Critère</b> : un calcul empirique de désenfumage suppose que la situation dure ; le critère est donc la <b>stabilisation</b> de la couche (régime établi) au-dessus de la hauteur libre exigée. VERT si la couche s'est stabilisée (variation ≤ max(5 cm ; 1 % de H) pendant au moins les 2 dernières minutes et 20 % de la durée simulée) à une hauteur ≥ hauteur exigée ; ROUGE si elle se stabilise plus bas ou si elle bouge encore à la fin de la durée simulée. Le temps de stabilisation et la descente transitoire sont affichés pour information.</li>
+          <li><b>Panache (CEN/TR 12101-5, annexe B)</b>, flux convectif <code>Qc = 0,8·Q</code> (6.2.2 d), foyer carré <code>Af = Q/qf</code>, <code>P = 4·√Af</code>, z = hauteur libre de fumée (m). Grand foyer, z ≤ 10·√Af (B.1) : <code>ṁ = 0,19·P·z^(3/2)</code> (B.2, Ce = 0,19 pour un grand volume ; c'est l'éq. 7 de la NBN S 21-208-1 avec 0,188). Petit foyer, z &gt; 10·√Af : origine virtuelle <code>zo = −1,02·D + 0,083·Qc^(2/5)</code> (B.5), <code>ṁ = 0,071·Qc^(1/3)·(z − zo)^(5/3)·[1 + 0,026·Qc^(2/3)·(z − zo)^(−5/3)]</code> (B.6).</li>
           <li><b>Tirage de la couche</b> : <code>Δp_t = (ρ₀ − ρ)·g·d</code>, d = épaisseur de la couche, ρ = ρ₀·T₀/T.</li>
-          <li><b>Ouvertures (Bernoulli)</b> : chaque exutoire <code>ṁ = Cv·Av·√(2·ρ·Δp)</code>, chaque prise d'air <code>ṁ = Ci·Ai·√(2·ρ₀·Δp)</code>, débit signé (une ouverture peut s'inverser). Cv·Av est la surface utile aérodynamique Aa de l'EN 12101-2 (annexe B : détermination par essai, y compris avec vent latéral) ; Ci est un coefficient de décharge d'exemple (0,6 pour une ouverture à arêtes vives).</li>
+          <li><b>Ouvertures (Bernoulli)</b> : chaque exutoire <code>ṁ = Cv·Av·√(2·ρ·Δp)</code>, chaque prise d'air <code>ṁ = Ci·Ai·√(2·ρ₀·Δp)</code>, débit signé (une ouverture peut s'inverser). Cv·Av est la surface utile aérodynamique Aa de l'EN 12101-2 (annexe B : détermination par essai, y compris avec vent latéral) ; sans vent et avec une seule couche, ce bilan redonne l'éq. F.6 du CEN/TR 12101-5 et l'éq. 13 de la NBN. Ci = 0,6 : valeur du CEN/TR 12101-5, 6.8.2.10, pour des portes et fenêtres ouvertes à 60° au moins (la NBN prend Ci = 0,5 sans mesure, et Cv = 0,4).</li>
           <li><b>Pertes de charge intermédiaires</b> : entre les prises d'air et le foyer, l'air traverse un trajet (porte, couloir, grille) de coefficient K rapporté à la section A<sub>p</sub> : <code>Δp_trajet = K·ṁ_e·|ṁ_e| / (2·ρ₀·A_p²)</code>. Il s'ajoute en série aux pertes des ouvertures. Avec K = 0 on retrouve Bernoulli seul, qui suppose que tout le tirage est consommé aux ouvertures : hypothèse optimiste quand le tirage est faible (petit volume, couche mince ou peu chaude).</li>
           <li><b>Vent</b> : pression sur chaque ouverture <code>p_w = Cp·½·ρ₀·v²</code> selon sa position (façade au vent, sous le vent, latérale, toiture). Les Cp d'exemple sont inspirés de l'EN 1991-1-4 (§ 7.2.2, tableau 7.1, zones D et E pour h/d ≤ 0,25 et zone C ; § 7.2.3, tableau 7.2, toitures plates zones H et I).</li>
           <li><b>Équilibre</b> : la pression intérieure est trouvée par dichotomie pour que la somme des débits entrants égale la somme des débits sortants (conservation de la masse, quasi statique).</li>
-          <li><b>Sprinkleurs</b> : activation quand la couche atteint la température choisie ; ensuite la chaleur apportée à la couche est réduite du pourcentage choisi et, si coché, la puissance reste plafonnée à sa valeur à l'activation (hypothèse de feu contrôlé, à justifier ; CEN/TR 12101-5 traite des feux de dimensionnement en présence de sprinkleurs).</li>
-          <li><b>Bilan de la couche</b> : <code>dM/dt = ṁ_panache − ṁ_sortie</code> ; <code>dV/dt = ṁ_p/ρ₀ + Q_net/(cp·ρ₀·T₀) − ṁ_s·T/(ρ₀·T₀)</code>, Q_net = Qc·(1 − pertes aux parois)·(1 − part retirée par les sprinkleurs) ; T = ρ₀·T₀·V/M.</li>
+          <li><b>Sprinkleurs</b> : activation quand la couche atteint la température choisie ; ensuite la chaleur apportée à la couche est réduite du pourcentage choisi et, si coché, la puissance reste plafonnée à sa valeur à l'activation (hypothèse de feu contrôlé, à justifier). Cohérent avec le CEN/TR 12101-5, F.1 note 1 : le refroidissement réduit le flux de chaleur sans changer le débit massique ; pour le dimensionnement en naturel, le TR prend la couche à la température de déclenchement (si ts ≤ 140 °C), la NBN (11.1) à 1,5·ts au plus.</li>
+          <li><b>Bilan de la couche</b> : <code>dM/dt = ṁ_panache − ṁ_sortie</code> ; <code>dV/dt = ṁ_p/ρ₀ + Q_net/(cp·ρ₀·T₀) − ṁ_s·T/(ρ₀·T₀)</code>, Q_net = Qc·(1 − pertes aux parois)·(1 − part retirée par les sprinkleurs) ; T = ρ₀·T₀·V/M. Le CEN/TR 12101-5 (F.1) et la NBN négligent les pertes aux parois : avec 0 % on retrouve leur hypothèse.</li>
+          <li><b>Température de la couche stabilisée</b> (CEN/TR 12101-5, information, la NBN ne fixe pas de minimum) : échauffement d'au moins 20 K (6.6.2.5), sinon la couche est instable ; sous 50 K, le TR ajoute 0,5 m à la hauteur libre minimale (6.2.2 f). Affiché en avertissement, sans changer le verdict.</li>
         </ul>
-        <p><b>Repères</b> : la méthode belge de dimensionnement des grands volumes à un niveau est la NBN S 21-208-1 ; ce simulateur ne la remplace pas et ne vérifie pas ses exigences.</p>
-        <p><b>Limites</b> : couche homogène (pas de stratification, pas de jet sous plafond : l'activation réelle des sprinkleurs est plus précoce que celle calculée sur la couche) ; pas de « plug-holing » sous l'exutoire ; pas d'entraînement de la fumée vers le bas par les gouttes (« smoke logging ») ; l'air refoulé par un exutoire est supposé entièrement mélangé à la couche (prudent) ; toutes les prises d'air sont supposées au niveau du sol et sous la couche ; un seul trajet commun de pertes ; rayonnement, visibilité et toxicité non calculés. Ordres de grandeur et tendances, pas de valeurs de conception.</p>
+        <p><b>Repères</b> : la méthode belge de dimensionnement des grands volumes à un niveau est la NBN S 21-208-1 ; ce simulateur ne la remplace pas et ne vérifie pas ses exigences : utiliser le mode « Dimensionnement NBN S 21-208-1 » (bouton en haut de page). Différences principales : la norme calcule directement le régime établi avec M<sub>f</sub> = 0,188·W<sub>f</sub>·Y<sup>3/2</sup> (même forme que l'éq. B.2 du TR), t<sub>o</sub> = 15 °C et ρ<sub>o</sub> = 1,225 kg/m³ ; en l'absence de C<sub>v</sub> mesuré, elle prend C<sub>v</sub> = 0,4 (figure 9) et C<sub>i</sub> = 0,5 (0,2 pour des ventelles, figure 11), alors que ce simulateur propose 0,6 par défaut (Ci : CEN/TR 6.8.2.10 ; Cv : à remplacer par la valeur mesurée selon l'EN 12101-2).</p>
+        <p><b>Limites</b> : couche homogène (pas de stratification, pas de jet sous plafond : l'activation réelle des sprinkleurs est plus précoce que celle calculée sur la couche) ; pas de percée de la couche (« plug-holing », CEN/TR 12101-5, F.6) sous l'exutoire ; pas d'entraînement de la fumée vers le bas par les gouttes (« smoke logging ») ; l'air refoulé par un exutoire est supposé entièrement mélangé à la couche (prudent) ; toutes les prises d'air sont supposées au niveau du sol et sous la couche ; un seul trajet commun de pertes ; rayonnement, visibilité et toxicité non calculés. Ordres de grandeur et tendances, pas de valeurs de conception.</p>
       </div>
       <div data-lang="nl" hidden>
         <ul>
           <li><b>Twee zones</b>: een homogene warme laag onder het plafond (massa M, temperatuur T) en verse lucht van 20 °C daaronder. Tijdstap 1 s, expliciete integratie.</li>
-          <li><b>Pluim (Heskestad, SFPE Handbook)</b>, Q<sub>c</sub> = 0,7·Q (kW), z = rookvrije hoogte (m): boven de vlam <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> (kg/s); in de vlam (z ≤ L = 0,166·Qc^(2/5)) <code>ṁ = 0,032·Qc^(3/5)·z</code>.</li>
+          <li><b>Criterium</b>: een empirische berekening van rookafvoer veronderstelt dat de toestand blijft duren; het criterium is dus de <b>stabilisatie</b> van de rooklaag (stationaire toestand) boven de vereiste rookvrije hoogte. GROEN als de rooklaag gestabiliseerd is (variatie ≤ max(5 cm ; 1 % van H) gedurende minstens de laatste 2 minuten en 20 % van de gesimuleerde duur) op een hoogte ≥ de vereiste hoogte; ROOD als ze lager stabiliseert of op het einde van de gesimuleerde duur nog beweegt. De stabilisatietijd en de tijdelijke daling worden ter informatie getoond.</li>
+          <li><b>Pluim (CEN/TR 12101-5, bijlage B)</b>, convectieve stroom <code>Qc = 0,8·Q</code> (6.2.2 d), vierkante vuurhaard <code>Af = Q/qf</code>, <code>P = 4·√Af</code>, z = rookvrije hoogte (m). Grote vuurhaard, z ≤ 10·√Af (B.1): <code>ṁ = 0,19·P·z^(3/2)</code> (B.2, Ce = 0,19 voor een grote ruimte; dat is vgl. 7 van NBN S 21-208-1 met 0,188). Kleine vuurhaard, z &gt; 10·√Af: virtuele oorsprong <code>zo = −1,02·D + 0,083·Qc^(2/5)</code> (B.5), <code>ṁ = 0,071·Qc^(1/3)·(z − zo)^(5/3)·[1 + 0,026·Qc^(2/3)·(z − zo)^(−5/3)]</code> (B.6).</li>
           <li><b>Thermische trek van de rooklaag</b>: <code>Δp_t = (ρ₀ − ρ)·g·d</code>, d = dikte van de rooklaag, ρ = ρ₀·T₀/T.</li>
-          <li><b>Openingen (Bernoulli)</b>: elk rookluik <code>ṁ = Cv·Av·√(2·ρ·Δp)</code>, elke luchttoevoer <code>ṁ = Ci·Ai·√(2·ρ₀·Δp)</code>, debiet met teken (een opening kan omkeren). Cv·Av is de aerodynamisch nuttige oppervlakte Aa van EN 12101-2 (bijlage B: bepaling door beproeving, ook met zijwind); Ci is een voorbeeldwaarde van de afvoercoëfficiënt (0,6 voor een scherpkantige opening).</li>
+          <li><b>Openingen (Bernoulli)</b>: elk rookluik <code>ṁ = Cv·Av·√(2·ρ·Δp)</code>, elke luchttoevoer <code>ṁ = Ci·Ai·√(2·ρ₀·Δp)</code>, debiet met teken (een opening kan omkeren). Cv·Av is de aerodynamisch nuttige oppervlakte Aa van EN 12101-2 (bijlage B: bepaling door beproeving, ook met zijwind); zonder wind en met één rooklaag geeft deze balans vgl. F.6 van CEN/TR 12101-5 en vgl. 13 van de NBN terug. Ci = 0,6: waarde uit CEN/TR 12101-5, 6.8.2.10, voor deuren en ramen die minstens 60° geopend zijn (de NBN neemt Ci = 0,5 zonder meting, en Cv = 0,4).</li>
           <li><b>Tussenliggende drukverliezen</b>: tussen de luchttoevoer en de brandhaard stroomt de lucht door een traject (deur, gang, rooster) met verliescoëfficiënt K, betrokken op doorsnede A<sub>p</sub>: <code>Δp_traject = K·ṁ_t·|ṁ_t| / (2·ρ₀·A_p²)</code>. Het staat in serie met de verliezen aan de openingen. Met K = 0 krijgt men Bernoulli alleen, dat veronderstelt dat de volledige trek aan de openingen verbruikt wordt: een optimistische aanname wanneer de trek klein is (klein volume, dunne of weinig warme rooklaag).</li>
           <li><b>Wind</b>: druk op elke opening <code>p_w = Cp·½·ρ₀·v²</code> volgens haar ligging (gevel aan windzijde, lijzijde, zijgevel, dak). De voorbeeldwaarden van Cp zijn geïnspireerd op EN 1991-1-4 (§ 7.2.2, tabel 7.1, zones D en E voor h/d ≤ 0,25 en zone C; § 7.2.3, tabel 7.2, platte daken zones H en I).</li>
           <li><b>Evenwicht</b>: de binnendruk wordt door bisectie bepaald zodat de som van de inkomende debieten gelijk is aan de som van de uitgaande (massabehoud, quasi-statisch).</li>
-          <li><b>Sprinklers</b>: activering wanneer de rooklaag de gekozen temperatuur bereikt; daarna wordt de warmte die de laag ontvangt met het gekozen percentage verminderd en blijft het vermogen, indien aangevinkt, begrensd op de waarde bij activering (aanname van een beheerste brand, te verantwoorden; CEN/TR 12101-5 behandelt ontwerpbranden met sprinklers).</li>
-          <li><b>Balans van de rooklaag</b>: <code>dM/dt = ṁ_pluim − ṁ_uit</code>; <code>dV/dt = ṁ_p/ρ₀ + Q_net/(cp·ρ₀·T₀) − ṁ_u·T/(ρ₀·T₀)</code>, Q_net = Qc·(1 − wandverliezen)·(1 − aandeel afgevoerd door sprinklers); T = ρ₀·T₀·V/M.</li>
+          <li><b>Sprinklers</b>: activering wanneer de rooklaag de gekozen temperatuur bereikt; daarna wordt de warmte die de laag ontvangt met het gekozen percentage verminderd en blijft het vermogen, indien aangevinkt, begrensd op de waarde bij activering (aanname van een beheerste brand, te verantwoorden). In lijn met CEN/TR 12101-5, F.1 noot 1: de afkoeling vermindert de warmtestroom zonder het massadebiet te wijzigen; voor het ontwerp met natuurlijke afvoer neemt het TR de laag op de activeringstemperatuur (als ts ≤ 140 °C), de NBN (11.1) op hoogstens 1,5·ts.</li>
+          <li><b>Balans van de rooklaag</b>: <code>dM/dt = ṁ_pluim − ṁ_uit</code>; <code>dV/dt = ṁ_p/ρ₀ + Q_net/(cp·ρ₀·T₀) − ṁ_u·T/(ρ₀·T₀)</code>, Q_net = Qc·(1 − wandverliezen)·(1 − aandeel afgevoerd door sprinklers); T = ρ₀·T₀·V/M. CEN/TR 12101-5 (F.1) en de NBN verwaarlozen de wandverliezen: met 0 % vindt men hun aanname terug.</li>
+          <li><b>Temperatuur van de gestabiliseerde rooklaag</b> (CEN/TR 12101-5, ter informatie, de NBN legt geen minimum op): opwarming van minstens 20 K (6.6.2.5), anders is de laag onstabiel; onder 50 K telt het TR 0,5 m bij de minimale rookvrije hoogte (6.2.2 f). Als waarschuwing getoond, zonder het oordeel te wijzigen.</li>
         </ul>
-        <p><b>Referentie</b>: de Belgische dimensioneringsmethode voor grote ruimten met één bouwlaag is NBN S 21-208-1; deze simulator vervangt ze niet en controleert haar eisen niet.</p>
-        <p><b>Beperkingen</b>: homogene rooklaag (geen stratificatie, geen plafondstroming: in werkelijkheid activeren sprinklers vroeger dan berekend op de laag); geen « plug-holing » onder het rookluik; geen neerslaan van de rook door de druppels (« smoke logging »); lucht die via een rookluik binnenstroomt wordt volledig met de laag gemengd verondersteld (voorzichtig); alle luchttoevoeren op vloerniveau en onder de rooklaag; één gemeenschappelijk verliestraject; straling, zichtbaarheid en toxiciteit niet berekend. Grootteordes en tendensen, geen ontwerpwaarden.</p>
+        <p><b>Referentie</b>: de Belgische dimensioneringsmethode voor grote ruimten met één bouwlaag is NBN S 21-208-1; deze simulator vervangt ze niet en controleert haar eisen niet: gebruik daarvoor de modus « Dimensionering NBN S 21-208-1 » (knop bovenaan). Belangrijkste verschillen: de norm berekent rechtstreeks de stationaire toestand met M<sub>f</sub> = 0,188·W<sub>f</sub>·Y<sup>3/2</sup> (zelfde vorm als vgl. B.2 van het TR), t<sub>o</sub> = 15 °C en ρ<sub>o</sub> = 1,225 kg/m³; zonder gemeten C<sub>v</sub> neemt ze C<sub>v</sub> = 0,4 (afbeelding 9) en C<sub>i</sub> = 0,5 (0,2 voor lamellen, afbeelding 11), terwijl deze simulator standaard 0,6 voorstelt (Ci: CEN/TR 6.8.2.10; Cv: te vervangen door de gemeten waarde volgens EN 12101-2).</p>
+        <p><b>Beperkingen</b>: homogene rooklaag (geen stratificatie, geen plafondstroming: in werkelijkheid activeren sprinklers vroeger dan berekend op de laag); geen doorbraak van de rooklaag (« plug-holing », CEN/TR 12101-5, F.6) onder het rookluik; geen neerslaan van de rook door de druppels (« smoke logging »); lucht die via een rookluik binnenstroomt wordt volledig met de laag gemengd verondersteld (voorzichtig); alle luchttoevoeren op vloerniveau en onder de rooklaag; één gemeenschappelijk verliestraject; straling, zichtbaarheid en toxiciteit niet berekend. Grootteordes en tendensen, geen ontwerpwaarden.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main id="nbnMain" hidden>
+  <div class="stack">
+    <section class="panel" aria-labelledby="hn-scen">
+      <h2 id="hn-scen" data-i18n="nScen">Exemples (cas des Excel SECO)</h2>
+      <div class="scen">
+        <button type="button" data-nscen="ware" data-i18n="nScWare">Entrepôt catégorie 2, stockage bas</button>
+        <button type="button" data-nscen="xl21" data-i18n="nScXl21">Excel « SHEVS » 2021 : foyer imposé, hc = 10 m</button>
+        <button type="button" data-nscen="xl24" data-i18n="nScXl24">Excel « SHEVS » 2024 : hauteur libre 2,8 m</button>
+        <button type="button" data-nscen="pre" data-i18n="nScPre">Excel « Predesign » : canton de 2078 m²</button>
+      </div>
+      <p class="note" data-i18n="nScNote">Valeurs d'exemple reprises des feuilles de calcul internes, pas des valeurs de conception.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="hn-fire">
+      <h2 id="hn-fire" data-i18n="nFire">Foyer (art. 4, 5, 9 et 16)</h2>
+      <div class="field">
+        <label for="n_fm" data-i18n="nFm">Détermination du foyer</label>
+        <select id="n_fm">
+          <option value="cat" data-i18n="nFmCat">Catégorie d'usage, sans stockage ou stockage bas (4.1)</option>
+          <option value="rackSpr" data-i18n="nFmRackSpr">Stockage en hauteur en rayonnages, sprinklé (4.2.1)</option>
+          <option value="rackNo" data-i18n="nFmRackNo">Stockage en hauteur en rayonnages, non sprinklé (4.2.2)</option>
+          <option value="stack" data-i18n="nFmStack">Stockage en hauteur par empilage (4.2.3)</option>
+          <option value="unknown" data-i18n="nFmUnk">Usage inconnu au moment de la conception (art. 16)</option>
+          <option value="custom" data-i18n="nFmCustom">Foyer connu ou imposé (étude particulière, 1.1)</option>
+        </select>
+      </div>
+      <div class="grid2">
+        <div data-show="cat stack"><label for="n_cat" data-i18n="nCat">Catégorie d'usage (tableau 2)</label>
+          <select id="n_cat"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+        <div data-show="cat rackSpr rackNo stack"><label for="n_hs" data-i18n="nHs">Hauteur de stockage h (m)</label><input type="number" id="n_hs" min="0" max="20" step="0.1" value="2.5"></div>
+        <div data-show="rackSpr"><label for="n_w" data-i18n="nW">Largeur des rayonnages w (m)</label><input type="number" id="n_w" min="0.3" max="5" step="0.1" value="1.2"></div>
+        <div data-show="rackSpr"><label class="check"><input type="checkbox" id="n_inrack"><span data-i18n="nInrack">Sprinkleurs aussi dans les rayonnages</span></label></div>
+        <div data-show="stack"><label class="check"><input type="checkbox" id="n_stackSpr" checked><span data-i18n="nStackSpr">Stockage sprinklé</span></label></div>
+        <div data-show="custom"><label for="n_Wf" data-i18n="nWf">Périmètre du foyer Wf (m)</label><input type="number" id="n_Wf" min="1" max="100" step="0.5" value="12"></div>
+        <div data-show="custom"><label for="n_Af" data-i18n="nAf">Surface du foyer Af (m²)</label><input type="number" id="n_Af" min="0.25" max="400" step="0.25" value="9"></div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="n_qm" data-i18n="nQm">Flux convectif Qf</label>
+        <select id="n_qm">
+          <option value="calc" data-i18n="nQmCalc">Calculé : Qf = α·qf·Af (8)</option>
+          <option value="imp" data-i18n="nQmImp">Imposé (valeur connue)</option>
+        </select>
+      </div>
+      <div class="grid2">
+        <div data-showq="calc"><label for="n_qf" data-i18n="nQf">qf (kW/m²)</label><input type="number" id="n_qf" min="10" max="15000" step="10" value="250"></div>
+        <div data-showq="calc"><label for="n_hf" data-i18n="nHf">hf de l'annexe B (m, 0 = sans correction)</label><input type="number" id="n_hf" min="0" max="10" step="0.1" value="0"></div>
+        <div data-showq="imp"><label for="n_Qf" data-i18n="nQfImp">Qf imposé (kW convectifs)</label><input type="number" id="n_Qf" min="10" max="100000" step="10" value="1800"></div>
+      </div>
+      <div class="hint" data-i18n="nQfHint">5.1 : qf = 250 kW/m² en ventilation naturelle si les combustibles sont inconnus ; sinon valeur de l'annexe B, multipliée par h/hf (5.2).</div>
+    </section>
+
+    <section class="panel" aria-labelledby="hn-geo">
+      <h2 id="hn-geo" data-i18n="nGeo">Volume et canton (art. 2, 6 et 7)</h2>
+      <div class="grid2">
+        <div><label for="n_hc" data-i18n="nHc">Hauteur sous plafond hc (m)</label><input type="number" id="n_hc" min="2" max="40" step="0.05" value="8"></div>
+        <div><label for="n_Y" data-i18n="nY">Hauteur libre de fumée Y visée (m)</label><input type="number" id="n_Y" min="0.5" max="40" step="0.05" value="4"></div>
+        <div><label for="n_to" data-i18n="nTo">Température ambiante to (°C)</label><input type="number" id="n_to" min="-10" max="40" step="1" value="15"></div>
+        <div><label for="n_Ac" data-i18n="nAc">Surface du canton (m²)</label><input type="number" id="n_Ac" min="10" max="20000" step="10" value="1600"></div>
+        <div><label for="n_Lc" data-i18n="nLc">Longueur du canton (m)</label><input type="number" id="n_Lc" min="1" max="500" step="0.5" value="40"></div>
+        <div><label for="n_Wc" data-i18n="nWc">Plus petite largeur du canton Wc (m)</label><input type="number" id="n_Wc" min="1" max="500" step="0.5" value="40"></div>
+        <div><label for="n_hg" data-i18n="nHg">Haut des marchandises et machines (m)</label><input type="number" id="n_hg" min="0" max="40" step="0.1" value="2.5"></div>
+        <div><label for="n_hd" data-i18n="nHd">Haut des portes et ouvertures (m, 0 = aucune)</label><input type="number" id="n_hd" min="0" max="40" step="0.1" value="3"></div>
+        <div><label for="n_hcirc" data-i18n="nHcirc">Niveau de circulation le plus élevé (m)</label><input type="number" id="n_hcirc" min="0" max="40" step="0.1" value="0"></div>
+        <div><label class="check"><input type="checkbox" id="n_corr"><span data-i18n="nCorr">Canton allongé (couloir, 6.4)</span></label></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="hn-spr">
+      <h2 id="hn-spr" data-i18n="nSprT">Sprinkleurs et toiture (11.1, 14)</h2>
+      <div class="grid2">
+        <div><label class="check" style="margin:0"><input type="checkbox" id="n_spr"><span data-i18n="nSpr">Volume sprinklé</span></label></div>
+        <div><label for="n_ts" data-i18n="nTs">Température des sprinkleurs ts (°C)</label><input type="number" id="n_ts" min="40" max="200" step="1" value="68"></div>
+        <div><label for="n_slope" data-i18n="nSlope">Pente de la toiture (°)</label><input type="number" id="n_slope" min="0" max="60" step="1" value="0"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="hn-op">
+      <h2 id="hn-op" data-i18n="nOp">Exutoires et amenées d'air (art. 11)</h2>
+      <div class="grid2">
+        <div><label for="n_n" data-i18n="nN">Nombre d'exutoires</label><input type="number" id="n_n" min="1" max="200" step="1" value="8"></div>
+        <div><label for="n_Av" data-i18n="nAv">Surface libre Av par exutoire (m²)</label><input type="number" id="n_Av" min="0.1" max="20" step="0.1" value="3"></div>
+        <div><label for="n_Cv" data-i18n="nCv">Coefficient Cv</label><input type="number" id="n_Cv" min="0.1" max="1" step="0.01" value="0.4"></div>
+        <div><label for="n_L" data-i18n="nL">Longueur d'ouverture d'un exutoire (m)</label><input type="number" id="n_L" min="0.2" max="10" step="0.1" value="2"></div>
+        <div><label for="n_D" data-i18n="nD">Distance entre exutoires voisins (m)</label><input type="number" id="n_D" min="0.5" max="60" step="0.5" value="12"></div>
+        <div><label for="n_Ai" data-i18n="nAi">Surface libre totale des amenées d'air Ai (m²)</label><input type="number" id="n_Ai" min="0" max="2000" step="0.5" value="24"></div>
+        <div><label for="n_Ci" data-i18n="nCi">Coefficient Ci</label><input type="number" id="n_Ci" min="0.1" max="1" step="0.01" value="0.5"></div>
+        <div><label for="n_rm" data-i18n="nRm">Rapport AvCv/AiCi dans (13)</label>
+          <select id="n_rm"><option value="in" data-i18n="nRmIn">D'après les amenées d'air saisies</option><option value="imp" data-i18n="nRmImp">Imposé (comme les Excel)</option></select></div>
+        <div data-showr="imp"><label for="n_r" data-i18n="nR">AvCv/AiCi imposé</label><input type="number" id="n_r" min="0.05" max="1" step="0.005" value="1"></div>
+      </div>
+      <div class="hint" data-i18n="nCvHint">Sans valeurs mesurées (EN 12101-2) : Cv = 0,4 (figure 9), Ci = 0,5 ou 0,2 pour des ventelles (figure 11).</div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="hn-res">
+      <h2 id="hn-res" class="sr" data-i18n="nRes">Résultat</h2>
+      <div class="toolbar"><button type="button" id="n_anim" class="primary" aria-pressed="false" data-i18n="nPause">Figer l'animation</button></div>
+      <div id="n_verdict" class="verdict ok" role="status" aria-live="polite" style="margin-top:12px">
+        <div class="tag" id="n_vTag"></div>
+        <div class="times">
+          <span><span data-i18n="nVReq">AvCv requis</span> <b id="n_vReq"></b></span>
+          <span><span data-i18n="nVProv">AvCv prévu</span> <b id="n_vProv"></b></span>
+          <span><span data-i18n="nVYmax">Y atteignable</span> <b id="n_vYmax"></b></span>
+        </div>
+        <div class="note" id="n_vText"></div>
+      </div>
+      <div class="warn" id="n_wFire" hidden></div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="hn-sec">
+        <h2 id="hn-sec" data-i18n="nSec">Coupe du canton en régime établi</h2>
+        <svg id="n_room" viewBox="0 0 660 400" role="img" aria-labelledby="n_roomDesc"><desc id="n_roomDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--smoke)" data-i18n="lgSmoke">couche chaude</span>
+          <span style="color:var(--air)" data-i18n="lgAir">air / débits</span>
+          <span style="color:var(--person)" data-i18n="nLgY">hauteur libre Y</span>
+          <span style="color:var(--water)" data-i18n="lgWater">sprinkleurs</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="hn-chart">
+        <h2 id="hn-chart" data-i18n="nChart">Surface aérodynamique requise en fonction de Y</h2>
+        <svg id="n_chart" viewBox="0 0 560 330" role="img" aria-labelledby="n_chartDesc"><desc id="n_chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--smoke)" data-i18n="nLgReq">AvCv requis (13)</span>
+          <span style="color:var(--air)" data-i18n="nLgProv">Σ AvCv prévu</span>
+          <span style="color:var(--person)" data-i18n="nLgYv">Y visé</span>
+        </div>
+        <div class="readouts" id="n_readouts"></div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="hn-chk">
+      <h2 id="hn-chk" data-i18n="nChk">Critères vérifiés (renvois aux clauses)</h2>
+      <div class="tblwrap"><table class="checks" id="n_checks"></table></div>
+    </section>
+
+    <section class="panel model" aria-labelledby="hn-model">
+      <h2 id="hn-model" data-i18n="nModel">Méthode NBN S 21-208-1 : formules et limites</h2>
+      <p class="disclaimer" data-i18n="qnote2">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+      <div data-lang="fr">
+        <p>Formules de la NBN S 21-208-1 (1995), reprises sous forme mathématique avec leur numéro ; le texte et les tableaux de la norme ne sont pas reproduits : se reporter à la norme.</p>
+        <ul>
+          <li><b>Foyer</b> (art. 4) : dimensions normalisées selon la catégorie d'usage (4.1.3) ; stockage en hauteur en rayonnages sprinklé (4.2.1) : <code>x = 0,18·h</code> (1), <code>Af = (4/3)·h·(w + x)</code> (2) ou <code>(2/3)·h·(w + x)</code> (3) avec sprinkleurs aussi dans les rayonnages, 9 ≤ Af ≤ 81 m² ; <code>Wf = 2·(w + 4x)</code> (4) ou <code>w + 4x</code> (5), 12 ≤ Wf ≤ 36 m ; 4.2.2 et 4.2.3 : foyer carré selon la hauteur et le sprinklage ; art. 16 : usage inconnu, foyer de 6 m × 6 m.</li>
+          <li><b>Puissance</b> (5.1, 5.2) : qf = 250 kW/m² en ventilation naturelle si les combustibles sont inconnus ; sinon annexe B, <code>qf·h/hf</code>.</li>
+          <li><b>Débit massique de fumée</b> (art. 8) : <code>Mf = 0,188·Wf·Y^(3/2)</code> (7) (kg/s).</li>
+          <li><b>Flux convectif</b> (art. 9) : <code>Qf = α·qf·Af</code> (8), α = 0,8, ou 0,5 pour un stockage en hauteur sprinklé.</li>
+          <li><b>Température</b> (art. 10) : <code>θc = Qf/Mf</code> (9) (cp ≈ 1 kJ/kg·K implicite) ; <code>tc = to + θc</code> (10) ; <code>Tc = To + θc</code> (11) ; <code>To = to + 273</code> (12). Limites : tc ≤ 300 °C, et 200 °C si la couche est à moins de 3 m du chemin d'évacuation.</li>
+          <li><b>Sprinkleurs</b> (11.1) : pour le calcul des exutoires, <code>tc = min(tc ; 1,5·ts)</code>, donc θc et Tc réduits.</li>
+          <li><b>Surface aérodynamique</b> (13) : <code>AvCv = (Mf/ρo)·√[(Tc² + (AvCv/AiCi)²·To·Tc) / (2·g·db·θc·To)]</code>, <code>db = hc − Y</code>, ρo = 1,225 kg/m³, g = 9,81 m/s². Quand AiCi est saisi, l'itération prévue par la norme est résolue exactement : <code>AvCv² = c·Tc² / (1 − c·To·Tc/(AiCi)²)</code> avec <code>c = Mf²/(2·g·db·θc·To·ρo²)</code> ; sans solution si le dénominateur est nul ou négatif (amenées d'air trop petites).</li>
+          <li><b>Amenées d'air</b> (14) : <code>AiCi ≥ AvCv</code>.</li>
+          <li><b>Exutoires</b> (11.2) : <code>(AvCv)crit = 1,4·db²</code> (15) par exutoire, ou pour deux exutoires distants de moins de 3·db ; longueur d'ouverture ≤ min(3 m ; db) ; distance entre exutoires ≤ 20 m ; au moins 1 exutoire par 400 m².</li>
+          <li><b>Canton allongé</b> (6.4) : <code>D = [Mf·Tc / (78·Wc·√θc)]^(2/3)</code>, distance minimale entre la base de la couche et tout obstacle à l'écoulement.</li>
+          <li><b>Écrans</b> (7.4) : jusqu'à 0,5 m sous la couche calculée, soit une hauteur au moins égale à db + 0,5 m ; la règle des 15 % de la hauteur totale est appliquée comme dans les Excel (maximum des deux).</li>
+          <li><b>Repère</b> (12.1, mécanique, information seulement) : <code>V = Mf·Tc/(ρo·To)</code> (16).</li>
+        </ul>
+        <p><b>Domaine</b> (1.2) : bâtiments sans étage à usage industriel ou commercial, cantons de 2000 m² au plus. Hors domaine : parkings (NBN S 21-208-2), galeries commerciales, atria et bâtiments avec mezzanine sans EFC dessous. La NBN S 21-208-3 (baies de ventilation des cages d'escaliers) ne s'applique pas ici.</p>
+        <p><b>Écarts relevés dans les Excel internes</b> : surface critique prise à 1,5·db² au lieu de 1,4·db² (15) ; dans la version 2024 de l'Excel « SHEVS », l'onglet sans déversement lit le rapport AiCi/AvCv et Cv dans les mauvaises cellules (surface du compartiment 2000 au lieu de 1, Cv = 1) ; dans « Predesign », qf = 500 kW/m² est affiché mais Qf = 1800 kW correspond à qf = 250 kW/m². Le mode NBN suit la norme.</p>
+        <p><b>Complément CEN/TR 12101-5 (2005), la NBN prime</b> : (7) a la forme de l'éq. B.2 du TR (Ce = 0,19), valable pour un grand foyer, Y ≤ 10·√Af (B.1) ; (13) correspond à l'éq. F.6. Les lignes « TR » du tableau signalent des recommandations du TR là où la NBN ne dit rien (couche ≥ 20 K, 6.6.2.5 ; + 0,5 m sous 50 K, 6.2.2 f ; épaisseur ≥ 1/10 de la hauteur, 6.2.2 c et 6.6.2.10) : elles sont « à justifier » et ne comptent jamais comme non-conformités. Divergences NBN / TR : tc ≤ 300 °C (art. 10) contre 550 °C (6.6.2.2) ; 200 °C si la couche est à moins de 3 m du chemin d'évacuation (art. 10) contre 200 °C si des chemins d'évacuation passent sous le réservoir (6.6.2.4) ; écrans db + 0,5 m (7.4) contre + 0,1 m (6.6.2.13) ; Ci = 0,5 sans mesure (figure 11) contre 0,6 pour des portes et fenêtres ouvertes à 60° au moins (6.8.2.10) ; sprinkleurs : tc ≤ 1,5·ts (11.1) contre couche prise à ts si ts ≤ 140 °C (F.1) ; canton ≤ 2000 m² dans les deux textes (7.2 ; 6.6.2.7).</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <p>Formules uit NBN S 21-208-1 (1995), in wiskundige vorm met hun nummer; de tekst en de tabellen van de norm worden niet overgenomen: raadpleeg de norm.</p>
+        <ul>
+          <li><b>Vuurhaard</b> (art. 4): genormaliseerde afmetingen volgens de gebruikscategorie (4.1.3); gesprinklerde hoogstapeling in rekken (4.2.1): <code>x = 0,18·h</code> (1), <code>Af = (4/3)·h·(w + x)</code> (2) of <code>(2/3)·h·(w + x)</code> (3) met sprinklers ook in de rekken, 9 ≤ Af ≤ 81 m²; <code>Wf = 2·(w + 4x)</code> (4) of <code>w + 4x</code> (5), 12 ≤ Wf ≤ 36 m; 4.2.2 en 4.2.3: vierkante vuurhaard volgens hoogte en sprinklering; art. 16: onbekend gebruik, vuurhaard van 6 m × 6 m.</li>
+          <li><b>Vermogen</b> (5.1, 5.2): qf = 250 kW/m² bij natuurlijke ventilatie als de brandstoffen onbekend zijn; anders bijlage B, <code>qf·h/hf</code>.</li>
+          <li><b>Massadebiet van de rook</b> (art. 8): <code>Mf = 0,188·Wf·Y^(3/2)</code> (7) (kg/s).</li>
+          <li><b>Convectieve warmtestroom</b> (art. 9): <code>Qf = α·qf·Af</code> (8), α = 0,8, of 0,5 bij gesprinklerde hoogstapeling.</li>
+          <li><b>Temperatuur</b> (art. 10): <code>θc = Qf/Mf</code> (9) (cp ≈ 1 kJ/kg·K impliciet); <code>tc = to + θc</code> (10); <code>Tc = To + θc</code> (11); <code>To = to + 273</code> (12). Grenzen: tc ≤ 300 °C, en 200 °C als de rooklaag minder dan 3 m boven de evacuatieweg ligt.</li>
+          <li><b>Sprinklers</b> (11.1): voor de berekening van de verluchters <code>tc = min(tc ; 1,5·ts)</code>, dus kleinere θc en Tc.</li>
+          <li><b>Aerodynamische oppervlakte</b> (13): <code>AvCv = (Mf/ρo)·√[(Tc² + (AvCv/AiCi)²·To·Tc) / (2·g·db·θc·To)]</code>, <code>db = hc − Y</code>, ρo = 1,225 kg/m³, g = 9,81 m/s². Als AiCi ingevuld is, wordt de iteratie van de norm exact opgelost: <code>AvCv² = c·Tc² / (1 − c·To·Tc/(AiCi)²)</code> met <code>c = Mf²/(2·g·db·θc·To·ρo²)</code>; geen oplossing als de noemer nul of negatief is (luchttoevoer te klein).</li>
+          <li><b>Luchttoevoer</b> (14): <code>AiCi ≥ AvCv</code>.</li>
+          <li><b>RWA-verluchters</b> (11.2): <code>(AvCv)krit = 1,4·db²</code> (15) per verluchter, of voor twee verluchters op minder dan 3·db van elkaar; openingslengte ≤ min(3 m ; db); afstand tussen verluchters ≤ 20 m; minstens 1 verluchter per 400 m².</li>
+          <li><b>Langgerekt rookvak</b> (6.4): <code>D = [Mf·Tc / (78·Wc·√θc)]^(2/3)</code>, minimale afstand tussen de onderkant van de rooklaag en elk obstakel voor de stroming.</li>
+          <li><b>Rookschermen</b> (7.4): tot 0,5 m onder de berekende rooklaag, dus een hoogte van minstens db + 0,5 m; de regel van 15 % van de totale hoogte wordt toegepast zoals in de Excel-bestanden (maximum van beide).</li>
+          <li><b>Ter informatie</b> (12.1, mechanisch): <code>V = Mf·Tc/(ρo·To)</code> (16).</li>
+        </ul>
+        <p><b>Toepassingsgebied</b> (1.2): gebouwen zonder verdiepingen voor industrieel of commercieel gebruik, rookvakken van hoogstens 2000 m². Buiten het toepassingsgebied: parkings (NBN S 21-208-2), winkelgalerijen, atria en gebouwen met mezzanine zonder RWA eronder. NBN S 21-208-3 (ventilatieopeningen van trappenhuizen) is hier niet van toepassing.</p>
+        <p><b>Afwijkingen in de interne Excel-bestanden</b>: kritische oppervlakte 1,5·db² in plaats van 1,4·db² (15); in de versie 2024 van het Excel-bestand « SHEVS » leest het tabblad zonder overloop de verhouding AiCi/AvCv en Cv in de verkeerde cellen (compartimentsoppervlakte 2000 in plaats van 1, Cv = 1); in « Predesign » staat qf = 500 kW/m², maar Qf = 1800 kW komt overeen met qf = 250 kW/m². De NBN-modus volgt de norm.</p>
+        <p><b>Aanvulling CEN/TR 12101-5 (2005), de NBN primeert</b>: (7) heeft de vorm van vgl. B.2 van het TR (Ce = 0,19), geldig voor een grote vuurhaard, Y ≤ 10·√Af (B.1); (13) komt overeen met vgl. F.6. De regels « TR » in de tabel melden aanbevelingen van het TR waar de NBN niets zegt (rooklaag ≥ 20 K, 6.6.2.5; + 0,5 m onder 50 K, 6.2.2 f; dikte ≥ 1/10 van de hoogte, 6.2.2 c en 6.6.2.10): ze zijn « te verantwoorden » en tellen nooit als niet-conformiteit. Verschillen NBN / TR: tc ≤ 300 °C (art. 10) tegenover 550 °C (6.6.2.2); 200 °C als de rooklaag minder dan 3 m boven de evacuatieweg ligt (art. 10) tegenover 200 °C als evacuatiewegen onder het rookreservoir lopen (6.6.2.4); rookschermen db + 0,5 m (7.4) tegenover + 0,1 m (6.6.2.13); Ci = 0,5 zonder meting (afbeelding 11) tegenover 0,6 voor deuren en ramen die minstens 60° geopend zijn (6.8.2.10); sprinklers: tc ≤ 1,5·ts (11.1) tegenover rooklaag op ts als ts ≤ 140 °C (F.1); rookvak ≤ 2000 m² in beide teksten (7.2; 6.6.2.7).</p>
       </div>
     </section>
   </div>
@@ -326,28 +541,36 @@ var I18N = {
   lAp:"Section de passage du trajet", hAp:"Section la plus étroite sur laquelle K est rapporté (porte, couloir, gaine).",
   sprTitle:"Sprinkleurs", lSpr:"Volume sprinklé", lSprT:"Activation : couche à (°C)", lSprEta:"Chaleur retirée à la couche (%)", lSprCap:"Feu plafonné à l'activation (feu contrôlé)",
   hSpr:"La couche refroidie tire moins : l'exutoire extrait moins de fumée, mais le feu ne croît plus. Valeurs d'exemple, à justifier au cas par cas.",
-  hyp:"Hypothèses (modifiables)", lA:"Surface au sol (m²)", lH:"Hauteur du volume (m)", lHp:"Hauteur des personnes (m)", lRset:"RSET, temps d'évacuation (min)", lDur:"Durée simulée (min)", lChi:"Pertes aux parois (% du convectif)",
+  hyp:"Hypothèses (modifiables)", lA:"Surface au sol (m²)", lH:"Hauteur du volume (m)", lHp:"Hauteur libre exigée (m)", lDur:"Durée simulée (min)", lQfA:"Puissance surfacique du foyer qf (kW/m²)", lChi:"Pertes aux parois (% du convectif)",
+  hpNote:"Hauteur libre exigée : CEN/TR 12101-5, tableau 2 (3,0 m bâtiments publics, 2,5 m non publics) ; NBN S 21-208-1, 6.1 : Y ≥ 3 m dans son domaine. qf fixe la surface du foyer Af = Q/qf (250 kW/m² : valeur basse de l'annexe A du TR et valeur du 5.1 de la NBN en naturel).",
   cpTitle:"Coefficients de pression du vent Cp (exemples)", pWind:"Façade au vent", pLee:"Façade sous le vent", pSide:"Façade latérale", pRoof:"Toiture plate (dépression)", pRoofUp:"Toiture, zone en surpression",
-  hypNote:"Air extérieur 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, part convective 70 %. Feu au sol, au centre, panache non adossé. Cp d'exemple inspirés de l'EN 1991-1-4 (§ 7.2.2 tableau 7.1 pour h/d ≤ 0,25 ; § 7.2.3 tableau 7.2) : à remplacer par les valeurs du projet.",
+  hypNote:"Air extérieur 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, part convective 80 % (CEN/TR 12101-5, 6.2.2 d). Feu carré au sol, au centre, panache non adossé. Cp d'exemple inspirés de l'EN 1991-1-4 (§ 7.2.2 tableau 7.1 pour h/d ≤ 0,25 ; § 7.2.3 tableau 7.2) : à remplacer par les valeurs du projet.",
   simulation:"Simulation", play:"Lecture", pause:"Pause", reset:"Réinitialiser", speed:"Vitesse de simulation",
   reverse:"Refoulement par un exutoire : l'air extérieur entre par le toit et brasse la fumée.",
   ratioWarn:"Surface utile des prises d'air (Σ Ci·Ai = {i} m²) inférieure à celle des exutoires (Σ Cv·Av = {e} m²) : l'amenée d'air limite l'extraction.",
   pathInfo:"Le trajet de l'air consomme {p} Pa, soit {f} % du tirage de la couche ({s} Pa) à cet instant.",
-  section:"Coupe du volume", lgSmoke:"couche chaude", lgAir:"air / débits", lgPerson:"hauteur des personnes", lgWind:"vent", lgWater:"sprinkleurs",
-  lgModel:"modèle complet", lgBern:"Bernoulli seul (K = 0)",
-  chartTitle:"Hauteur libre de fumée en fonction du temps", model:"Modèle, formules et limites",
-  ok:"VERT : ASET ≥ RSET", bad:"ROUGE : ASET < RSET",
-  okText:"La fumée reste au-dessus de la hauteur des personnes pendant toute l'évacuation.",
-  badText:"La fumée atteint la hauteur des personnes avant la fin de l'évacuation.",
-  bern:"Sans les pertes du trajet (Bernoulli seul), on trouverait ASET = {a} : {v}.", bernOpt:"résultat optimiste", bernSame:"même verdict",
-  notReached:"non atteint en {d} min", time:"Temps", min:"min",
+  section:"Coupe du volume", lgSmoke:"couche chaude", lgAir:"air / débits", lgPerson:"hauteur libre exigée", lgWind:"vent", lgWater:"sprinkleurs",
+  lgModel:"modèle complet", lgBern:"Bernoulli seul (K = 0)", lgReq:"hauteur libre exigée",
+  chartTitle:"Hauteur libre de fumée dans le temps", model:"Modèle, formules et limites",
+  chartNote:"La réalité dans le temps : descente transitoire de la couche, temps de stabilisation, effet d'une prise d'air trop petite, du vent ou d'un refoulement. Le verdict porte seulement sur la hauteur en régime établi.",
+  vZst:"Hauteur de couche stabilisée", vZreq:"Hauteur libre exigée", vTst:"Stabilisation (information)",
+  ok:"VERT : couche stabilisée au-dessus de la hauteur libre exigée", badLow:"ROUGE : couche stabilisée sous la hauteur libre exigée", badMove:"ROUGE : couche non stabilisée dans le temps simulé",
+  okText:"En régime établi, la base de la couche reste à {z}, au-dessus des {hp} exigés. Un calcul empirique suppose que ce régime dure : c'est la stabilisation qui compte, pas un temps.",
+  badLowText:"La couche se stabilise à {z}, sous les {hp} exigés : agrandir les exutoires ou les prises d'air, ou revoir les hypothèses.",
+  badMoveText:"Après {d} min, la couche bouge encore ({dz} sur les {w} dernières minutes, {z} à la fin) : pas de régime établi. Prolonger la durée simulée ou revoir le dimensionnement.",
+  trans:"Descente transitoire : minimum {z} à {t}, avant stabilisation.",
+  stabNone:"aucune ({z} à la fin, encore en mouvement)", stabAt:"vers {t}",
+  bern:"Sans les pertes du trajet (Bernoulli seul), la couche se stabiliserait à {a} : {v}.", bernOpt:"résultat optimiste", bernSame:"même verdict", bernNo:"Sans les pertes du trajet (Bernoulli seul), la couche ne serait pas non plus stabilisée ({z} à la fin).",
+  trCool:"Couche stabilisée peu chaude (échauffement {dt} K < 20 K) : couche instable selon le CEN/TR 12101-5, 6.6.2.5 (information, sans effet sur le verdict).",
+  trWarm:"Échauffement de la couche {dt} K < 50 K : le CEN/TR 12101-5, 6.2.2 f, ajoute 0,5 m à la hauteur libre minimale (information, sans effet sur le verdict).",
+  time:"Temps", min:"min",
   rQ:"Puissance du feu", rZ:"Hauteur libre de fumée", rT:"Température de la couche", rP:"Débit du panache", rOut:"Extraction (exutoires)", rIn:"Air entrant (prises d'air)", rStack:"Tirage de la couche", rWind:"Pression dynamique ½ρ₀v²", rPath:"Perte du trajet", rRatio:"Σ Ci·Ai / Σ Cv·Av", rSpr:"Sprinkleurs",
   sprOff:"absents", sprWait:"non activés", sprOn:"activés à {t}",
-  axT:"temps (min)", axZ:"hauteur libre (m)", persons:"personnes", sprinklers:"sprinkleurs",
+  axT:"temps (min)", axZ:"hauteur libre (m)", persons:"exigée", sprinklers:"sprinkleurs", stabL:"stabilisée",
   exutoire:"exutoire", inlet:"prise d'air", wind:"vent", fire:"feu", path:"trajet",
   pos_roof:"toiture (dépression)", pos_roofUp:"toiture (surpression)", pos_wind:"façade au vent", pos_lee:"façade sous le vent", pos_side:"façade latérale",
   roomDesc:"Coupe du volume à t = {t} : couche de fumée jusqu'à {z} m du sol, extraction {o} m³/s, air entrant {i} m³/s.",
-  chartDesc:"Courbe de la hauteur libre de fumée ; personnes à {hp} m ; RSET {r} ; ASET {a} ; Bernoulli seul {b}."
+  chartDesc:"Courbe de la hauteur libre de fumée dans le temps ; hauteur exigée {hp} m ; couche stabilisée à {a} ; Bernoulli seul {b}."
  },
  nl:{
   title:"Natuurlijke rook- en warmteafvoer: rookluiken, luchttoevoer, wind en sprinklers", subtitle:"Didactische tweezonesimulatie met drukverliezen op het traject van de lucht",
@@ -364,28 +587,36 @@ var I18N = {
   lAp:"Doorstroomsectie van het traject", hAp:"Kleinste doorsnede waarop K betrokken is (deur, gang, kanaal).",
   sprTitle:"Sprinklers", lSpr:"Gesprinklerde ruimte", lSprT:"Activering: rooklaag op (°C)", lSprEta:"Warmte onttrokken aan de laag (%)", lSprCap:"Vermogen begrensd bij activering (beheerste brand)",
   hSpr:"Een afgekoelde rooklaag trekt minder: het rookluik voert minder rook af, maar de brand groeit niet meer. Voorbeeldwaarden, geval per geval te verantwoorden.",
-  hyp:"Aannames (aanpasbaar)", lA:"Vloeroppervlakte (m²)", lH:"Hoogte van de ruimte (m)", lHp:"Hoogte van de personen (m)", lRset:"RSET, evacuatietijd (min)", lDur:"Gesimuleerde duur (min)", lChi:"Wandverliezen (% van convectief)",
+  hyp:"Aannames (aanpasbaar)", lA:"Vloeroppervlakte (m²)", lH:"Hoogte van de ruimte (m)", lHp:"Vereiste rookvrije hoogte (m)", lDur:"Gesimuleerde duur (min)", lQfA:"Oppervlaktevermogen van de vuurhaard qf (kW/m²)", lChi:"Wandverliezen (% van convectief)",
+  hpNote:"Vereiste rookvrije hoogte: CEN/TR 12101-5, tabel 2 (3,0 m openbare gebouwen, 2,5 m niet-openbare); NBN S 21-208-1, 6.1: Y ≥ 3 m binnen haar toepassingsgebied. qf bepaalt de oppervlakte van de vuurhaard Af = Q/qf (250 kW/m²: lage waarde uit bijlage A van het TR en waarde uit 5.1 van de NBN bij natuurlijke afvoer).",
   cpTitle:"Winddrukcoëfficiënten Cp (voorbeelden)", pWind:"Gevel aan windzijde", pLee:"Gevel aan lijzijde", pSide:"Zijgevel", pRoof:"Plat dak (onderdruk)", pRoofUp:"Dak, zone met overdruk",
-  hypNote:"Buitenlucht 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, convectief aandeel 70 %. Brand op de vloer, in het midden, vrije pluim. Voorbeeldwaarden van Cp geïnspireerd op EN 1991-1-4 (§ 7.2.2 tabel 7.1 voor h/d ≤ 0,25; § 7.2.3 tabel 7.2): te vervangen door de projectwaarden.",
+  hypNote:"Buitenlucht 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, convectief aandeel 80 % (CEN/TR 12101-5, 6.2.2 d). Vierkante brand op de vloer, in het midden, vrije pluim. Voorbeeldwaarden van Cp geïnspireerd op EN 1991-1-4 (§ 7.2.2 tabel 7.1 voor h/d ≤ 0,25; § 7.2.3 tabel 7.2): te vervangen door de projectwaarden.",
   simulation:"Simulatie", play:"Afspelen", pause:"Pauze", reset:"Opnieuw", speed:"Simulatiesnelheid",
   reverse:"Terugstroming door een rookluik: buitenlucht komt via het dak binnen en mengt de rook.",
   ratioWarn:"Nuttige oppervlakte van de luchttoevoer (Σ Ci·Ai = {i} m²) kleiner dan die van de rookluiken (Σ Cv·Av = {e} m²): de luchttoevoer beperkt de afvoer.",
   pathInfo:"Het traject van de lucht verbruikt {p} Pa, d.i. {f} % van de thermische trek van de rooklaag ({s} Pa) op dit ogenblik.",
-  section:"Doorsnede van de ruimte", lgSmoke:"warme laag", lgAir:"lucht / debieten", lgPerson:"hoogte van de personen", lgWind:"wind", lgWater:"sprinklers",
-  lgModel:"volledig model", lgBern:"enkel Bernoulli (K = 0)",
-  chartTitle:"Rookvrije hoogte in functie van de tijd", model:"Model, formules en beperkingen",
-  ok:"GROEN: ASET ≥ RSET", bad:"ROOD: ASET < RSET",
-  okText:"De rook blijft boven de hoogte van de personen tijdens de volledige evacuatie.",
-  badText:"De rook bereikt de hoogte van de personen voor het einde van de evacuatie.",
-  bern:"Zonder de verliezen van het traject (enkel Bernoulli) zou men ASET = {a} vinden: {v}.", bernOpt:"optimistisch resultaat", bernSame:"zelfde besluit",
-  notReached:"niet bereikt binnen {d} min", time:"Tijd", min:"min",
+  section:"Doorsnede van de ruimte", lgSmoke:"warme laag", lgAir:"lucht / debieten", lgPerson:"vereiste rookvrije hoogte", lgWind:"wind", lgWater:"sprinklers",
+  lgModel:"volledig model", lgBern:"enkel Bernoulli (K = 0)", lgReq:"vereiste rookvrije hoogte",
+  chartTitle:"Rookvrije hoogte in de tijd", model:"Model, formules en beperkingen",
+  chartNote:"De werkelijkheid in de tijd: tijdelijke daling van de rooklaag, stabilisatietijd, effect van een te kleine luchttoevoer, van de wind of van terugstroming. Het oordeel gaat enkel over de hoogte in stationaire toestand.",
+  vZst:"Gestabiliseerde hoogte van de rooklaag", vZreq:"Vereiste rookvrije hoogte", vTst:"Stabilisatie (ter informatie)",
+  ok:"GROEN: rooklaag gestabiliseerd boven de vereiste rookvrije hoogte", badLow:"ROOD: rooklaag gestabiliseerd onder de vereiste rookvrije hoogte", badMove:"ROOD: rooklaag niet gestabiliseerd binnen de gesimuleerde tijd",
+  okText:"In stationaire toestand blijft de onderkant van de rooklaag op {z}, boven de vereiste {hp}. Een empirische berekening veronderstelt dat die toestand blijft duren: de stabilisatie telt, niet een tijd.",
+  badLowText:"De rooklaag stabiliseert op {z}, onder de vereiste {hp}: de rookluiken of de luchttoevoer vergroten, of de aannames herzien.",
+  badMoveText:"Na {d} min beweegt de rooklaag nog ({dz} over de laatste {w} minuten, {z} op het einde): geen stationaire toestand. De gesimuleerde duur verlengen of het ontwerp herzien.",
+  trans:"Tijdelijke daling: minimum {z} op {t}, vóór de stabilisatie.",
+  stabNone:"geen ({z} op het einde, nog in beweging)", stabAt:"rond {t}",
+  bern:"Zonder de verliezen van het traject (enkel Bernoulli) zou de rooklaag stabiliseren op {a}: {v}.", bernOpt:"optimistisch resultaat", bernSame:"zelfde besluit", bernNo:"Zonder de verliezen van het traject (enkel Bernoulli) zou de rooklaag evenmin gestabiliseerd zijn ({z} op het einde).",
+  trCool:"Weinig warme gestabiliseerde rooklaag (opwarming {dt} K < 20 K): onstabiele laag volgens CEN/TR 12101-5, 6.6.2.5 (ter informatie, zonder invloed op het oordeel).",
+  trWarm:"Opwarming van de rooklaag {dt} K < 50 K: CEN/TR 12101-5, 6.2.2 f, telt 0,5 m bij de minimale rookvrije hoogte (ter informatie, zonder invloed op het oordeel).",
+  time:"Tijd", min:"min",
   rQ:"Brandvermogen", rZ:"Rookvrije hoogte", rT:"Temperatuur van de rooklaag", rP:"Debiet van de pluim", rOut:"Afvoer (rookluiken)", rIn:"Toevoerlucht (luchttoevoer)", rStack:"Thermische trek van de rooklaag", rWind:"Stuwdruk ½ρ₀v²", rPath:"Verlies van het traject", rRatio:"Σ Ci·Ai / Σ Cv·Av", rSpr:"Sprinklers",
   sprOff:"afwezig", sprWait:"niet geactiveerd", sprOn:"geactiveerd op {t}",
-  axT:"tijd (min)", axZ:"rookvrije hoogte (m)", persons:"personen", sprinklers:"sprinklers",
+  axT:"tijd (min)", axZ:"rookvrije hoogte (m)", persons:"vereist", sprinklers:"sprinklers", stabL:"gestabiliseerd",
   exutoire:"rookluik", inlet:"luchttoevoer", wind:"wind", fire:"brand", path:"traject",
   pos_roof:"dak (onderdruk)", pos_roofUp:"dak (overdruk)", pos_wind:"gevel aan windzijde", pos_lee:"gevel aan lijzijde", pos_side:"zijgevel",
   roomDesc:"Doorsnede op t = {t}: rooklaag tot {z} m boven de vloer, afvoer {o} m³/s, toevoerlucht {i} m³/s.",
-  chartDesc:"Curve van de rookvrije hoogte; personen op {hp} m; RSET {r}; ASET {a}; enkel Bernoulli {b}."
+  chartDesc:"Curve van de rookvrije hoogte in de tijd; vereiste hoogte {hp} m; rooklaag gestabiliseerd op {a}; enkel Bernoulli {b}."
  }
 };
 var LS_KEY="seco-outils-lang";
@@ -403,15 +634,28 @@ function fmtTime(s){ var m=Math.floor(s/60), r=Math.round(s-60*m); if(r===60){m+
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
 
 /* ---------- physics ---------- */
-var G=9.81, RHO0=1.2, T0=293.15, CP=1.0, CHI_C=0.7;
+var G=9.81, RHO0=1.2, T0=293.15, CP=1.0, CHI_C=0.8;                 /* CEN/TR 12101-5, 6.2.2 d */
 var ALPHA={none:0, slow:0.00293, medium:0.01172, fast:0.0469};
 var EX_POS=["roof","roofUp","wind","lee","side"], IN_POS=["wind","lee","side"];
 
-function plume(Qc, z){
-  if (Qc<=0 || z<=0) return 0;
-  var L = 0.166*Math.pow(Qc,0.4);
-  if (z > L) return 0.071*Math.cbrt(Qc)*Math.pow(z,5/3) + 0.0018*Qc;
-  return 0.032*Math.pow(Qc,0.6)*z;
+/* Panache CEN/TR 12101-5, annexe B. Q total (kW), qf (kW/m2) : foyer carre Af = Q/qf.
+   z <= 10.sqrt(Af) (B.1) : grand foyer, M = 0,19.P.z^1,5 (B.2) ; sinon petit foyer, B.5 et B.6. */
+function plume(Q, z, qf){
+  if (Q<=0 || z<=0) return 0;
+  var Qc=CHI_C*Q, Af=Q/qf, sA=Math.sqrt(Af), P=4*sA;
+  if (z <= 10*sA) return 0.19*P*Math.pow(z,1.5);
+  var D=Math.sqrt(4*Af/Math.PI), zo=-1.02*D+0.083*Math.pow(Qc,0.4), Z=Math.max(z-zo,1e-3);
+  return 0.071*Math.cbrt(Qc)*Math.pow(Z,5/3)*(1+0.026*Math.pow(Qc,2/3)*Math.pow(Z,-5/3));
+}
+/* regime etabli : la couche est stabilisee si elle reste dans +/- tol de sa valeur finale
+   pendant au moins max(120 s ; 20 % de la duree) a la fin de la simulation */
+function stability(rows, H){
+  var n=rows.length-1, zE=rows[n].zi, tol=Math.max(0.05, 0.01*H), k=n;
+  while (k>0 && Math.abs(rows[k-1].zi-zE)<=tol) k--;
+  var win=Math.max(120, 0.2*rows[n].t), tS=rows[k].t, zMin=Infinity, tMin=0;
+  for (var i=0;i<=n;i++) if (rows[i].zi<zMin){ zMin=rows[i].zi; tMin=rows[i].t; }
+  var j=Math.max(0, n-Math.round(win));
+  return {zEnd:zE, tStab:tS, stable:(rows[n].t-tS)>=win-1e-9, tol:tol, win:win, drift:zE-rows[j].zi, zMin:zMin, tMin:tMin, TEnd:rows[n].T};
 }
 function sgnSqrt(x){ return x>=0 ? Math.sqrt(x) : -Math.sqrt(-x); }
 
@@ -436,23 +680,22 @@ function vents(p, rs, d, K){
 
 function simulate(p, Kover){
   var K = (Kover===undefined)? p.K : Kover;
-  var dur = Math.max(p.dur*60, Math.ceil(p.rset*60)+120);
+  var dur = Math.round(p.dur*60);
   var A=p.A, H=p.H, Vmax=A*H;
   var alpha = ALPHA[p.growth]||0;
-  var M=1e-6, V=1e-6/RHO0, T=T0, aset=null, out=[], tAct=null, Qcap=null;
+  var M=1e-6, V=1e-6/RHO0, T=T0, out=[], tAct=null, Qcap=null;
   for (var s=0;s<=dur;s++){
     var Q = alpha>0 ? Math.min(p.Q, alpha*s*s) : p.Q;
     if (tAct!==null && p.sprCap) Q = Math.min(Q, Qcap);
     var Qc = CHI_C*Q;
     var d = Math.min(V/A, H), zi = H-d;
     var rs = RHO0*T0/T;
-    var mp = plume(Qc, zi);
+    var mp = plume(Q, zi, p.qfA);
     var vr = vents(p, rs, d, K);
     var moPos=0, mBack=0; for (var j=0;j<vr.mos.length;j++){ if (vr.mos[j]>0) moPos+=vr.mos[j]; else mBack-=vr.mos[j]; }
     var mo = moPos;
     if (M<1e-3){ mo=0; mBack=0; } else mo=Math.min(mo, M+mp);
     out.push({t:s, zi:zi, T:T, Q:Q, mp:mp, mo:vr.mo, mi:vr.mi, mos:vr.mos, mis:vr.mis, moEff:mo, rs:rs, stack:vr.stack, q:vr.q, dpp:vr.dpp, spr:tAct!==null});
-    if (aset===null && zi<=p.hp+1e-9) aset=s;
     var Qn = Qc*(1-p.chiw/100)*(tAct!==null ? (1-p.sprEta/100) : 1);
     M += mp - mo + mBack;
     V += (mp + mBack)/RHO0 + Qn/(CP*RHO0*T0) - mo*T/(RHO0*T0);
@@ -463,19 +706,19 @@ function simulate(p, Kover){
     if (M<=1e-3) T=T0;
     if (p.spr && tAct===null && (T-273.15)>=p.sprT){ tAct=s+1; Qcap=Q; }
   }
-  return {rows:out, aset:aset, dur:dur, tAct:tAct};
+  return {rows:out, dur:dur, tAct:tAct, st:stability(out, H)};
 }
 
 /* ---------- state ---------- */
 var $ = function(id){ return document.getElementById(id); };
-var ids = ["Q","growth","v","K","Ap","spr","sprT","sprEta","sprCap","A","H","hp","rset","dur","chiw","cpWind","cpLee","cpSide","cpRoof","cpRoofUp"];
-var BASE = {Q:2.5,growth:"none",v:0,K:0,Ap:6,spr:false,sprT:68,sprEta:50,sprCap:true,A:1000,H:6,hp:2,rset:8,dur:20,chiw:30,cpWind:0.7,cpLee:-0.3,cpSide:-0.5,cpRoof:-0.7,cpRoofUp:0.2};
+var ids = ["Q","growth","v","K","Ap","spr","sprT","sprEta","sprCap","A","H","hp","dur","qfA","chiw","cpWind","cpLee","cpSide","cpRoof","cpRoofUp"];
+var BASE = {Q:2.5,growth:"none",v:0,K:0,Ap:6,spr:false,sprT:68,sprEta:50,sprCap:true,A:1000,H:6,hp:2.5,dur:30,qfA:250,chiw:30,cpWind:0.7,cpLee:-0.3,cpSide:-0.5,cpRoof:-0.7,cpRoofUp:0.2};
 function mk(o){ var r={}, k; for(k in BASE) r[k]=BASE[k]; for(k in o) r[k]=o[k]; return r; }
 var SCEN = {
-  good:  mk({exs:[{A:2,C:0.6,pos:"roof"},{A:2,C:0.6,pos:"roof"}], ins:[{A:6,C:0.6,pos:"wind"}]}),
-  small: mk({exs:[{A:2,C:0.6,pos:"roof"},{A:2,C:0.6,pos:"roof"}], ins:[{A:1,C:0.6,pos:"wind"}]}),
-  wind:  mk({v:6, exs:[{A:2,C:0.6,pos:"wind"},{A:2,C:0.6,pos:"wind"}], ins:[{A:6,C:0.6,pos:"lee"}]}),
-  tiny:  mk({Q:0.5, A:150, H:3.5, hp:1.8, rset:3, dur:10, K:8, Ap:0.9, exs:[{A:2,C:0.6,pos:"roof"}], ins:[{A:2.5,C:0.6,pos:"wind"}]})
+  good:  mk({exs:[{A:3,C:0.6,pos:"roof"},{A:3,C:0.6,pos:"roof"}], ins:[{A:8,C:0.6,pos:"wind"}]}),
+  small: mk({exs:[{A:3,C:0.6,pos:"roof"},{A:3,C:0.6,pos:"roof"}], ins:[{A:2,C:0.6,pos:"wind"}]}),
+  wind:  mk({v:6, exs:[{A:3,C:0.6,pos:"wind"},{A:3,C:0.6,pos:"wind"}], ins:[{A:8,C:0.6,pos:"lee"}]}),
+  tiny:  mk({Q:0.5, A:150, H:3.5, hp:1.8, dur:10, K:8, Ap:0.9, exs:[{A:2,C:0.6,pos:"roof"}], ins:[{A:2.5,C:0.6,pos:"wind"}]})
 };
 var exs=[], ins=[];
 var sim=null, simB=null, cur=0, playing=false, lastTs=null, params=null;
@@ -485,7 +728,7 @@ function val(id, lo, hi){ return num($(id).value, lo, hi); }
 function readParams(){
   var p = {Q:val("Q",0.1,10)*1000, growth:$("growth").value, v:val("v",0,15), K:val("K",0,20), Ap:val("Ap",0.2,20),
     spr:$("spr").checked, sprT:val("sprT",40,200), sprEta:val("sprEta",0,90), sprCap:$("sprCap").checked,
-    A:val("A",20,20000), H:val("H",2.5,30), hp:val("hp",1,5), rset:val("rset",0.5,60), dur:val("dur",5,60), chiw:val("chiw",0,80),
+    A:val("A",20,20000), H:val("H",2.5,30), hp:val("hp",1,10), dur:val("dur",5,60), qfA:val("qfA",100,1500), chiw:val("chiw",0,80),
     cp:{wind:val("cpWind",-2,1.5), lee:val("cpLee",-2,1.5), side:val("cpSide",-2,1.5), roof:val("cpRoof",-2,1.5), roofUp:val("cpRoofUp",-2,1.5)}};
   p.exs = exs.map(function(o){ return {A:num(o.A,0,100), C:num(o.C,0.1,1), pos:o.pos}; });
   p.ins = ins.map(function(o){ return {A:num(o.A,0,100), C:num(o.C,0.1,1), pos:o.pos}; });
@@ -691,7 +934,7 @@ function render(){
 var CH={x0:62,x1:545,y0:24,y1:276};
 function cx(s){ return CH.x0 + (s/sim.dur)*(CH.x1-CH.x0); }
 function cy(z){ return CH.y1 - (z/params.H)*(CH.y1-CH.y0); }
-function asetTxt(a){ return a===null ? t("notReached",{d:fmt(sim.dur/60,0)}) : fmt(a/60,1)+" min"; }
+function zTxt(s){ return s.st.stable ? fmt(s.st.zEnd,2)+" m" : t("stabNone",{z:fmt(s.st.zEnd,2)+" m"}); }
 function drawChart(){
   var svg=$("chart"); clearSvg(svg);
   var C=cssC(), p=params, durMin=sim.dur/60;
@@ -708,10 +951,13 @@ function drawChart(){
   el("text",{x:(CH.x0+CH.x1)/2,y:CH.y1+34,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("axT"));
   el("text",{x:14,y:(CH.y0+CH.y1)/2,"text-anchor":"middle","font-size":15,fill:C("--muted"),transform:"rotate(-90 14 "+((CH.y0+CH.y1)/2)+")"},svg,t("axZ"));
   el("line",{x1:CH.x0,y1:cy(p.hp),x2:CH.x1,y2:cy(p.hp),stroke:C("--person"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
-  el("text",{x:CH.x1-4,y:cy(p.hp)+16,"text-anchor":"end","font-size":14,fill:C("--person")},svg,t("persons")+" "+fmt(p.hp,1)+" m");
-  var rs=p.rset*60;
-  el("line",{x1:cx(rs),y1:CH.y0,x2:cx(rs),y2:CH.y1,stroke:C("--ink"),"stroke-width":2,"stroke-dasharray":"3 4"},svg);
-  el("text",{x:cx(rs)+4,y:CH.y0+12,"font-size":14,"font-weight":700,fill:C("--ink")},svg,"RSET "+fmt(p.rset,1)+" min");
+  el("text",{x:CH.x0+6,y:cy(p.hp)+16,"text-anchor":"start","font-size":14,fill:C("--person")},svg,t("persons")+" "+fmt(p.hp,1)+" m");
+  var st=sim.st, okS=isOk(sim);
+  if (st.stable && st.tStab>0){
+    el("line",{x1:cx(st.tStab),y1:CH.y0,x2:cx(st.tStab),y2:CH.y1,stroke:C("--muted"),"stroke-width":1.5,"stroke-dasharray":"3 4"},svg);
+    var leftS = cx(st.tStab) > CH.x1-140;
+    el("text",{x:leftS?cx(st.tStab)-4:cx(st.tStab)+4,y:CH.y0+12,"text-anchor":leftS?"end":"start","font-size":13,fill:C("--muted")},svg,t("stabL")+" ≈ "+fmt(st.tStab/60,1)+" min");
+  }
   if (sim.tAct!==null){
     el("line",{x1:cx(sim.tAct),y1:CH.y0,x2:cx(sim.tAct),y2:CH.y1,stroke:C("--water"),"stroke-width":2,"stroke-dasharray":"2 3"},svg);
     el("text",{x:cx(sim.tAct)+4,y:CH.y1-8,"font-size":13,fill:C("--water")},svg,t("sprinklers"));
@@ -722,16 +968,13 @@ function drawChart(){
   }
   var pts=[]; for (var i=0;i<sim.rows.length;i+=5) pts.push(cx(sim.rows[i].t).toFixed(1)+","+cy(sim.rows[i].zi).toFixed(1));
   el("polyline",{points:pts.join(" "),fill:"none",stroke:C("--smoke"),"stroke-opacity":"0.3","stroke-width":2},svg);
-  if (sim.aset!==null){
-    var col = sim.aset < rs ? C("--bad") : C("--ok");
-    el("line",{x1:cx(sim.aset),y1:CH.y0,x2:cx(sim.aset),y2:CH.y1,stroke:col,"stroke-width":2},svg);
-    el("circle",{cx:cx(sim.aset),cy:cy(p.hp),r:5,fill:col},svg);
-    var near=Math.abs(cx(sim.aset)-cx(rs))<90 && sim.aset<rs;
-    el("text",{x:near?cx(sim.aset)-4:cx(sim.aset)+4,y:CH.y0+30,"text-anchor":near?"end":"start","font-size":14,"font-weight":700,fill:col},svg,"ASET "+fmt(sim.aset/60,1)+" min");
-  }
+  var colE = okS ? C("--ok") : C("--bad"), zE=st.zEnd;
+  el("circle",{cx:cx(sim.dur),cy:cy(zE),r:6,fill:colE},svg);
+  var above = cy(zE) > CH.y0+40;
+  el("text",{x:cx(sim.dur)-8,y:above?cy(zE)-10:cy(zE)+20,"text-anchor":"end","font-size":14,"font-weight":700,fill:colE},svg,fmt(zE,2)+" m");
   el("polyline",{id:"liveCurve",points:"",fill:"none",stroke:C("--smoke"),"stroke-width":3},svg);
   el("circle",{id:"liveDot",r:5,fill:C("--smoke"),cx:CH.x0,cy:CH.y0},svg);
-  $("chartDesc").textContent = t("chartDesc",{hp:fmt(p.hp,1), r:fmt(p.rset,1)+" min", a:asetTxt(sim.aset), b: simB? asetTxt(simB.aset) : "–"});
+  $("chartDesc").textContent = t("chartDesc",{hp:fmt(p.hp,1), a:zTxt(sim), b: simB? zTxt(simB) : "–"});
 }
 function drawCursor(r){
   var lc=$("liveCurve"), dot=$("liveDot"); if(!lc) return;
@@ -741,17 +984,26 @@ function drawCursor(r){
   lc.setAttribute("points", pts.join(" "));
   dot.setAttribute("cx", cx(r.t)); dot.setAttribute("cy", cy(r.zi));
 }
-function isOk(s){ return s.aset===null || s.aset>=params.rset*60; }
+function isOk(s){ return s.st.stable && s.st.zEnd>=params.hp-1e-9; }
 function renderVerdict(){
-  var ok = isOk(sim);
+  var ok = isOk(sim), st=sim.st, p=params;
   $("verdict").className="verdict "+(ok?"ok":"bad");
-  $("vTag").textContent = ok?t("ok"):t("bad");
-  $("vAset").textContent = asetTxt(sim.aset);
-  $("vRset").textContent = fmt(params.rset,1)+" min";
-  $("vText").textContent = ok?t("okText"):t("badText");
+  $("vTag").textContent = ok ? t("ok") : (st.stable ? t("badLow") : t("badMove"));
+  $("vZst").textContent = zTxt(sim);
+  $("vZreq").textContent = fmt(p.hp,2)+" m";
+  $("vTst").textContent = st.stable ? t("stabAt",{t:fmtTime(st.tStab)}) : "–";
+  var vars={z:fmt(st.zEnd,2)+" m", hp:fmt(p.hp,2)+" m", d:fmt(sim.dur/60,0), dz:(st.drift>=0?"+":"−")+fmt(Math.abs(st.drift),2)+" m", w:fmt(st.win/60,0)};
+  $("vText").textContent = ok ? t("okText",vars) : (st.stable ? t("badLowText",vars) : t("badMoveText",vars));
+  var vt=$("vTrans"), trans = st.stable && st.zMin < st.zEnd - st.tol && st.tMin < sim.dur;
+  vt.hidden = !trans; vt.textContent = trans ? t("trans",{z:fmt(st.zMin,2)+" m", t:fmtTime(st.tMin)}) : "";
   var vb=$("vBern");
-  if (simB){ var okB=isOk(simB); vb.hidden=false; vb.textContent=t("bern",{a:asetTxt(simB.aset), v:(okB && !ok)?t("bernOpt"):t("bernSame")}); }
+  if (simB){ var okB=isOk(simB); vb.hidden=false; vb.textContent = !simB.st.stable ? t("bernNo",{z:fmt(simB.st.zEnd,2)+" m"}) : t("bern",{a:zTxt(simB), v:(okB && !ok)?t("bernOpt"):t("bernSame")}); }
   else { vb.hidden=true; vb.textContent=""; }
+  /* CEN/TR 12101-5 : temperature de la couche stabilisee (information) */
+  var smoke = st.stable && st.zEnd < p.H - 0.05, dT = st.TEnd - T0;
+  var c1=$("trCool"), c2=$("trWarm");
+  c1.hidden = !(smoke && dT<20); c1.textContent = c1.hidden ? "" : t("trCool",{dt:fmt(dT,0)});
+  c2.hidden = !(smoke && dT>=20 && dT<50); c2.textContent = c2.hidden ? "" : t("trWarm",{dt:fmt(dT,0)});
 }
 
 /* ---------- playback ---------- */
@@ -774,6 +1026,8 @@ function applyLang(){
   $("play").textContent = playing?t("pause"):t("play");
   buildOps();
   if (sim){ updateOutputs(); drawChart(); render(); }
+  var na=$("n_anim"); if (na) na.textContent = nAnimOn?t("nPause"):t("nPlay");
+  if (nres) nRecompute();
 }
 function setLang(l){ lang=l; try{ localStorage.setItem(LS_KEY, l); }catch(e){} applyLang(); }
 
@@ -788,12 +1042,366 @@ $("play").addEventListener("click", function(){ if (!playing && cur>=sim.dur) cu
 $("reset").addEventListener("click", function(){ setPlaying(false); cur=0; render(); });
 try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ drawChart(); render(); }); } catch(e){}
 
+/* ==========================================================================
+   Mode NBN S 21-208-1 (1995) : dimensionnement en régime établi.
+   Formules reprises sous forme mathématique avec leur numéro dans la norme.
+   ========================================================================== */
+var NI18N = {
+ fr:{
+  modeLbl:"Mode", modeFree:"Simulation libre (deux zones)", modeNbn:"Dimensionnement NBN S 21-208-1",
+  nScen:"Exemples (cas des Excel SECO)", nScWare:"Entrepôt catégorie 2, stockage bas", nScXl21:"Excel « SHEVS » 2021 : foyer imposé, hc = 10 m", nScXl24:"Excel « SHEVS » 2024 : hauteur libre 2,8 m", nScPre:"Excel « Predesign » : canton de 2078 m²",
+  nScNote:"Valeurs d'exemple reprises des feuilles de calcul internes, pas des valeurs de conception.",
+  nFire:"Foyer (art. 4, 5, 9 et 16)", nFm:"Détermination du foyer",
+  nFmCat:"Catégorie d'usage, sans stockage ou stockage bas (4.1)", nFmRackSpr:"Stockage en hauteur en rayonnages, sprinklé (4.2.1)", nFmRackNo:"Stockage en hauteur en rayonnages, non sprinklé (4.2.2)", nFmStack:"Stockage en hauteur par empilage (4.2.3)", nFmUnk:"Usage inconnu au moment de la conception (art. 16)", nFmCustom:"Foyer connu ou imposé (étude particulière, 1.1)",
+  nCat:"Catégorie d'usage (tableau 2)", nHs:"Hauteur de stockage h (m)", nW:"Largeur des rayonnages w (m)", nInrack:"Sprinkleurs aussi dans les rayonnages", nStackSpr:"Stockage sprinklé", nWf:"Périmètre du foyer Wf (m)", nAf:"Surface du foyer Af (m²)",
+  nQm:"Flux convectif Qf", nQmCalc:"Calculé : Qf = α·qf·Af (8)", nQmImp:"Imposé (valeur connue)", nQf:"qf (kW/m²)", nHf:"hf de l'annexe B (m, 0 = sans correction)", nQfImp:"Qf imposé (kW convectifs)",
+  nQfHint:"5.1 : qf = 250 kW/m² en ventilation naturelle si les combustibles sont inconnus ; sinon valeur de l'annexe B, multipliée par h/hf (5.2).",
+  nGeo:"Volume et canton (art. 2, 6 et 7)", nHc:"Hauteur sous plafond hc (m)", nY:"Hauteur libre de fumée Y visée (m)", nTo:"Température ambiante to (°C)", nAc:"Surface du canton (m²)", nLc:"Longueur du canton (m)", nWc:"Plus petite largeur du canton Wc (m)", nHg:"Haut des marchandises et machines (m)", nHd:"Haut des portes et ouvertures (m, 0 = aucune)", nHcirc:"Niveau de circulation le plus élevé (m)", nCorr:"Canton allongé (couloir, 6.4)",
+  nSprT:"Sprinkleurs et toiture (11.1, 14)", nSpr:"Volume sprinklé", nTs:"Température des sprinkleurs ts (°C)", nSlope:"Pente de la toiture (°)",
+  nOp:"Exutoires et amenées d'air (art. 11)", nN:"Nombre d'exutoires", nAv:"Surface libre Av par exutoire (m²)", nCv:"Coefficient Cv", nL:"Longueur d'ouverture d'un exutoire (m)", nD:"Distance entre exutoires voisins (m)", nAi:"Surface libre totale des amenées d'air Ai (m²)", nCi:"Coefficient Ci",
+  nRm:"Rapport AvCv/AiCi dans (13)", nRmIn:"D'après les amenées d'air saisies", nRmImp:"Imposé (comme les Excel)", nR:"AvCv/AiCi imposé",
+  nCvHint:"Sans valeurs mesurées (EN 12101-2) : Cv = 0,4 (figure 9), Ci = 0,5 ou 0,2 pour des ventelles (figure 11).",
+  nRes:"Résultat", nPause:"Figer l'animation", nPlay:"Animer", nVReq:"AvCv requis", nVProv:"AvCv prévu", nVYmax:"Y atteignable",
+  nSec:"Coupe du canton en régime établi", nLgY:"hauteur libre Y", nChart:"Surface aérodynamique requise en fonction de Y", nLgReq:"AvCv requis (13)", nLgProv:"Σ AvCv prévu", nLgYv:"Y visé",
+  nChk:"Critères vérifiés (renvois aux clauses)", nModel:"Méthode NBN S 21-208-1 : formules et limites",
+  nOk:"CONFORME aux critères vérifiés de la NBN S 21-208-1", nBad:"NON CONFORME : {n} critère(s) non respecté(s)",
+  nOkText:"La surface aérodynamique prévue suffit pour maintenir la couche à Y = {y} ; {k} point(s) restent à justifier.", nOkText0:"La surface aérodynamique prévue suffit pour maintenir la couche à Y = {y}.",
+  nBadText:"Voir les critères en rouge ci-dessous ; la norme impose une étude particulière si ses valeurs limites ne peuvent être respectées (1.1).",
+  nNone:"aucune", nNoSol:"pas de solution", nInf:"impossible",
+  nWHigh:"Hauteur de stockage {h} m supérieure à la hauteur critique de la catégorie ({c} m) : stockage en hauteur, choisir un cas du 4.2 (3.3).",
+  nWStackNA:"Stockage par empilage non admis pour cette hauteur et ce sprinklage (4.2.3) : étude particulière.",
+  nWSmall:"Foyer plus petit que 3 m × 3 m : admis seulement si ses dimensions exactes sont connues ou le risque délimité (4.1.2).",
+  nWClamp:"Surface ou périmètre du foyer ramené dans les bornes de 4.2.1 (9 à 81 m², 12 à 36 m).",
+  nNoAi:"Amenées d'air trop petites : aucune surface d'exutoires ne satisfait (13) avec AiCi = {a} m².",
+  thCl:"Clause", thCrit:"Critère", thVal:"Valeurs", thSt:"État", sOk:"OK", sBad:"NON", sChk:"À JUSTIFIER",
+  c4:"Foyer déterminé selon l'art. 4", cDb:"Couche de fumée sous les exutoires (db = hc − Y > 0)", c72:"Surface du canton ≤ 2000 m²", c73:"Longueur du canton ≤ 60 m",
+  c61:"Y ≥ 3 m (et ≥ 2,5 m au-dessus du niveau de circulation le plus élevé)", c62:"Y ≥ marchandises et machines + 0,5 m", c63:"Y ≥ haut des portes et ouvertures + 0,5 m",
+  c10:"Température des fumées tc ≤ {lim} °C", c111:"Couche stabilisée à Y exigé ou plus haut : Σ AvCv prévu ≥ AvCv requis", c112a:"AvCv d'un exutoire (ou de deux exutoires à moins de 3·db) ≤ (AvCv)crit", c112b:"Longueur d'ouverture ≤ min(3 m ; db)", c112c:"Distance entre exutoires ≤ 20 m", c112d:"Au moins 1 exutoire par 400 m²",
+  c14:"Amenées d'air : AiCi ≥ Σ AvCv", c14r:"Rapport imposé AvCv/AiCi ≤ 1", c64:"Canton allongé : D ≤ db", c142:"Pente de toiture ≤ 25° (exutoires en dépression), sinon mesures du 14.3",
+  cTrB1:"CEN/TR 12101-5 : panache de grand foyer (7)/(B.2) valable si Y ≤ 10·√Af ; sinon petit foyer (B.6)", cTr20:"CEN/TR 12101-5 : échauffement de la couche ≥ 20 K (couche stable)", cTr50:"CEN/TR 12101-5 : si θc < 50 K, hauteur libre minimale + 0,5 m", cTr10:"CEN/TR 12101-5 : épaisseur de couche ≥ 1/10 de la hauteur",
+  rWf:"Périmètre du foyer Wf", rAf:"Surface du foyer Af", rAlpha:"Part convective α", rQf:"Flux convectif Qf", rMf:"Débit de fumée Mf (7)", rTc:"Température tc (10)", rTcd:"tc retenue pour (13)", rDb:"Épaisseur de couche db", rReq1:"AvCv si AiCi = AvCv", rAvReq:"Av requise (AvCv requis ÷ Cv)", rCrit:"(AvCv)crit (15)", rNmin:"Nombre minimal d'exutoires", rScreen:"Hauteur minimale des écrans (7.4)", rWcMin:"Wc minimal pour D = db (6)", rStack:"Tirage de la couche", rV16:"Débit équivalent V (16)",
+  nExut:"exutoires", nInlet:"air", nScreenL:"écran", nGoods:"stockage", nFireL:"foyer",
+  nRoomDesc:"Coupe du canton : hauteur sous plafond {hc} m, couche de fumée jusqu'à Y = {y} m, {n} exutoires, fumée à {tc} °C.",
+  nChartDesc:"Courbe de la surface aérodynamique requise selon (13) en fonction de Y ; surface prévue {p} m² ; Y visé {y} m ; Y atteignable {ym}.",
+  axYn:"hauteur libre Y (m)", axAn:"AvCv (m²)", reqL:"requis", provL:"prévu", ymaxL:"Y atteignable"
+ },
+ nl:{
+  modeLbl:"Modus", modeFree:"Vrije simulatie (twee zones)", modeNbn:"Dimensionering NBN S 21-208-1",
+  nScen:"Voorbeelden (gevallen uit de SECO-Excelbestanden)", nScWare:"Opslagplaats categorie 2, laagstapeling", nScXl21:"Excel « SHEVS » 2021: opgelegde vuurhaard, hc = 10 m", nScXl24:"Excel « SHEVS » 2024: rookvrije hoogte 2,8 m", nScPre:"Excel « Predesign »: rookvak van 2078 m²",
+  nScNote:"Voorbeeldwaarden uit de interne rekenbladen, geen ontwerpwaarden.",
+  nFire:"Vuurhaard (art. 4, 5, 9 en 16)", nFm:"Bepaling van de vuurhaard",
+  nFmCat:"Gebruikscategorie, zonder opslag of met laagstapeling (4.1)", nFmRackSpr:"Hoogstapeling in rekken, gesprinklerd (4.2.1)", nFmRackNo:"Hoogstapeling in rekken, niet gesprinklerd (4.2.2)", nFmStack:"Hoogstapeling in blokken of op paletten (4.2.3)", nFmUnk:"Gebruik onbekend bij het ontwerp (art. 16)", nFmCustom:"Gekende of opgelegde vuurhaard (bijzondere studie, 1.1)",
+  nCat:"Gebruikscategorie (tabel 2)", nHs:"Stapelhoogte h (m)", nW:"Breedte van de rekken w (m)", nInrack:"Sprinklers ook in de rekken", nStackSpr:"Gesprinklerde opslag", nWf:"Omtrek van de vuurhaard Wf (m)", nAf:"Oppervlakte van de vuurhaard Af (m²)",
+  nQm:"Convectieve warmtestroom Qf", nQmCalc:"Berekend: Qf = α·qf·Af (8)", nQmImp:"Opgelegd (gekende waarde)", nQf:"qf (kW/m²)", nHf:"hf uit bijlage B (m, 0 = zonder correctie)", nQfImp:"Opgelegde Qf (kW convectief)",
+  nQfHint:"5.1: qf = 250 kW/m² bij natuurlijke ventilatie als de brandstoffen onbekend zijn; anders de waarde uit bijlage B, vermenigvuldigd met h/hf (5.2).",
+  nGeo:"Ruimte en rookvak (art. 2, 6 en 7)", nHc:"Hoogte onder het plafond hc (m)", nY:"Beoogde rookvrije hoogte Y (m)", nTo:"Omgevingstemperatuur to (°C)", nAc:"Oppervlakte van het rookvak (m²)", nLc:"Lengte van het rookvak (m)", nWc:"Kleinste breedte van het rookvak Wc (m)", nHg:"Bovenkant van goederen en machines (m)", nHd:"Bovenkant van deuren en openingen (m, 0 = geen)", nHcirc:"Hoogste circulatieniveau (m)", nCorr:"Langgerekt rookvak (gang, 6.4)",
+  nSprT:"Sprinklers en dak (11.1, 14)", nSpr:"Gesprinklerde ruimte", nTs:"Werkingstemperatuur sprinklers ts (°C)", nSlope:"Dakhelling (°)",
+  nOp:"RWA-verluchters en luchttoevoer (art. 11)", nN:"Aantal verluchters", nAv:"Vrije oppervlakte Av per verluchter (m²)", nCv:"Coëfficiënt Cv", nL:"Openingslengte van een verluchter (m)", nD:"Afstand tussen naburige verluchters (m)", nAi:"Totale vrije oppervlakte luchttoevoer Ai (m²)", nCi:"Coëfficiënt Ci",
+  nRm:"Verhouding AvCv/AiCi in (13)", nRmIn:"Volgens de ingevulde luchttoevoer", nRmImp:"Opgelegd (zoals in de Excel-bestanden)", nR:"Opgelegde AvCv/AiCi",
+  nCvHint:"Zonder gemeten waarden (EN 12101-2): Cv = 0,4 (afbeelding 9), Ci = 0,5 of 0,2 voor lamellen (afbeelding 11).",
+  nRes:"Resultaat", nPause:"Animatie stilzetten", nPlay:"Animeren", nVReq:"Vereiste AvCv", nVProv:"Voorziene AvCv", nVYmax:"Haalbare Y",
+  nSec:"Doorsnede van het rookvak in stationaire toestand", nLgY:"rookvrije hoogte Y", nChart:"Vereiste aerodynamische oppervlakte in functie van Y", nLgReq:"vereiste AvCv (13)", nLgProv:"voorziene Σ AvCv", nLgYv:"beoogde Y",
+  nChk:"Gecontroleerde criteria (met verwijzing naar de bepalingen)", nModel:"Methode NBN S 21-208-1: formules en beperkingen",
+  nOk:"CONFORM met de gecontroleerde criteria van NBN S 21-208-1", nBad:"NIET CONFORM: {n} criterium/criteria niet voldaan",
+  nOkText:"De voorziene aerodynamische oppervlakte volstaat om de rooklaag op Y = {y} te houden; {k} punt(en) moeten nog verantwoord worden.", nOkText0:"De voorziene aerodynamische oppervlakte volstaat om de rooklaag op Y = {y} te houden.",
+  nBadText:"Zie de rode criteria hieronder; de norm eist een bijzondere studie als haar grenswaarden niet nageleefd kunnen worden (1.1).",
+  nNone:"geen", nNoSol:"geen oplossing", nInf:"onmogelijk",
+  nWHigh:"Stapelhoogte {h} m groter dan de kritische hoogte van de categorie ({c} m): hoogstapeling, kies een geval van 4.2 (3.3).",
+  nWStackNA:"Stapeling in blokken niet toegelaten voor deze hoogte en sprinklering (4.2.3): bijzondere studie.",
+  nWSmall:"Vuurhaard kleiner dan 3 m × 3 m: enkel toegelaten als de juiste afmetingen gekend zijn of het risico afgebakend is (4.1.2).",
+  nWClamp:"Oppervlakte of omtrek van de vuurhaard teruggebracht binnen de grenzen van 4.2.1 (9 tot 81 m², 12 tot 36 m).",
+  nNoAi:"Luchttoevoer te klein: geen enkele verluchteroppervlakte voldoet aan (13) met AiCi = {a} m².",
+  thCl:"Bepaling", thCrit:"Criterium", thVal:"Waarden", thSt:"Status", sOk:"OK", sBad:"NEE", sChk:"TE VERANTWOORDEN",
+  c4:"Vuurhaard bepaald volgens art. 4", cDb:"Rooklaag onder de verluchters (db = hc − Y > 0)", c72:"Oppervlakte rookvak ≤ 2000 m²", c73:"Lengte rookvak ≤ 60 m",
+  c61:"Y ≥ 3 m (en ≥ 2,5 m boven het hoogste circulatieniveau)", c62:"Y ≥ goederen en machines + 0,5 m", c63:"Y ≥ bovenkant deuren en openingen + 0,5 m",
+  c10:"Rooktemperatuur tc ≤ {lim} °C", c111:"Rooklaag gestabiliseerd op de vereiste Y of hoger: voorziene Σ AvCv ≥ vereiste AvCv", c112a:"AvCv van één verluchter (of van twee op minder dan 3·db) ≤ (AvCv)krit", c112b:"Openingslengte ≤ min(3 m ; db)", c112c:"Afstand tussen verluchters ≤ 20 m", c112d:"Minstens 1 verluchter per 400 m²",
+  c14:"Luchttoevoer: AiCi ≥ Σ AvCv", c14r:"Opgelegde verhouding AvCv/AiCi ≤ 1", c64:"Langgerekt rookvak: D ≤ db", c142:"Dakhelling ≤ 25° (verluchters in onderdruk), anders maatregelen van 14.3",
+  cTrB1:"CEN/TR 12101-5: pluim van een grote vuurhaard (7)/(B.2) geldig als Y ≤ 10·√Af; anders kleine vuurhaard (B.6)", cTr20:"CEN/TR 12101-5: opwarming van de rooklaag ≥ 20 K (stabiele laag)", cTr50:"CEN/TR 12101-5: als θc < 50 K, minimale rookvrije hoogte + 0,5 m", cTr10:"CEN/TR 12101-5: laagdikte ≥ 1/10 van de hoogte",
+  rWf:"Omtrek vuurhaard Wf", rAf:"Oppervlakte vuurhaard Af", rAlpha:"Convectief aandeel α", rQf:"Convectieve warmtestroom Qf", rMf:"Rookdebiet Mf (7)", rTc:"Temperatuur tc (10)", rTcd:"tc gebruikt in (13)", rDb:"Dikte rooklaag db", rReq1:"AvCv als AiCi = AvCv", rAvReq:"Vereiste Av (vereiste AvCv ÷ Cv)", rCrit:"(AvCv)krit (15)", rNmin:"Minimaal aantal verluchters", rScreen:"Minimale hoogte rookschermen (7.4)", rWcMin:"Minimale Wc voor D = db (6)", rStack:"Thermische trek van de rooklaag", rV16:"Equivalent debiet V (16)",
+  nExut:"verluchters", nInlet:"lucht", nScreenL:"scherm", nGoods:"opslag", nFireL:"vuurhaard",
+  nRoomDesc:"Doorsnede van het rookvak: hoogte onder het plafond {hc} m, rooklaag tot Y = {y} m, {n} verluchters, rook op {tc} °C.",
+  nChartDesc:"Curve van de vereiste aerodynamische oppervlakte volgens (13) in functie van Y; voorziene oppervlakte {p} m²; beoogde Y {y} m; haalbare Y {ym}.",
+  axYn:"rookvrije hoogte Y (m)", axAn:"AvCv (m²)", reqL:"vereist", provL:"voorzien", ymaxL:"haalbare Y"
+ }
+};
+(function(){ for (var lk in NI18N) for (var kk in NI18N[lk]) I18N[lk][kk]=NI18N[lk][kk]; })();
+
+var NB = {RHO:1.225, G:9.81, WF:[0,12,18,24,36], AF:[0,9,20,36,81], HCRIT:[0,4,3,2.1,1.2]};
+var NIDS = ["n_fm","n_cat","n_hs","n_w","n_inrack","n_stackSpr","n_Wf","n_Af","n_qm","n_qf","n_hf","n_Qf","n_hc","n_Y","n_to","n_Ac","n_Lc","n_Wc","n_hg","n_hd","n_hcirc","n_corr","n_spr","n_ts","n_slope","n_n","n_Av","n_Cv","n_L","n_D","n_Ai","n_Ci","n_rm","n_r"];
+var NBASE = {n_fm:"cat",n_cat:"2",n_hs:2.5,n_w:1.2,n_inrack:false,n_stackSpr:true,n_Wf:12,n_Af:9,n_qm:"calc",n_qf:250,n_hf:0,n_Qf:1800,n_hc:8,n_Y:4,n_to:15,n_Ac:1600,n_Lc:40,n_Wc:40,n_hg:2.5,n_hd:3,n_hcirc:0,n_corr:false,n_spr:false,n_ts:68,n_slope:0,n_n:8,n_Av:3,n_Cv:0.4,n_L:2,n_D:12,n_Ai:24,n_Ci:0.5,n_rm:"in",n_r:1};
+function nmk(o){ var r={}, k; for(k in NBASE) r[k]=NBASE[k]; for(k in o) r[k]=o[k]; return r; }
+var NSCEN = {
+  ware: nmk({}),
+  /* CALCUL - SHEVS_Désenfumage.xlsx, version 2021, onglet AXISYMETRIC */
+  xl21: nmk({n_fm:"custom",n_Wf:4,n_Af:1,n_qm:"imp",n_Qf:400,n_hc:10,n_Y:5.85,n_Ac:2000,n_Lc:50,n_Wc:40,n_hg:0,n_hd:0,n_spr:true,n_ts:68,n_n:5,n_Av:1.7,n_Cv:0.5,n_L:1.5,n_D:15,n_Ai:9,n_Ci:0.5,n_rm:"imp",n_r:1}),
+  /* CALCUL - SHEVS_Désenfumage.xlsx, version 2024, onglet AXISYMETRIC (valeurs d'entrée) */
+  xl24: nmk({n_fm:"custom",n_Wf:6,n_Af:2.25,n_qm:"imp",n_Qf:400,n_hc:3.3,n_Y:2.8,n_Ac:2000,n_Lc:50,n_Wc:40,n_hg:0,n_hd:0,n_spr:true,n_ts:68,n_n:14,n_Av:0.5,n_Cv:0.7,n_L:0.5,n_D:5,n_Ai:7,n_Ci:0.7,n_rm:"imp",n_r:1}),
+  /* Predesign NBN S21-208-1.xlsx et NBN S21-208 1 simplifié oct 09.xlsx */
+  pre: nmk({n_fm:"cat",n_cat:"1",n_hs:2,n_qm:"calc",n_qf:250,n_hf:0,n_hc:3.55,n_Y:3.5,n_Ac:2078.4,n_Lc:86.6,n_Wc:24,n_hg:2,n_hd:0,n_spr:true,n_ts:68,n_n:10,n_Av:2,n_Cv:0.67,n_L:2,n_D:12,n_Ai:350,n_Ci:0.67,n_rm:"imp",n_r:0.125})
+};
+var mode="free", np=null, nres=null, nAnimOn=true;
+
+function nRead(){
+  var c=function(id){ return $(id).checked; };
+  return {fm:$("n_fm").value, cat:Math.min(4,Math.max(1,parseInt($("n_cat").value,10)||1)), hs:val("n_hs",0,20), w:val("n_w",0.3,5), inrack:c("n_inrack"), stackSpr:c("n_stackSpr"),
+    Wf:val("n_Wf",1,100), Af:val("n_Af",0.25,400), qm:$("n_qm").value, qf:val("n_qf",10,15000), hf:val("n_hf",0,10), Qf:val("n_Qf",10,100000),
+    hc:val("n_hc",2,40), Y:val("n_Y",0.5,40), to:val("n_to",-10,40), Ac:val("n_Ac",10,20000), Lc:val("n_Lc",1,500), Wc:val("n_Wc",1,500),
+    hg:val("n_hg",0,40), hd:val("n_hd",0,40), hcirc:val("n_hcirc",0,40), corr:c("n_corr"),
+    spr:c("n_spr"), ts:val("n_ts",40,200), slope:val("n_slope",0,60),
+    n:Math.round(val("n_n",1,200)), Av:val("n_Av",0.1,20), Cv:val("n_Cv",0.1,1), L:val("n_L",0.2,10), D:val("n_D",0.5,60), Ai:val("n_Ai",0,2000), Ci:val("n_Ci",0.1,1),
+    rm:$("n_rm").value==="imp"?"imp":"in", r:val("n_r",0.05,1)};
+}
+/* foyer : art. 4 (tableau 3, formules (1) à (5), tableau 5) et art. 16 ; α : art. 9 */
+function nFire(p){
+  var f={Wf:0, Af:0, alpha:0.8, ok:true, chk:false, warn:[]};
+  if (p.fm==="cat"){ f.Wf=NB.WF[p.cat]; f.Af=NB.AF[p.cat]; if (p.hs>NB.HCRIT[p.cat]+1e-9){ f.ok=false; f.warn.push(t("nWHigh",{h:fmt(p.hs,1),c:fmt(NB.HCRIT[p.cat],1)})); } }
+  else if (p.fm==="rackSpr"){
+    var x=0.18*p.hs, Af=(p.inrack?2/3:4/3)*p.hs*(p.w+x), Wf=p.inrack?(p.w+4*x):2*(p.w+4*x);
+    var Afc=Math.min(81,Math.max(9,Af)), Wfc=Math.min(36,Math.max(12,Wf));
+    if (Math.abs(Afc-Af)>1e-9 || Math.abs(Wfc-Wf)>1e-9) f.warn.push(t("nWClamp"));
+    f.Af=Afc; f.Wf=Wfc; f.alpha=0.5; f.x=x;
+  }
+  else if (p.fm==="rackNo"){ f.Wf=36; f.Af=81; }
+  else if (p.fm==="stack"){
+    var side=null;
+    if (p.hs<=3+1e-9) side = p.stackSpr ? (p.cat===4?9:6) : 9;
+    else if (p.hs<=4+1e-9 && p.stackSpr) side=9;
+    if (side===null){ f.ok=false; f.warn.push(t("nWStackNA")); side=9; }
+    f.Wf=4*side; f.Af=side*side; f.alpha=p.stackSpr?0.5:0.8;
+  }
+  else if (p.fm==="unknown"){ f.Wf=24; f.Af=36; }
+  else { f.Wf=p.Wf; f.Af=p.Af; if (p.Wf<12-1e-9 || p.Af<9-1e-9){ f.chk=true; f.warn.push(t("nWSmall")); } }
+  f.qfe = (p.qm==="calc" && p.hf>0 && p.hs>0) ? p.qf*p.hs/p.hf : p.qf;   /* 5.2 */
+  f.Qf = p.qm==="imp" ? p.Qf : f.alpha*f.qfe*f.Af;                       /* (8) */
+  return f;
+}
+/* (13) avec rapport r imposé */
+function nAvCv(Mf, Tc, To, db, r){
+  var th=Tc-To; if (!(db>0) || !(th>0)) return Infinity;
+  return Mf/NB.RHO*Math.sqrt((Tc*Tc + r*r*To*Tc)/(2*NB.G*db*th*To));
+}
+/* (13) avec AiCi donné : résolution exacte de l'itération sur AvCv/AiCi */
+function nAvCvAi(Mf, Tc, To, db, AiCi){
+  var th=Tc-To; if (!(db>0) || !(th>0) || !(AiCi>0)) return Infinity;
+  var c=Mf*Mf/(2*NB.G*db*th*To*NB.RHO*NB.RHO), den=1-c*To*Tc/(AiCi*AiCi);
+  return den>0 ? Math.sqrt(c*Tc*Tc/den) : Infinity;
+}
+function nState(p, f, Y){
+  var To=p.to+273, Mf=0.188*f.Wf*Math.pow(Y,1.5), th=f.Qf/Mf, tc=p.to+th;          /* (7) (9) (10) (12) */
+  var tcd = p.spr ? Math.min(tc, 1.5*p.ts) : tc, Tc=tcd+273, db=p.hc-Y;             /* 11.1, (11) */
+  var req = p.rm==="imp" ? nAvCv(Mf,Tc,To,db,p.r) : nAvCvAi(Mf,Tc,To,db,p.Ai*p.Ci);
+  return {To:To, Mf:Mf, th:th, tc:tc, tcd:tcd, Tc:Tc, thd:Tc-To, Tc0:p.to+273+th, db:db, req:req, req1:nAvCv(Mf,Tc,To,db,1)};
+}
+function nCompute(p){
+  var f=nFire(p), s=nState(p,f,p.Y);
+  var AvCvU=p.Av*p.Cv, prov=p.n*AvCvU, AiCi=p.Ai*p.Ci;
+  var crit=1.4*s.db*s.db;                                                            /* (15) */
+  var nCrit = (isFinite(s.req) && crit>0) ? Math.ceil(s.req/crit-1e-9) : Infinity;
+  var n400 = Math.max(1, Math.ceil(p.Ac/400-1e-9));                                  /* 11.2 d) */
+  var yMax=null, lo=0.3, hi=p.hc-0.01;
+  if (hi>lo && nState(p,f,lo).req<=prov){ for (var k=0;k<60;k++){ var m=(lo+hi)/2; if (nState(p,f,m).req<=prov) lo=m; else hi=m; } yMax=lo; }
+  var D6 = s.db>0 ? Math.pow(s.Mf*s.Tc0/(78*p.Wc*Math.sqrt(s.th)), 2/3) : Infinity;   /* (6) */
+  var WcMin = s.db>0 ? s.Mf*s.Tc0/(78*Math.pow(s.db,1.5)*Math.sqrt(s.th)) : Infinity;
+  var rhoC = NB.RHO*s.To/s.Tc, stack=(NB.RHO-rhoC)*NB.G*Math.max(0,s.db), V16 = s.Mf*s.Tc0/(NB.RHO*s.To);
+  var screen = Math.max(s.db+0.5, 0.15*p.hc);                                        /* 7.4 */
+  var checks=[];
+  function add(cl, key, ok, det, vars){ checks.push({cl:cl, txt:t(key, vars||{}), ok:ok, det:det}); }
+  var m2=" m²", mm=" m";
+  add("4, 16", "c4", f.ok ? (f.chk?null:true) : false, (f.warn.length? f.warn.join(" ")+" " : "")+"Wf = "+fmt(f.Wf,1)+mm+" ; Af = "+fmt(f.Af,2)+m2);
+  add("2.21", "cDb", s.db>0, "db = "+fmt(s.db,2)+mm);
+  add("7.2", "c72", p.Ac<=2000+1e-9, fmt(p.Ac,0)+m2);
+  add("7.3", "c73", p.Lc<=60+1e-9, fmt(p.Lc,1)+mm);
+  var yc=p.Y-p.hcirc;
+  add("6.1", "c61", p.Y>=3-1e-9 && (p.hcirc<=0 || yc>=2.5-1e-9), "Y = "+fmt(p.Y,2)+mm+(p.hcirc>0?" ; Y − "+fmt(p.hcirc,1)+" = "+fmt(yc,2)+mm:""));
+  add("6.2", "c62", p.Y>=p.hg+0.5-1e-9, fmt(p.hg,1)+" + 0,5 = "+fmt(p.hg+0.5,2)+mm);
+  if (p.hd>0) add("6.3", "c63", p.Y>=p.hd+0.5-1e-9, fmt(p.hd,1)+" + 0,5 = "+fmt(p.hd+0.5,2)+mm);
+  var lim = Math.min(p.Y, p.hcirc>0?yc:p.Y) < 3-1e-9 ? 200 : 300;
+  add("10", "c10", s.tc<=lim+1e-9, "tc = "+fmt(s.tc,1)+" °C", {lim:lim});
+  add("11.1 (13), 11.2", "c111", isFinite(s.req) && prov>=s.req-1e-9, fmt(prov,2)+" ≥ "+(isFinite(s.req)?fmt(s.req,2):t("nInf"))+m2+" ; "+t("nVYmax")+" "+(yMax===null?t("nNone"):fmt(yMax,2)+mm));
+  var pair = p.n>1 && p.D<3*s.db-1e-9, critU = pair ? 2*AvCvU : AvCvU;
+  add("11.2 a) (15)", "c112a", s.db>0 && critU<=crit+1e-9, (pair?"2 × ":"")+fmt(AvCvU,2)+" ≤ "+fmt(crit,2)+m2+(pair?" (D < 3·db = "+fmt(3*s.db,2)+mm+")":""));
+  add("11.2 b)", "c112b", p.L<=Math.min(3,s.db)+1e-9, fmt(p.L,2)+" ≤ "+fmt(Math.max(0,Math.min(3,s.db)),2)+mm);
+  if (p.n>1) add("11.2 c)", "c112c", p.D<=20+1e-9, fmt(p.D,1)+" ≤ 20"+mm);
+  add("11.2 d)", "c112d", p.n>=n400, p.n+" ≥ "+n400);
+  if (p.rm==="in") add("11.1 (14)", "c14", AiCi>=prov-1e-9, fmt(AiCi,2)+" ≥ "+fmt(prov,2)+m2);
+  else add("11.1 (14)", "c14r", p.r<=1+1e-9, "AvCv/AiCi = "+fmt(p.r,3));
+  if (p.corr) add("6.4 (6)", "c64", D6<=s.db+1e-9, "D = "+fmt(D6,2)+" ≤ db = "+fmt(s.db,2)+mm);
+  add("14.2, 14.3", "c142", p.slope<=25+1e-9 ? true : null, fmt(p.slope,0)+"°");
+  /* CEN/TR 12101-5 (complément, la NBN ne dit rien) : jamais compté comme non-conformité */
+  add("TR B.1", "cTrB1", p.Y<=10*Math.sqrt(f.Af)+1e-9 ? true : null, "Y = "+fmt(p.Y,2)+" ≤ 10·√Af = "+fmt(10*Math.sqrt(f.Af),1)+mm);
+  add("TR 6.6.2.5", "cTr20", s.thd>=20-1e-9 ? true : null, "θc = "+fmt(s.thd,1)+" K");
+  add("TR 6.2.2 f)", "cTr50", (s.thd>=50-1e-9 || p.Y>=3.5-1e-9) ? true : null, "θc = "+fmt(s.thd,1)+" K ; Y = "+fmt(p.Y,2)+mm);
+  add("TR 6.2.2 c), 6.6.2.10", "cTr10", s.db>=0.1*p.hc-1e-9 ? true : null, "db = "+fmt(s.db,2)+" ≥ 0,1·hc = "+fmt(0.1*p.hc,2)+mm);
+  var fails=0, todo=0; checks.forEach(function(c){ if (c.ok===false) fails++; else if (c.ok===null) todo++; });
+  return {f:f, s:s, AvCvU:AvCvU, prov:prov, AiCi:AiCi, crit:crit, nCrit:nCrit, n400:n400, nmin:Math.max(nCrit,n400), yMax:yMax,
+    D6:D6, WcMin:WcMin, stack:stack, V16:V16, screen:screen, avReq:s.req/p.Cv, checks:checks, fails:fails, todo:todo, ok:fails===0};
+}
+
+function nShow(){
+  var fm=$("n_fm").value, qm=$("n_qm").value, rm=$("n_rm").value;
+  document.querySelectorAll("#nbnMain [data-show]").forEach(function(e){ e.hidden = e.dataset.show.split(" ").indexOf(fm)<0; });
+  document.querySelectorAll("#nbnMain [data-showq]").forEach(function(e){ e.hidden = e.dataset.showq!==qm; });
+  document.querySelectorAll("#nbnMain [data-showr]").forEach(function(e){ e.hidden = e.dataset.showr!==rm; });
+  $("n_ts").disabled = !$("n_spr").checked;
+}
+function nRecompute(){
+  nShow(); np=nRead(); nres=nCompute(np);
+  nVerdict(); nDraw(); nChart(); nReadouts(); nChecks();
+}
+function nm2(x, n){ return isFinite(x) ? fmt(x, n===undefined?2:n)+" m²" : t("nInf"); }
+function nVerdict(){
+  var r=nres, p=np;
+  $("n_verdict").className="verdict "+(r.ok?"ok":"bad");
+  $("n_vTag").textContent = r.ok ? t("nOk") : t("nBad",{n:r.fails});
+  $("n_vReq").textContent = nm2(r.s.req);
+  $("n_vProv").textContent = nm2(r.prov);
+  $("n_vYmax").textContent = r.yMax===null ? t("nNone") : fmt(r.yMax,2)+" m";
+  $("n_vText").textContent = r.ok ? (r.todo ? t("nOkText",{y:fmt(p.Y,2)+" m", k:r.todo}) : t("nOkText0",{y:fmt(p.Y,2)+" m"})) : t("nBadText");
+  var w=$("n_wFire"), msgs=r.f.warn.slice();
+  if (p.rm==="in" && !isFinite(r.s.req) && r.s.db>0) msgs.push(t("nNoAi",{a:fmt(r.AiCi,2)}));
+  w.hidden = msgs.length===0; w.textContent = msgs.join(" ");
+}
+function nReadouts(){
+  var r=nres, s=r.s, p=np;
+  var ro=[
+    [t("rWf"), fmt(r.f.Wf,1)+" m"], [t("rAf"), fmt(r.f.Af,2)+" m²"], [t("rAlpha"), p.qm==="imp"?"—":fmt(r.f.alpha,1)],
+    [t("rQf"), fmt(r.f.Qf,0)+" kW"], [t("rMf"), fmt(s.Mf,2)+" kg/s"], [t("rTc"), fmt(s.tc,1)+" °C"], [t("rTcd"), fmt(s.tcd,1)+" °C"],
+    [t("rDb"), fmt(s.db,2)+" m"], [t("rReq1"), nm2(s.req1)], [t("rAvReq"), nm2(r.avReq)], [t("rCrit"), nm2(r.crit)],
+    [t("rNmin"), isFinite(r.nmin)? String(r.nmin) : t("nInf")], [t("rScreen"), fmt(r.screen,2)+" m"], [t("rWcMin"), isFinite(r.WcMin)?fmt(r.WcMin,2)+" m":t("nInf")],
+    [t("rStack"), fmt(r.stack,1)+" Pa"], [t("rV16"), fmt(r.V16,1)+" m³/s"]
+  ];
+  $("n_readouts").innerHTML = ro.map(function(x){ return '<div class="ro"><div class="k">'+esc(x[0])+'</div><div class="v">'+esc(x[1])+'</div></div>'; }).join("");
+}
+function nChecks(){
+  var h='<thead><tr><th scope="col">'+esc(t("thCl"))+'</th><th scope="col">'+esc(t("thCrit"))+'</th><th scope="col">'+esc(t("thVal"))+'</th><th scope="col">'+esc(t("thSt"))+'</th></tr></thead><tbody>';
+  nres.checks.forEach(function(c){
+    var cls = c.ok===true?"okc":(c.ok===false?"badc":"infc"), st = c.ok===true?t("sOk"):(c.ok===false?t("sBad"):t("sChk"));
+    h+='<tr><td>'+esc(c.cl)+'</td><td>'+esc(c.txt)+'</td><td>'+esc(c.det)+'</td><td class="st '+cls+'">'+esc(st)+'</td></tr>';
+  });
+  $("n_checks").innerHTML = h+'</tbody>';
+}
+/* coupe en régime établi */
+function nDraw(){
+  var p=np, r=nres, s=r.s, svg=$("n_room"), C=cssC(); clearSvg(svg);
+  var X0=100, X1=520, Y1=345, Yt=70, Htop=Math.max(p.hc, p.Y, 3)*1.0, sc=(Y1-Yt)/Htop;
+  var yc=Y1-p.hc*sc, yl=Y1-Math.min(p.Y,p.hc)*sc;
+  el("line",{x1:20,y1:Y1,x2:640,y2:Y1,stroke:C("--wall"),"stroke-width":2},svg);
+  el("rect",{x:X0,y:yc,width:X1-X0,height:Y1-yc,fill:C("--room")},svg);
+  var heat=Math.min(1, Math.max(0,s.tc-p.to)/300);
+  if (yl>yc+0.5){
+    el("rect",{x:X0,y:yc,width:X1-X0,height:yl-yc,fill:C("--smoke"),"fill-opacity":(0.3+0.45*heat).toFixed(2)},svg);
+    el("line",{x1:X0,y1:yl,x2:X1,y2:yl,stroke:C("--smoke"),"stroke-width":2},svg);
+  }
+  /* stockage */
+  if (p.hg>0){ var gy=Y1-Math.min(p.hg,p.hc)*sc; for (var gx=X0+20; gx<X0+150; gx+=42) el("rect",{x:gx,y:gy,width:34,height:Y1-gy,fill:"none",stroke:C("--muted"),"stroke-width":1.5},svg);
+    el("text",{x:X0+22,y:gy-6,"font-size":13,fill:C("--muted")},svg,t("nGoods")+" "+fmt(p.hg,1)+" m"); }
+  /* foyer et panache */
+  var fx=(X0+X1)/2+40, fw=Math.max(14, Math.min(80, Math.sqrt(r.f.Af)*9));
+  el("polygon",{points:[fx-fw/2,Y1-2, fx+fw/2,Y1-2, fx+fw/2+(Y1-yl)*0.3,yl, fx-fw/2-(Y1-yl)*0.3,yl].join(" "),fill:C("--smoke"),"fill-opacity":"0.25"},svg);
+  var fh=14+20*Math.min(1, r.f.Qf/8000);
+  el("path",{d:"M"+(fx-fw/2)+" "+Y1+" Q"+(fx-fw/4)+" "+(Y1-fh*0.7)+" "+fx+" "+(Y1-fh)+" Q"+(fx+fw/4)+" "+(Y1-fh*0.7)+" "+(fx+fw/2)+" "+Y1+" Z",fill:C("--fire")},svg);
+  el("text",{x:fx,y:Y1+18,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,t("nFireL")+" Wf "+fmt(r.f.Wf,1)+" m · Qf "+fmt(r.f.Qf/1000,2)+" MW");
+  /* plume entrainment arrows */
+  var am=C("--air"), ym=(Y1+yl)/2;
+  if (Y1-yl>50){ arrow(svg, fx-fw/2-70, ym, fx-fw/2-18-(Y1-ym)*0.15, ym, 2.5, am, "flow"); arrow(svg, fx+fw/2+70, ym, fx+fw/2+18+(Y1-ym)*0.15, ym, 2.5, am, "flow"); }
+  /* murs */
+  el("polyline",{points:[X0,Y1, X0,yc, X1,yc, X1,Y1].join(" "),fill:"none",stroke:C("--wall"),"stroke-width":5},svg);
+  /* écran de cantonnement côté droit */
+  var scrH=Math.min(r.screen, p.hc)*sc;
+  el("line",{x1:X1-40,y1:yc,x2:X1-40,y2:yc+scrH,stroke:C("--wall"),"stroke-width":4,"stroke-dasharray":"2 3"},svg);
+  el("text",{x:X1-44,y:yc+scrH+14,"text-anchor":"end","font-size":12,fill:C("--muted")},svg,t("nScreenL")+" "+fmt(r.screen,2)+" m");
+  /* exutoires */
+  var nd=Math.min(p.n, 8), span=(X1-X0-120), sm=C("--smoke");
+  var vw=Math.max(8, Math.min(46, Math.sqrt(p.Av)*16)), okFlow = isFinite(r.s.req) && r.s.db>0;
+  for (var i=0;i<nd;i++){
+    var vx = X0+60 + (nd===1? span/2 : i*span/(nd-1));
+    el("line",{x1:vx-vw/2,y1:yc,x2:vx+vw/2,y2:yc,stroke:C("--bg"),"stroke-width":7},svg);
+    el("line",{x1:vx-vw/2,y1:yc,x2:vx-vw/2-6,y2:yc-16,stroke:C("--wall"),"stroke-width":3},svg);
+    el("line",{x1:vx+vw/2,y1:yc,x2:vx+vw/2+6,y2:yc-16,stroke:C("--wall"),"stroke-width":3},svg);
+    if (okFlow) arrow(svg, vx, yc+22, vx, yc-34, 3+Math.min(5, r.prov/Math.max(1,p.n)), sm, "flow");
+  }
+  el("text",{x:(X0+X1)/2,y:yc-42,"text-anchor":"middle","font-size":14,"font-weight":700,fill:C("--ink")},svg,p.n+" "+t("nExut")+" · Σ AvCv "+fmt(r.prov,2)+" m² ("+t("reqL")+" "+(isFinite(s.req)?fmt(s.req,2):"∞")+" m²)");
+  /* amenées d'air */
+  var ih=Math.min(Math.max(0.6, Math.min(p.Y*0.6, 2.5))*sc, 60);
+  [[X0,1],[X1,-1]].forEach(function(w){
+    var xw=w[0], d=w[1];
+    el("line",{x1:xw,y1:Y1-ih,x2:xw,y2:Y1,stroke:C("--bg"),"stroke-width":7},svg);
+    if (p.Ai>0) arrow(svg, xw-d*56, Y1-ih/2, xw+d*34, Y1-ih/2, 4, am, "flow");
+  });
+  el("text",{x:X0+6,y:Y1-ih-8,"text-anchor":"start","font-size":13,fill:am},svg,t("nInlet")+" AiCi "+fmt(r.AiCi,1)+" m²");
+  /* sprinkleurs */
+  if (p.spr){ for (var sx=X0+30; sx<X1-30; sx+=70) el("polygon",{points:[sx-5,yc+3, sx+5,yc+3, sx,yc+11].join(" "),fill:C("--water")},svg); }
+  /* cotes */
+  var dx=X1+22, pc=C("--person");
+  el("line",{x1:dx,y1:Y1,x2:dx,y2:yl,stroke:pc,"stroke-width":2},svg);
+  el("text",{x:dx+5,y:(Y1+yl)/2,"font-size":14,"font-weight":700,fill:pc},svg,"Y "+fmt(p.Y,2)+" m");
+  el("line",{x1:X0,y1:yl,x2:X1,y2:yl,stroke:pc,"stroke-width":1.5,"stroke-dasharray":"6 5"},svg);
+  if (s.db>0){ el("line",{x1:dx+48,y1:yc,x2:dx+48,y2:yl,stroke:C("--smoke"),"stroke-width":2},svg);
+    el("text",{x:dx+52,y:(yc+yl)/2+4,"font-size":13,fill:C("--ink")},svg,"db "+fmt(s.db,2)); }
+  el("text",{x:X0+8,y:Math.max(yc+18, Math.min(yl-8, yc+40)),"font-size":14,"font-weight":700,fill:C("--ink")},svg,"tc "+fmt(s.tc,0)+" °C · Mf "+fmt(s.Mf,1)+" kg/s");
+  el("text",{x:X0-8,y:yc+4,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,"hc "+fmt(p.hc,2)+" m");
+  $("n_roomDesc").textContent = t("nRoomDesc",{hc:fmt(p.hc,2), y:fmt(p.Y,2), n:p.n, tc:fmt(s.tc,0)});
+}
+/* courbe AvCv requis (13) en fonction de Y */
+function nChart(){
+  var p=np, r=nres, svg=$("n_chart"), C=cssC(); clearSvg(svg);
+  var f=r.f, yA=0.5, yB=Math.max(yA+0.5, p.hc-0.05), N=120, pts=[], maxA=0;
+  for (var i=0;i<=N;i++){ var y=yA+(yB-yA)*i/N, a=nState(p,f,y).req; pts.push([y,a]); }
+  var ref=Math.max(r.prov, isFinite(r.s.req)?r.s.req:0);
+  maxA = Math.max(1, ref*2.2);
+  var stepA=niceStepN(maxA/6); maxA=Math.ceil(maxA/stepA)*stepA;
+  function X(y){ return CH.x0 + (y/ yB)*(CH.x1-CH.x0); }
+  function Yp(a){ return CH.y1 - Math.min(a,maxA)/maxA*(CH.y1-CH.y0); }
+  var stepY = yB<=8?1:(yB<=16?2:5);
+  for (var yy=0; yy<=yB+1e-9; yy+=stepY){ el("line",{x1:X(yy),y1:CH.y0,x2:X(yy),y2:CH.y1,stroke:C("--line"),"stroke-width":1},svg); el("text",{x:X(yy),y:CH.y1+16,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,String(yy)); }
+  for (var a=0; a<=maxA+1e-9; a+=stepA){ el("line",{x1:CH.x0,y1:Yp(a),x2:CH.x1,y2:Yp(a),stroke:C("--line"),"stroke-width":1},svg); el("text",{x:CH.x0-6,y:Yp(a)+4,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,fmt(a, stepA<1?1:0)); }
+  el("text",{x:(CH.x0+CH.x1)/2,y:CH.y1+34,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("axYn"));
+  el("text",{x:14,y:(CH.y0+CH.y1)/2,"text-anchor":"middle","font-size":15,fill:C("--muted"),transform:"rotate(-90 14 "+((CH.y0+CH.y1)/2)+")"},svg,t("axAn"));
+  var seg=[]; pts.forEach(function(q){ if (isFinite(q[1]) && q[1]<=maxA*1.5) seg.push(X(q[0]).toFixed(1)+","+Yp(q[1]).toFixed(1)); });
+  if (seg.length>1) el("polyline",{points:seg.join(" "),fill:"none",stroke:C("--smoke"),"stroke-width":3},svg);
+  el("line",{x1:CH.x0,y1:Yp(r.prov),x2:CH.x1,y2:Yp(r.prov),stroke:C("--air"),"stroke-width":2.5,"stroke-dasharray":"10 4"},svg);
+  el("text",{x:CH.x0+6,y:Yp(r.prov)-6,"font-size":14,"font-weight":700,fill:C("--air")},svg,t("provL")+" "+fmt(r.prov,2)+" m²");
+  el("line",{x1:X(p.Y),y1:CH.y0,x2:X(p.Y),y2:CH.y1,stroke:C("--person"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("text",{x:X(p.Y)+4,y:CH.y0+12,"font-size":14,"font-weight":700,fill:C("--person")},svg,"Y "+fmt(p.Y,2)+" m");
+  if (isFinite(r.s.req)) el("circle",{cx:X(p.Y),cy:Yp(r.s.req),r:5,fill:r.prov>=r.s.req?C("--ok"):C("--bad")},svg);
+  if (r.yMax!==null){ el("circle",{cx:X(r.yMax),cy:Yp(r.prov),r:6,fill:"none",stroke:C("--ok"),"stroke-width":3},svg);
+    el("text",{x:X(r.yMax)-8,y:Yp(r.prov)+20,"text-anchor":"end","font-size":14,"font-weight":700,fill:C("--ok")},svg,t("ymaxL")+" "+fmt(r.yMax,2)+" m"); }
+  $("n_chartDesc").textContent = t("nChartDesc",{p:fmt(r.prov,2), y:fmt(p.Y,2), ym:r.yMax===null?t("nNone"):fmt(r.yMax,2)+" m"});
+}
+function niceStepN(x){ if (!(x>0)) return 1; var e=Math.pow(10,Math.floor(Math.log10(x))), q=x/e; return (q<=1?1:q<=2?2:q<=5?5:10)*e; }
+function nMark(key){ document.querySelectorAll("[data-nscen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.nscen===key?"true":"false"); }); }
+function nApply(key){
+  var s=NSCEN[key]; NIDS.forEach(function(id){ var e=$(id); if (e.type==="checkbox") e.checked=!!s[id]; else e.value=s[id]; });
+  nMark(key); nRecompute();
+}
+function setMode(m, store){
+  mode = m==="nbn" ? "nbn" : "free";
+  $("freeMain").hidden = mode!=="free"; $("nbnMain").hidden = mode!=="nbn";
+  $("mode-free").setAttribute("aria-pressed", String(mode==="free")); $("mode-nbn").setAttribute("aria-pressed", String(mode==="nbn"));
+  if (mode==="nbn"){ setPlaying(false); nRecompute(); } else if (sim){ drawChart(); render(); }
+  if (store){ try { localStorage.setItem("seco-naturel-mode", mode); } catch(e){} }
+}
+$("mode-free").addEventListener("click", function(){ setMode("free", true); });
+$("mode-nbn").addEventListener("click", function(){ setMode("nbn", true); });
+document.querySelectorAll("[data-nscen]").forEach(function(b){ b.addEventListener("click", function(){ nApply(b.dataset.nscen); }); });
+NIDS.forEach(function(id){ var e=$(id); e.addEventListener((e.tagName==="SELECT"||e.type==="checkbox")?"change":"input", function(){ nMark(null); nRecompute(); }); });
+$("n_anim").addEventListener("click", function(){ nAnimOn=!nAnimOn; document.body.classList.toggle("paused", !nAnimOn); $("n_anim").setAttribute("aria-pressed", String(!nAnimOn)); $("n_anim").textContent = nAnimOn?t("nPause"):t("nPlay"); });
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ if (mode==="nbn") nRecompute(); }); } catch(e){}
+
 /* test hook (read-only) */
+window.__desenfumageNBN = { compute:function(o){ var p=nRead(); for (var k in o) p[k]=o[k]; return nCompute(p); }, avcv:nAvCv, avcvAi:nAvCvAi, fire:nFire,
+  scenarios:NSCEN, apply:nApply, get res(){ return nres; }, get params(){ return np; }, setMode:setMode };
 window.__desenfumage = { simulate:simulate, vents:vents, scenarios:SCEN, get sim(){ return sim; }, get simB(){ return simB; }, get params(){ return params; },
   seek:function(s){ cur=Math.max(0,Math.min(sim.dur,s)); render(); } };
 
 applyLang();
 applyScenario("good");
+nApply("ware");
+(function(){
+  var m=null; try { m = new URLSearchParams(location.search).get("mode"); } catch(e){}
+  if (m!=="nbn" && m!=="free"){ try { m = localStorage.getItem("seco-naturel-mode"); } catch(e){ m=null; } }
+  setMode(m==="nbn" ? "nbn" : "free", false);
+})();
 })();
 </script>
 </body>

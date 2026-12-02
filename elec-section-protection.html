@@ -204,6 +204,7 @@ svg{display:block;width:100%;height:auto}
         <select id="sys">
           <option value="mono" data-i18n="sMono">Monophasé 230 V</option>
           <option value="tri" data-i18n="sTri">Triphasé 400 V (équilibré)</option>
+          <option value="tri230" data-i18n="sTri230">Triphasé 3 × 230 V sans neutre (équilibré)</option>
         </select>
       </div>
     </section>
@@ -263,7 +264,7 @@ svg{display:block;width:100%;height:auto}
           <li><b>Fusibles gG</b> (vérification complémentaire, principe de HD 60364-4-43, 433.1) : <code>I2 ≤ 1,45·Iz</code> avec I2 = courant conventionnel de fusion, pris ici à 1,6·In (In ≥ 16 A) ou 1,9·In (In &lt; 16 A). Pour un disjoncteur, I2 = 1,45·In et la condition découle de In &lt; Iz.</li>
           <li><b>Iz (modèle simplifié d'exemple)</b> : <code>Iz = a·S^b · k_pose · k_isolant · k_matériau · k_3c · kθ · k_groupement</code>. a et b reproduisent l'ordre de grandeur d'un câble cuivre PVC, 2 conducteurs chargés, fixé sur paroi, à 30 °C. Ce n'est pas un tableau de la norme : ordre de grandeur seulement.</li>
           <li><b>Correction de température</b> (loi physique d'échauffement) : <code>kθ = √((θmax − θa)/(θmax − θréf))</code>, θmax = 70 °C (PVC) ou 90 °C (XLPE), θréf = 30 °C (air) ou 20 °C (sol, pose enterrée).</li>
-          <li><b>Chute de tension</b> : <code>ΔU = b·IB·L·(ρ·cos φ/S + λ·sin φ)</code>, b = 2 en monophasé (référence 230 V), b = √3 en triphasé équilibré (référence 400 V) ; <code>ΔU % = 100·ΔU/U</code>. ρ à chaud = 1,25 × ρ à 20 °C. La limite admise (5 % par défaut) est une valeur d'exemple : appliquer la limite du texte applicable selon l'origine de l'alimentation et le type de circuit.</li>
+          <li><b>Chute de tension</b> : <code>ΔU = b·IB·L·(ρ·cos φ/S + λ·sin φ)</code>, b = 2 en monophasé (référence 230 V), b = √3 en triphasé équilibré (référence entre phases : 400 V, ou 230 V pour un réseau 3 × 230 V) ; <code>ΔU % = 100·ΔU/U</code>. ρ à chaud = 1,25 × ρ à 20 °C. Le RGIE (Livre 1, 5.2.1 b et 5.2.5) ne fixe pas de valeur : il renvoie aux règles de l'art ; la limite admise (5 % par défaut) est donc une valeur d'exemple à remplacer par celle retenue selon l'origine de l'alimentation et le type de circuit.</li>
         </ul>
         <p><b>Limites</b> : la protection contre les courts-circuits (contrainte thermique k²S²) n'est pas vérifiée ici ; les facteurs de pose, de groupement et de matériau sont des exemples ; harmoniques et neutre chargé ignorés. Les numéros de clause du RGIE Livre 1 sont à confirmer sur le texte en vigueur lors de la validation de l'outil.</p>
       </div>
@@ -273,7 +274,7 @@ svg{display:block;width:100%;height:auto}
           <li><b>gG-smeltveiligheden</b> (bijkomende controle, principe van HD 60364-4-43, 433.1): <code>I2 ≤ 1,45·Iz</code> met I2 = conventionele smeltstroom, hier 1,6·In (In ≥ 16 A) of 1,9·In (In &lt; 16 A). Voor een automaat is I2 = 1,45·In en volgt de voorwaarde uit In &lt; Iz.</li>
           <li><b>Iz (vereenvoudigd voorbeeldmodel)</b>: <code>Iz = a·S^b · k_legging · k_isolatie · k_materiaal · k_3g · kθ · k_groepering</code>. a en b geven de grootteorde van een koperen PVC-kabel, 2 belaste geleiders, op een wand bevestigd, bij 30 °C. Dit is geen tabel uit de norm: enkel grootteorde.</li>
           <li><b>Temperatuurcorrectie</b> (fysische opwarmingswet): <code>kθ = √((θmax − θa)/(θmax − θref))</code>, θmax = 70 °C (PVC) of 90 °C (XLPE), θref = 30 °C (lucht) of 20 °C (grond, ingegraven).</li>
-          <li><b>Spanningsval</b>: <code>ΔU = b·IB·L·(ρ·cos φ/S + λ·sin φ)</code>, b = 2 eenfasig (referentie 230 V), b = √3 driefasig evenwichtig (referentie 400 V); <code>ΔU % = 100·ΔU/U</code>. ρ warm = 1,25 × ρ bij 20 °C. De toegelaten grens (standaard 5 %) is een voorbeeldwaarde: de grens van de toepasselijke tekst gebruiken volgens de oorsprong van de voeding en het type kring.</li>
+          <li><b>Spanningsval</b>: <code>ΔU = b·IB·L·(ρ·cos φ/S + λ·sin φ)</code>, b = 2 eenfasig (referentie 230 V), b = √3 driefasig evenwichtig (referentie tussen fasen: 400 V, of 230 V voor een net 3 × 230 V); <code>ΔU % = 100·ΔU/U</code>. ρ warm = 1,25 × ρ bij 20 °C. Het AREI (Boek 1, 5.2.1 b en 5.2.5) legt geen waarde op maar verwijst naar de regels van goed vakmanschap; de toegelaten grens (standaard 5 %) is dus een voorbeeldwaarde, te vervangen door de grens die volgens de oorsprong van de voeding en het type kring wordt gekozen.</li>
         </ul>
         <p><b>Beperkingen</b>: de bescherming tegen kortsluiting (thermische belasting k²S²) wordt hier niet gecontroleerd; legging-, groepering- en materiaalfactoren zijn voorbeelden; harmonischen en belaste nulgeleider genegeerd. De clausulenummers van AREI Boek 1 moeten bij de validatie van het hulpmiddel op de geldende tekst worden bevestigd.</p>
       </div>
@@ -293,7 +294,7 @@ var I18N = {
   hCable:"Canalisation", lS:"S (mm²)", lMat:"Matériau", mCu:"Cuivre", mAl:"Aluminium", lIns:"Isolant", lNc:"Cond. chargés",
   lPose:"Mode de pose (simplifié)", poA1:"Conduit dans paroi isolante", poB1:"Conduit ou goulotte sur paroi", poC:"Câble fixé sur paroi (référence)", poE:"Câble à l'air libre, chemin de câbles perforé", poD:"Câble enterré sous fourreau",
   lTa:"Température ambiante (ou du sol)", lKg:"Groupement (facteur d'exemple)", g1:"Seul : 1,00", g2:"2 circuits jointifs : 0,80", g3:"3 circuits jointifs : 0,70", g5:"4 à 5 circuits jointifs : 0,60", g9:"6 à 9 circuits jointifs : 0,50",
-  hDrop:"Chute de tension", lL:"Longueur L", lSys:"Réseau", sMono:"Monophasé 230 V", sTri:"Triphasé 400 V (équilibré)",
+  hDrop:"Chute de tension", lL:"Longueur L", lSys:"Réseau", sMono:"Monophasé 230 V", sTri:"Triphasé 400 V (équilibré)", sTri230:"Triphasé 3 × 230 V sans neutre (équilibré)",
   hyp:"Hypothèses (modifiables)", ldU:"Chute de tension admise (%), exemple", lza:"Iz réf. : coefficient a (A)", lzb:"Iz réf. : exposant b", lkx:"Facteur XLPE / PVC", lkal:"Facteur aluminium / cuivre", lk3:"Facteur 3 conducteurs chargés", lRhoCu:"ρ cuivre à chaud (Ω·mm²/m)", lRhoAl:"ρ aluminium à chaud (Ω·mm²/m)", lLam:"Réactance linéique λ (mΩ/m)",
   hypNote:"Toutes ces valeurs sont des exemples d'ordre de grandeur, pas des valeurs de la norme : pour un contre-calcul, remplacer Iz par la valeur du tableau applicable ou du fabricant. Facteurs de pose d'exemple : conduit dans paroi isolante 0,72 ; conduit sur paroi 0,89 ; fixé sur paroi 1,00 ; air libre 1,08 ; enterré 0,95.",
   result:"Résultat", schema:"Canalisation et échelle des courants", chartTitle:"Chute de tension en fonction de la longueur", lgFlow:"courant d'emploi",
@@ -314,7 +315,7 @@ var I18N = {
   hCable:"Leiding", lS:"S (mm²)", lMat:"Materiaal", mCu:"Koper", mAl:"Aluminium", lIns:"Isolatie", lNc:"Belaste geleiders",
   lPose:"Plaatsingswijze (vereenvoudigd)", poA1:"Buis in isolerende wand", poB1:"Buis of goot op wand", poC:"Kabel op wand bevestigd (referentie)", poE:"Kabel in vrije lucht, geperforeerde kabelgoot", poD:"Ingegraven kabel in buis",
   lTa:"Omgevingstemperatuur (of van de grond)", lKg:"Groepering (voorbeeldfactor)", g1:"Alleen: 1,00", g2:"2 kringen tegen elkaar: 0,80", g3:"3 kringen tegen elkaar: 0,70", g5:"4 tot 5 kringen tegen elkaar: 0,60", g9:"6 tot 9 kringen tegen elkaar: 0,50",
-  hDrop:"Spanningsval", lL:"Lengte L", lSys:"Net", sMono:"Eenfasig 230 V", sTri:"Driefasig 400 V (evenwichtig)",
+  hDrop:"Spanningsval", lL:"Lengte L", lSys:"Net", sMono:"Eenfasig 230 V", sTri:"Driefasig 400 V (evenwichtig)", sTri230:"Driefasig 3 × 230 V zonder nulgeleider (evenwichtig)",
   hyp:"Aannames (aanpasbaar)", ldU:"Toegelaten spanningsval (%), voorbeeld", lza:"Iz ref.: coëfficiënt a (A)", lzb:"Iz ref.: exponent b", lkx:"Factor XLPE / PVC", lkal:"Factor aluminium / koper", lk3:"Factor 3 belaste geleiders", lRhoCu:"ρ koper warm (Ω·mm²/m)", lRhoAl:"ρ aluminium warm (Ω·mm²/m)", lLam:"Lineaire reactantie λ (mΩ/m)",
   hypNote:"Al deze waarden zijn voorbeelden van grootteorde, geen waarden uit de norm: voor een tegenberekening Iz vervangen door de waarde uit de toepasselijke tabel of van de fabrikant. Voorbeeldfactoren voor plaatsing: buis in isolerende wand 0,72; buis op wand 0,89; op wand bevestigd 1,00; vrije lucht 1,08; ingegraven 0,95.",
   result:"Resultaat", schema:"Leiding en stroomschaal", chartTitle:"Spanningsval in functie van de lengte", lgFlow:"bedrijfsstroom",
@@ -349,7 +350,7 @@ function compute(p){
   var Iz = Iz0*k;
   var rho = p.mat==="al"?p.rhoAl:p.rhoCu, lam=p.lam/1000;
   var sin = Math.sqrt(Math.max(0,1-p.cos*p.cos));
-  var b = p.sys==="tri"?Math.sqrt(3):2, U = p.sys==="tri"?400:230;
+  var b = p.sys==="mono"?2:Math.sqrt(3), U = p.sys==="tri"?400:230;
   var perM = b*p.IB*(rho*p.cos/p.S + lam*sin);
   var dU = perM*p.L, dUp = 100*dU/U;
   var Lmax = perM>0 ? p.dUmax*U/100/perM : Infinity;

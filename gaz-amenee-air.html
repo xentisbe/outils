@@ -159,11 +159,11 @@ table.calc td.ok{color:var(--ok);font-weight:700} table.calc td.bad{color:var(--
       </div>
       <div class="field">
         <label for="pb2"><span data-i18n="lPb2">Type B2 ou B3 (sans coupe-tirage)</span><output for="pb2" id="o-pb2"></output></label>
-        <input type="range" id="pb2" min="0" max="500" step="1">
+        <input type="range" id="pb2" min="0" max="3000" step="1">
       </div>
       <div class="field">
         <label for="pc"><span data-i18n="lPc">Type C (circuit étanche)</span><output for="pc" id="o-pc"></output></label>
-        <input type="range" id="pc" min="0" max="500" step="1">
+        <input type="range" id="pc" min="0" max="3000" step="1">
         <div class="hint" data-i18n="hP">Puissance utile de la plaque (Pn), pas le débit calorifique (Qn).</div>
       </div>
       <label class="check"><input type="checkbox" id="boiler"><span data-i18n="lBoiler">Les appareils de type B sont des chaudières de chauffage central (NBN/DTD B 61-002)</span></label>
@@ -496,7 +496,7 @@ var SCEN = {
  boilerRoom: {gas:"ng", bldg:"exist", pa:0, pb1:0, pb2:400, pc:0, boiler:true, room:"tech", transfer:"0", hood:0, sin:2000, sout:800, vol:120, chim:"gt6", nbg:3}
 };
 function readParams(){
-  return {gas:sel("gas"), bldg:sel("bldg"), pa:num("pa",0,30), pb1:num("pb1",0,500), pb2:num("pb2",0,500), pc:num("pc",0,500), boiler:chk("boiler"), room:sel("room"),
+  return {gas:sel("gas"), bldg:sel("bldg"), pa:num("pa",0,30), pb1:num("pb1",0,500), pb2:num("pb2",0,3000), pc:num("pc",0,3000), boiler:chk("boiler"), room:sel("room"),
     transfer:parseInt(sel("transfer"),10), hood:num("hood",0,800), sin:num("sin",0,50000), sout:num("sout",0,50000), vol:num("vol",0.1,5000), chim:sel("chim"), nbg:Math.round(num("nbg",0,12))};
 }
 function compute(p){
@@ -505,7 +505,7 @@ function compute(p){
   if (br){
     need=true; refIn="NBN/DTD B 61-001, 7.2.2"; refOut="NBN/DTD B 61-001, 7.3.2";
     var gt6=p.chim==="gt6", Sb, f;
-    if (Pt<1200){ Sb=(gt6?1:1.5)*Pt/17.5; f=(gt6?"":"1,5 × ")+fmt(Pt,0)+" / 17,5"; }
+    if (gt6 ? Pt<=1200 : Pt<1200){ Sb=(gt6?1:1.5)*Pt/17.5; f=(gt6?"":"1,5 × ")+fmt(Pt,0)+" / 17,5"; }
     else { Sb=(gt6?2:3)*Math.sqrt(Pt); f=(gt6?"2":"3")+" × √"+fmt(Pt,0); if (Pt>12000){ exact=true; warns.push(t("wBig")); } }
     calc.push([t("cBR"), "<code>"+f+" = "+fmt(Sb,1)+" dm²</code>"]);
     var maj = p.nbg>3 ? 1+0.1*(p.nbg-3) : 1;

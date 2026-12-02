@@ -114,6 +114,7 @@ svg{display:block;width:100%;height:auto}
         <button type="button" data-scen="good" data-i18n="scGood">18 modules, 2 chaînes, onduleur 1000 V</button>
         <button type="button" data-scen="many" data-i18n="scMany">23 modules : tension à −10 °C trop élevée</button>
         <button type="button" data-scen="par" data-i18n="scPar">4 chaînes en parallèle sans fusible de chaîne</button>
+        <button type="button" data-scen="small" data-i18n="scSmall">6 modules, onduleur 600 V</button>
       </div>
     </section>
 
@@ -130,7 +131,7 @@ svg{display:block;width:100%;height:auto}
       </div>
       <div class="field">
         <label for="beta"><span data-i18n="lBeta">Coefficient de température de Voc</span><output for="beta" id="o-beta"></output></label>
-        <input type="range" id="beta" min="-0.5" max="-0.2" step="0.01" value="-0.27">
+        <input type="range" id="beta" min="-0.5" max="-0.2" step="0.001" value="-0.27">
       </div>
       <div class="field">
         <label for="Tmin"><span data-i18n="lTmin">Température minimale des cellules</span><output for="Tmin" id="o-Tmin"></output></label>
@@ -170,6 +171,7 @@ svg{display:block;width:100%;height:auto}
       <details id="hypBox">
         <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
         <div class="hyp">
+          <div><label for="betaMv" data-i18n="lBetaMv">β(Voc) en mV/K (si la fiche le donne ainsi)</label><input type="number" id="betaMv" min="-300" max="0" step="1" placeholder="—"></div>
           <div><label for="Iocpr" data-i18n="lIocpr">Module : calibre max de protection série (A)</label><input type="number" id="Iocpr" min="5" max="40" step="1" value="25"></div>
           <div><label for="kI" data-i18n="lkI">Majoration de Isc (irradiance)</label><input type="number" id="kI" min="1" max="1.5" step="0.05" value="1.25"></div>
           <div><label for="Vmp" data-i18n="lVmp">Vmp du module (STC, V)</label><input type="number" id="Vmp" min="15" max="55" step="0.1" value="34.5"></div>
@@ -218,8 +220,8 @@ svg{display:block;width:100%;height:auto}
       <p class="disclaimer" data-i18n="disclaimer">Aide au contre-calcul : vérifier les clauses sur le texte en vigueur du RGIE avant tout usage en rapport.</p>
       <div data-lang="fr">
         <ul>
-          <li><b>Cadre</b> : RGIE Livre 1, partie 7, installations photovoltaïques (7.12) ; principes de dimensionnement côté continu de IEC 62548-1 et HD 60364-7-712.</li>
-          <li><b>Tension à froid</b> : <code>Voc(Tmin) = Ns · Voc,STC · (1 + β/100 · (Tmin − 25))</code>, β en %/K (négatif). Elle doit rester ≤ tension DC maximale de l'onduleur et ≤ tension système maximale du module.</li>
+          <li><b>Cadre</b> : RGIE Livre 1, chapitre 7.112 (installations photovoltaïques domestiques ≤ 10 kVA : repérage, signalisation, mise à la terre des cadres, essais) ; le RGIE n'impose pas de formule de tension : le calcul suit le principe de dimensionnement côté continu de IEC 62548-1 et HD 60364-7-712 et les limites des fiches techniques.</li>
+          <li><b>Tension à froid</b> : <code>Voc(Tmin) = Ns · Voc,STC · (1 + β/100 · (Tmin − 25))</code>, β en %/K (négatif) ; si la fiche donne β en mV/K : <code>β(%/K) = β(mV/K) / (10 · Voc,STC)</code>, ce qui revient à <code>Voc(Tmin) = Ns · (Voc,STC + β(mV/K)/1000 · (Tmin − 25))</code>. Elle doit rester ≤ tension DC maximale de l'onduleur et ≤ tension système maximale du module.</li>
           <li><b>Tension à chaud (informatif)</b> : <code>Vmp(Tmax) = Ns · Vmp,STC · (1 + βmp/100 · (Tmax − 25))</code> comparée à la tension MPPT minimale de l'onduleur.</li>
           <li><b>Courant maximal de chaîne</b> : <code>Isc,max = k · Isc,STC</code>, k = 1,25 par défaut (surcroît d'irradiance).</li>
           <li><b>Fusibles de chaîne</b> (principe de IEC 62548-1) : nécessaires lorsque <code>(Np − 1) · Isc,max</code> dépasse le calibre maximal de protection série du module (courant inverse qu'une chaîne en défaut reçoit des autres). Calibre : <code>1,5 · Isc,STC ≤ In ≤ 2,4 · Isc,STC</code> et <code>In ≤ calibre maximal du module</code>.</li>
@@ -228,8 +230,8 @@ svg{display:block;width:100%;height:auto}
       </div>
       <div data-lang="nl" hidden>
         <ul>
-          <li><b>Kader</b>: AREI Boek 1, deel 7, fotovoltaïsche installaties (7.12); dimensioneringsprincipes aan DC-zijde van IEC 62548-1 en HD 60364-7-712.</li>
-          <li><b>Spanning bij koude</b>: <code>Voc(Tmin) = Ns · Voc,STC · (1 + β/100 · (Tmin − 25))</code>, β in %/K (negatief). Ze moet ≤ de maximale DC-spanning van de omvormer en ≤ de maximale systeemspanning van de module blijven.</li>
+          <li><b>Kader</b>: AREI Boek 1, hoofdstuk 7.112 (huishoudelijke fotovoltaïsche installaties ≤ 10 kVA: identificatie, signalisatie, aarding van de kaders, proeven); het AREI legt geen spanningsformule op: de berekening volgt het dimensioneringsprincipe aan DC-zijde van IEC 62548-1 en HD 60364-7-712 en de grenzen van de technische fiches.</li>
+          <li><b>Spanning bij koude</b>: <code>Voc(Tmin) = Ns · Voc,STC · (1 + β/100 · (Tmin − 25))</code>, β in %/K (negatief); als de fiche β in mV/K geeft: <code>β(%/K) = β(mV/K) / (10 · Voc,STC)</code>, wat neerkomt op <code>Voc(Tmin) = Ns · (Voc,STC + β(mV/K)/1000 · (Tmin − 25))</code>. Ze moet ≤ de maximale DC-spanning van de omvormer en ≤ de maximale systeemspanning van de module blijven.</li>
           <li><b>Spanning bij warmte (informatief)</b>: <code>Vmp(Tmax) = Ns · Vmp,STC · (1 + βmp/100 · (Tmax − 25))</code> vergeleken met de minimale MPPT-spanning van de omvormer.</li>
           <li><b>Maximale strengstroom</b>: <code>Isc,max = k · Isc,STC</code>, k = 1,25 standaard (verhoogde instraling).</li>
           <li><b>Strengzekeringen</b> (principe van IEC 62548-1): nodig wanneer <code>(Np − 1) · Isc,max</code> groter is dan het maximale seriebeveiligingskaliber van de module (terugstroom die een streng in fout van de andere ontvangt). Kaliber: <code>1,5 · Isc,STC ≤ In ≤ 2,4 · Isc,STC</code> en <code>In ≤ maximaal kaliber van de module</code>.</li>
@@ -247,7 +249,7 @@ var I18N = {
  fr:{
   title:"Chaîne photovoltaïque", subtitle:"Tension à froid de la chaîne et protections de chaîne",
   qnote:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
-  scenarios:"Scénarios préréglés", scGood:"18 modules, 2 chaînes, onduleur 1000 V", scMany:"23 modules : tension à −10 °C trop élevée", scPar:"4 chaînes en parallèle sans fusible de chaîne",
+  scenarios:"Scénarios préréglés", scGood:"18 modules, 2 chaînes, onduleur 1000 V", scMany:"23 modules : tension à −10 °C trop élevée", scPar:"4 chaînes en parallèle sans fusible de chaîne", scSmall:"6 modules, onduleur 600 V", lBetaMv:"β(Voc) en mV/K (si la fiche le donne ainsi)", betaMvOut:"{v} mV/K → {p} %/K",
   controls:"Paramètres", lNs:"Modules en série par chaîne", lVoc:"Voc du module (STC)", hSheet:"Fiche technique du module", lBeta:"Coefficient de température de Voc",
   lTmin:"Température minimale des cellules", hTmin:"Au lever du soleil, cellules à la température de l'air", lUinv:"Onduleur : U DC max (V)", lUmod:"Module : U système max",
   hCur:"Courants et protections", lNp:"Chaînes en parallèle (même entrée)", lIsc:"Isc du module (STC)", lFuse:"Fusibles de chaîne prévus (gPV)", fNone:"Aucun",
@@ -273,7 +275,7 @@ var I18N = {
  nl:{
   title:"Fotovoltaïsche streng", subtitle:"Strengspanning bij koude en strengbeveiliging",
   qnote:"Didactisch hulpmiddel / hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).",
-  scenarios:"Vooraf ingestelde scenario's", scGood:"18 modules, 2 strengen, omvormer 1000 V", scMany:"23 modules: spanning bij −10 °C te hoog", scPar:"4 strengen parallel zonder strengzekering",
+  scenarios:"Vooraf ingestelde scenario's", scGood:"18 modules, 2 strengen, omvormer 1000 V", scMany:"23 modules: spanning bij −10 °C te hoog", scPar:"4 strengen parallel zonder strengzekering", scSmall:"6 modules, omvormer 600 V", lBetaMv:"β(Voc) in mV/K (als de fiche hem zo geeft)", betaMvOut:"{v} mV/K → {p} %/K",
   controls:"Parameters", lNs:"Modules in serie per streng", lVoc:"Voc van de module (STC)", hSheet:"Technische fiche van de module", lBeta:"Temperatuurcoëfficiënt van Voc",
   lTmin:"Minimale celtemperatuur", hTmin:"Bij zonsopgang, cellen op luchttemperatuur", lUinv:"Omvormer: max. U DC (V)", lUmod:"Module: max. systeemspanning",
   hCur:"Stromen en beveiligingen", lNp:"Strengen in parallel (zelfde ingang)", lIsc:"Isc van de module (STC)", lFuse:"Voorziene strengzekeringen (gPV)", fNone:"Geen",
@@ -342,18 +344,20 @@ function compute(p){
 
 /* ---------- état ---------- */
 var $ = function(id){ return document.getElementById(id); };
-var ids = ["Ns","Voc","beta","Tmin","Uinv","Umod","Np","Isc","fuse","Iocpr","kI","Vmp","betaMp","Tmax","Umppt"];
-var BASE = {Voc:41, beta:-0.27, Tmin:-10, Uinv:1000, Umod:"1000", Isc:13.9, Iocpr:25, kI:1.25, Vmp:34.5, betaMp:-0.35, Tmax:70, Umppt:200};
+var ids = ["Ns","Voc","beta","betaMv","Tmin","Uinv","Umod","Np","Isc","fuse","Iocpr","kI","Vmp","betaMp","Tmax","Umppt"];
+var BASE = {Voc:41, beta:-0.27, betaMv:"", Tmin:-10, Uinv:1000, Umod:"1000", Isc:13.9, Iocpr:25, kI:1.25, Vmp:34.5, betaMp:-0.35, Tmax:70, Umppt:200};
 function sc(o){ var r={}; for (var k in BASE) r[k]=BASE[k]; for (var j in o) r[j]=o[j]; return r; }
 var SCEN = {
   good: sc({Ns:18, Np:2, fuse:"0"}),
   many: sc({Ns:23, Np:2, fuse:"0"}),
-  par:  sc({Ns:18, Np:4, fuse:"0"})
+  par:  sc({Ns:18, Np:4, fuse:"0"}),
+  small: sc({Ns:6, Voc:36.4, beta:-0.27, Uinv:600, Np:1, Isc:9.5, fuse:"0", Vmp:30, Umppt:150})
 };
 var params=null, res=null;
 function num(id, lo, hi){ var v=parseFloat($(id).value); if(!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
 function readParams(){
-  return {Ns:Math.round(num("Ns",1,30)), Voc:num("Voc",20,60), beta:num("beta",-0.5,-0.2), Tmin:num("Tmin",-25,10), Uinv:num("Uinv",100,1500), Umod:parseFloat($("Umod").value),
+  var Voc=num("Voc",20,60), bmv=parseFloat($("betaMv").value), hasMv=isFinite(bmv) && bmv<0;
+  return {Ns:Math.round(num("Ns",1,30)), Voc:Voc, betaMv:hasMv?Math.max(-300,bmv):null, beta:hasMv?Math.max(-300,bmv)/(10*Voc):num("beta",-0.5,-0.2), Tmin:num("Tmin",-25,10), Uinv:num("Uinv",100,1500), Umod:parseFloat($("Umod").value),
     Np:Math.round(num("Np",1,8)), Isc:num("Isc",4,20), fuse:parseFloat($("fuse").value), Iocpr:num("Iocpr",5,40), kI:num("kI",1,1.5),
     Vmp:num("Vmp",15,55), betaMp:num("betaMp",-0.6,-0.2), Tmax:num("Tmax",40,90), Umppt:num("Umppt",50,1000)};
 }
@@ -361,7 +365,9 @@ function recompute(){
   params = readParams(); res = compute(params);
   $("o-Ns").textContent = params.Ns;
   $("o-Voc").textContent = fmt(params.Voc,1)+" V";
-  $("o-beta").textContent = sg(params.beta,2)+" %/K";
+  $("o-beta").textContent = sg(params.beta,3)+" %/K"+(params.betaMv!==null?" (mV/K)":"");
+  $("o-beta").title = params.betaMv!==null ? t("betaMvOut",{v:sg(params.betaMv,0),p:sg(params.beta,3)}) : "";
+  $("beta").disabled = params.betaMv!==null;
   $("o-Tmin").textContent = sg(params.Tmin,0)+" °C";
   $("o-Np").textContent = params.Np;
   $("o-Isc").textContent = fmt(params.Isc,1)+" A";
