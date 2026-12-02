@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dévidoir le plus défavorisé : pression et débit</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --smoke:#5b4a3f; --air:#1f7ab8; --fire:#d9480f; --wind:#6b7380;
+  --gas:#b86e00; --water:#1f7ab8; --glow:#d9a400; --pipe:#7a828c;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5; --warn:#9a5b00; --warn-bg:#fff3dc;
+  --room:#fbfbfc; --wall:#3c434d; --person:#7a3db8;
+  --focus:#f2a900;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
+    --gas:#f2b84b; --water:#5fb4ef; --glow:#ffd84d; --pipe:#9aa3ae;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+    --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
+  --gas:#f2b84b; --water:#5fb4ef; --glow:#ffd84d; --pipe:#9aa3ae;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+  --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.banner{margin:0;padding:8px 20px;background:var(--bad-bg);border-bottom:1px solid var(--line);font-size:.9rem;font-weight:700;color:var(--ink);border-left:5px solid var(--bad)}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:340px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}header,.banner{padding-left:16px;padding-right:16px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel h3{font-size:.92rem;margin:12px 0 6px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:40px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field[hidden],.hyp>div[hidden],[data-show][hidden]{display:none}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
+select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.field input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;margin:0 0 10px;font-weight:600}
+.check input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent);margin:0}
+.rowgrid{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:6px 8px;align-items:end;margin-bottom:8px}
+.rowgrid label{font-size:.82rem;font-weight:600;display:block}
+.rowgrid input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input,.hyp select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+details summary{cursor:pointer;font-weight:700;min-height:28px}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px;margin-top:12px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)} .verdict.warn .tag{color:var(--warn)}
+.verdict .big{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.verdict ul{margin:2px 0 0;padding-left:20px;font-size:.9rem}
+.verdict ul:empty{display:none}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.warn{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--warn-bg);color:var(--ink);border-left:4px solid var(--warn);font-size:.9rem}
+.warn[hidden]{display:none}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code,.calc code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.disclaimer{font-weight:700;color:var(--bad)}
+.tablewrap{overflow-x:auto}
+table.calc{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+table.calc th,table.calc td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.calc th{color:var(--muted);font-weight:600;width:42%}
+table.calc td.ok{color:var(--ok);font-weight:700} table.calc td.bad{color:var(--bad);font-weight:700}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.bubble{animation:rise 1.6s ease-in infinite}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-26px);opacity:0}}
+@media (prefers-reduced-motion: reduce){.flow,.pulse,.bubble{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Dévidoir le plus défavorisé : pression et débit</h1>
+    <p class="sub" data-i18n="subtitle">Pertes de charge (Hazen-Williams) et dénivelé : point de fonctionnement comparé aux minima de la NBN EN 671</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+<p class="banner" role="note" data-i18n="banner">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+
+<main>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios d'exemple</h2>
+      <div class="scen">
+        <button type="button" data-scen="ok" data-i18n="scOk">Dévidoir au 3e étage, réseau DN 32</button>
+        <button type="button" data-scen="small" data-i18n="scSmall">Réseau DN 20 trop long, deux dévidoirs ouverts</button>
+        <button type="button" data-scen="flat" data-i18n="scFlat">RIA à tuyau plat, pression disponible faible</button>
+      </div>
+      <p class="note" data-i18n="scenNote">Valeurs d'exemple.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Paramètres</h2>
+      <div class="field">
+        <label for="lance" data-i18n="lLance">Lance (diamètre et coefficient K)</label>
+        <select id="lance"></select>
+      </div>
+      <div class="field">
+        <label for="ps"><span data-i18n="lPs">Pression disponible à l'origine</span><output for="ps" id="o-ps"></output></label>
+        <input type="range" id="ps" min="0.5" max="14" step="0.1">
+        <div class="hint" data-i18n="hPs">Au départ du réseau (compteur, surpresseur), supposée constante quel que soit le débit.</div>
+      </div>
+      <div class="field">
+        <label for="dz"><span data-i18n="lDz">Dénivelé origine → dévidoir</span><output for="dz" id="o-dz"></output></label>
+        <input type="range" id="dz" min="-10" max="60" step="0.5">
+      </div>
+      <div class="field">
+        <label for="len"><span data-i18n="lLen">Longueur de tuyauterie</span><output for="len" id="o-len"></output></label>
+        <input type="range" id="len" min="5" max="400" step="5">
+      </div>
+      <div class="field">
+        <label for="dn" data-i18n="lDn">Diamètre de la tuyauterie</label>
+        <select id="dn">
+          <option value="21.6">DN 20 (3/4") · 21,6 mm</option><option value="27.2">DN 25 (1") · 27,2 mm</option><option value="35.9">DN 32 (5/4") · 35,9 mm</option>
+          <option value="41.8">DN 40 (6/4") · 41,8 mm</option><option value="54.5">DN 50 (2") · 54,5 mm</option><option value="70.3">DN 65 · 70,3 mm</option><option value="82.5">DN 80 · 82,5 mm</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="nsim"><span data-i18n="lN">Dévidoirs ouverts simultanément</span><output for="nsim" id="o-nsim"></output></label>
+        <input type="range" id="nsim" min="1" max="4" step="1">
+        <div class="hint" data-i18n="hN">Selon le permis ou l'étude ; à défaut, le plus défavorisé seul (I-0450).</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="cp" data-i18n="lCp">Coefficient C de la tuyauterie (Hazen-Williams)</label><input type="number" id="cp" min="60" max="150" step="5"></div>
+          <div><label for="leq" data-i18n="lLeq">Supplément pour raccords et vannes (%)</label><input type="number" id="leq" min="0" max="100" step="5"></div>
+          <div><label for="dh" data-i18n="lDh">Diamètre intérieur du tuyau du dévidoir (mm)</label><input type="number" id="dh" min="12" max="52" step="1"></div>
+          <div><label for="lh" data-i18n="lLh">Longueur du tuyau, entièrement déroulé (m)</label><input type="number" id="lh" min="5" max="40" step="1"></div>
+          <div><label for="ch" data-i18n="lCh">Coefficient C du tuyau</label><input type="number" id="ch" min="80" max="150" step="5"></div>
+        </div>
+        <p class="note" data-i18n="hypNote"></p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" class="sr" data-i18n="result">Résultat</h2>
+      <div class="toolbar">
+        <button type="button" id="play" class="primary">Lecture</button>
+        <button type="button" id="reset" data-i18n="reset">Réinitialiser</button>
+        <span class="note" id="clock" aria-live="off"></span>
+      </div>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <div class="big" id="vMain"></div>
+        <div class="note" id="vText"></div>
+        <ul id="vList"></ul>
+      </div>
+      <div class="warn" id="warn" hidden></div>
+      <div class="readouts" id="readouts"></div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-schema">
+        <h2 id="h-schema" data-i18n="schemaTitle">Schéma</h2>
+        <svg id="schema" viewBox="0 0 660 380" role="img" aria-labelledby="schemaDesc"><desc id="schemaDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--water)" data-i18n="lgWater">eau en circulation</span>
+          <span style="color:var(--pipe)" data-i18n="lgPipe">tuyauterie</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Graphique</h2>
+        <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--water)" data-i18n="clNet">pression disponible au bout du tuyau</span>
+          <span style="color:var(--fire)" data-i18n="clLance">courbe de la lance P = (Q/K)²</span>
+          <span style="color:var(--ok)" data-i18n="clZone">zone conforme</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="h-calc">
+      <h2 id="h-calc" data-i18n="calcTitle">Détail du calcul</h2>
+      <div class="tablewrap"><table class="calc" id="calc"></table></div>
+    </section>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Modèle, formules et limites</h2>
+      <p class="disclaimer" data-i18n="banner"></p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Lance</b> (NBN EN 671-1 et -2, tableau des K de la fiche I-0450) : <code>Q = K × √P</code>, Q en l/min, P en bar.</li>
+          <li><b>Pertes de charge</b> (formule de Hazen-Williams, forme usuelle des normes d'extinction) : <code>J = 6,05 × 10⁵ × Q^1,85 / (C^1,85 × d^4,87)</code> bar/m, Q en l/min, d diamètre intérieur en mm. Tuyauterie : longueur majorée du supplément pour raccords, débit total n × Q. Tuyau du dévidoir : débit Q.</li>
+          <li><b>Dénivelé</b> : <code>ρ g Δz</code> = 0,0981 bar par mètre (environ 0,1 bar/m, I-0450).</li>
+          <li><b>Point de fonctionnement</b> : la pression au bout du tuyau, <code>P = Ps − ρ g Δz − J_tuyauterie × L × (1 + supplément) − J_tuyau × L_tuyau</code>, égale la pression demandée par la lance <code>(Q / K)²</code> ; résolution par dichotomie.</li>
+          <li><b>Seuils</b> (I-0450, R-0451) : au dévidoir le plus défavorisé, pression dynamique ≥ 0,2 MPa (2 bar) et débit ≥ Q minimal de la lance (débit à 2 bar du tableau) ; pression statique ≤ 1,2 MPa (12 bar). Une valeur plus sévère du permis ou du service d'incendie prime. Tuyau semi-rigide 30 m au plus, tuyau plat 20 m au plus (R-0450).</li>
+        </ul>
+        <p><b>Limites</b> : pression d'origine constante (ni courbe de pompe ni courbe du réseau public) ; tous les dévidoirs ouverts sont supposés au bout de la même tuyauterie ; pertes singulières forfaitaires ; coefficients C d'exemple (acier usagé plus bas) ; coefficients K à relire sur l'édition en vigueur de la NBN EN 671. La conformité se juge sur la mesure au bout du tuyau entièrement déroulé (I-0450).</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Straalpijp</b> (NBN EN 671-1 en -2, tabel van de K-waarden van fiche I-0450): <code>Q = K × √P</code>, Q in l/min, P in bar.</li>
+          <li><b>Drukverliezen</b> (formule van Hazen-Williams, gebruikelijke vorm in de blusnormen): <code>J = 6,05 × 10⁵ × Q^1,85 / (C^1,85 × d^4,87)</code> bar/m, Q in l/min, d binnendiameter in mm. Leiding: lengte verhoogd met de toeslag voor hulpstukken, totaal debiet n × Q. Slang van de haspel: debiet Q.</li>
+          <li><b>Hoogteverschil</b>: <code>ρ g Δz</code> = 0,0981 bar per meter (ongeveer 0,1 bar/m, I-0450).</li>
+          <li><b>Werkingspunt</b>: de druk aan het einde van de slang, <code>P = Ps − ρ g Δz − J_leiding × L × (1 + toeslag) − J_slang × L_slang</code>, is gelijk aan de druk die de straalpijp vraagt <code>(Q / K)²</code>; oplossing door bisectie.</li>
+          <li><b>Drempels</b> (I-0450, R-0451): aan de ongunstigste haspel dynamische druk ≥ 0,2 MPa (2 bar) en debiet ≥ minimaal Q van de straalpijp (debiet bij 2 bar uit de tabel); statische druk ≤ 1,2 MPa (12 bar). Een strengere waarde van de vergunning of de brandweer primeert. Halfstijve slang hoogstens 30 m, platte slang hoogstens 20 m (R-0450).</li>
+        </ul>
+        <p><b>Beperkingen</b>: constante begindruk (geen pompkarakteristiek of curve van het openbaar net); alle geopende haspels verondersteld aan het einde van dezelfde leiding; forfaitaire plaatselijke verliezen; voorbeeldwaarden voor C (oud staal lager); K-waarden na te lezen in de geldende uitgave van de NBN EN 671. De conformiteit wordt beoordeeld op de meting aan het einde van de volledig afgerolde slang (I-0450).</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- shared core (same in every SECO tool) ---------- */
+var LANG_KEY = "seco-outils-lang";
+var CORE_I18N = {
+ fr:{
+  banner:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios d'exemple", scenNote:"Valeurs d'exemple : remplacez-les par les valeurs relevées sur place.",
+  controls:"Paramètres", hyp:"Hypothèses (modifiables)", model:"Modèle, formules et limites",
+  play:"Lecture", pause:"Pause", reset:"Réinitialiser", result:"Résultat", calcTitle:"Détail du calcul (contre-calcul)",
+  langGroup:"Langue"
+ },
+ nl:{
+  banner:"Didactisch hulpmiddel / hulp bij de tegenberekening: het resultaat komt niet in een verslag zonder validatie van de tool (Q-6.2.9).",
+  scenarios:"Voorbeeldscenario's", scenNote:"Voorbeeldwaarden: vervang ze door de ter plaatse vastgestelde waarden.",
+  controls:"Parameters", hyp:"Aannames (aanpasbaar)", model:"Model, formules en beperkingen",
+  play:"Afspelen", pause:"Pauze", reset:"Opnieuw", result:"Resultaat", calcTitle:"Detail van de berekening (tegenberekening)",
+  langGroup:"Taal"
+ }
+};
+var R = null, P = null;
+var lang = "fr";
+(function(){
+  var q = null; try { q = new URLSearchParams(location.search).get("lang"); } catch(e){}
+  if (q==="nl"||q==="fr") { lang=q; return; }
+  var st = null; try { st = localStorage.getItem(LANG_KEY); } catch(e){}
+  if (st==="nl"||st==="fr") { lang=st; return; }
+  try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+})();
+function t(k, vars){
+  var s = (TOOL_I18N[lang] && TOOL_I18N[lang][k]!==undefined) ? TOOL_I18N[lang][k] : (CORE_I18N[lang][k]!==undefined ? CORE_I18N[lang][k] : k);
+  if (vars){ for (var p in vars) s = s.split("{"+p+"}").join(vars[p]); }
+  return s;
+}
+function fmt(x, n){ if (x===null || x===undefined || !isFinite(x)) return "—"; return x.toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+var $ = function(id){ return document.getElementById(id); };
+var NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for (var a in attrs) e.setAttribute(a, attrs[a]); if (text!==undefined) e.textContent=text; if (parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ var d=svg.querySelector("desc"); var kids=[].slice.call(svg.childNodes); kids.forEach(function(k){ if (k!==d) svg.removeChild(k); }); }
+function palette(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+function arrow(g, x1,y1,x2,y2, w, color, cls){
+  var dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, hl=Math.max(10, w*2.2), hw=Math.max(7,w*1.6);
+  var bx=x2-ux*hl, by=y2-uy*hl;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,stroke:color,"stroke-width":w,"class":cls||""},g);
+  el("polygon",{points:[x2,y2, bx-uy*hw,by+ux*hw, bx+uy*hw,by-ux*hw].join(" "),fill:color},g);
+}
+function num(id, lo, hi){ var v=parseFloat($(id).value); if (!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function sel(id){ return $(id).value; }
+function chk(id){ return !!$(id).checked; }
+function setOut(id, s){ var o=$("o-"+id); if (o) o.textContent=s; }
+function show(id, on){ var e=$(id); if (e) e.hidden=!on; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function setVerdict(state, tag, main, text, items){
+  var v=$("verdict"); v.className="verdict "+state;
+  $("vTag").textContent=tag; $("vMain").textContent=main||""; $("vText").textContent=text||"";
+  $("vList").innerHTML=(items||[]).map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("");
+}
+function setWarn(list){ var w=$("warn"); if (!list || !list.length){ w.hidden=true; w.innerHTML=""; return; } w.hidden=false; w.innerHTML=list.map(esc).join("<br>"); }
+function setReadouts(rows){ $("readouts").innerHTML=rows.map(function(x){ return '<div class="ro"><div class="k">'+esc(x[0])+'</div><div class="v">'+esc(x[1])+'</div></div>'; }).join(""); }
+/* rows: [label, value, state?] ; value may contain <code> built by the tool from numbers only */
+function setCalc(rows){ $("calc").innerHTML="<tbody>"+rows.map(function(r){ return "<tr><th scope=\"row\">"+esc(r[0])+"</th><td"+(r[2]?' class="'+r[2]+'"':"")+">"+r[1]+"</td></tr>"; }).join("")+"</tbody>"; }
+function niceStep(range, target){ if (!(range>0)) return 1; var raw=range/target, p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)), f=raw/p; return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p; }
+function decimalsFor(step){ return step>=1?0:Math.min(3,Math.ceil(-Math.log(step)/Math.LN10-1e-9)); }
+/* o: {x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep?,ystep?,noX?} */
+function axes(svg, o, C){
+  var X=function(v){ return o.x0+(v-o.xmin)/(o.xmax-o.xmin)*(o.x1-o.x0); };
+  var Y=function(v){ return o.y1-(v-o.ymin)/(o.ymax-o.ymin)*(o.y1-o.y0); };
+  var xs=o.xstep||niceStep(o.xmax-o.xmin,6), ys=o.ystep||niceStep(o.ymax-o.ymin,5);
+  var xd=decimalsFor(xs), yd=decimalsFor(ys), v;
+  if (!o.noX){ for (v=Math.ceil(o.xmin/xs-1e-9)*xs; v<=o.xmax+1e-9; v+=xs){
+    el("line",{x1:X(v),y1:o.y0,x2:X(v),y2:o.y1,stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:X(v),y:o.y1+16,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,fmt(Math.abs(v)<1e-9?0:v,xd)); } }
+  if (!o.noY) for (v=Math.ceil(o.ymin/ys-1e-9)*ys; v<=o.ymax+1e-9; v+=ys){
+    el("line",{x1:o.x0,y1:Y(v),x2:o.x1,y2:Y(v),stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:o.x0-6,y:Y(v)+4,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,fmt(Math.abs(v)<1e-9?0:v,yd)); }
+  el("line",{x1:o.x0,y1:o.y1,x2:o.x1,y2:o.y1,stroke:C("--muted"),"stroke-width":1.2},svg);
+  el("line",{x1:o.x0,y1:o.y0,x2:o.x0,y2:o.y1,stroke:C("--muted"),"stroke-width":1.2},svg);
+  if (o.xlab) el("text",{x:(o.x0+o.x1)/2,y:o.y1+34,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,o.xlab);
+  if (o.ylab) el("text",{x:14,y:(o.y0+o.y1)/2,"text-anchor":"middle","font-size":14,fill:C("--muted"),transform:"rotate(-90 14 "+((o.y0+o.y1)/2)+")"},svg,o.ylab);
+  return {X:X,Y:Y};
+}
+/* ---------- animation player ---------- */
+var anim = {pos:1, playing:false, last:null};
+var reduceMotion = false; try { reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
+function setPlaying(on){
+  anim.playing=on; anim.last=null;
+  var b=$("play"); if (b) b.textContent=on?t("pause"):t("play");
+  if (on){ if (reduceMotion){ anim.pos=1; frame(1); setPlaying(false); return; } requestAnimationFrame(tick); }
+}
+function tick(ts){
+  if (!anim.playing) return;
+  if (anim.last!==null) anim.pos += (ts-anim.last)/1000/ANIM_SECONDS;
+  anim.last=ts;
+  if (anim.pos>=1){ anim.pos=1; frame(1); setPlaying(false); return; }
+  frame(anim.pos); requestAnimationFrame(tick);
+}
+/* ---------- scenarios, language, wiring ---------- */
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-scen")===key?"true":"false"); }); }
+function applyScenario(key){
+  var s=SCEN[key];
+  for (var k in s){ var e=$(k); if (!e) continue; if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; }
+  markScenario(key); setPlaying(false); anim.pos=1; update();
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(e){ e.setAttribute("aria-label", t(e.getAttribute("data-i18n-aria"))); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.getAttribute("data-lang")!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"?"true":"false"); $("lang-nl").setAttribute("aria-pressed", lang==="nl"?"true":"false");
+  document.title=t("title");
+  var b=$("play"); if (b) b.textContent=anim.playing?t("pause"):t("play");
+  update();
+}
+function setLang(l){ lang=l; try { localStorage.setItem(LANG_KEY, l); } catch(e){} applyLang(); }
+function start(){
+  $("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+  $("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+  document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.getAttribute("data-scen")); }); });
+  document.querySelectorAll("main input, main select").forEach(function(e){
+    var ev = (e.tagName==="SELECT" || e.type==="checkbox") ? "change" : "input";
+    e.addEventListener(ev, function(){ markScenario(null); update(); });
+  });
+  var pb=$("play"); if (pb) pb.addEventListener("click", function(){ if (!anim.playing && anim.pos>=1) anim.pos=0; setPlaying(!anim.playing); });
+  var rb=$("reset"); if (rb) rb.addEventListener("click", function(){ setPlaying(false); anim.pos=0; frame(0); });
+  try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ update(); }); } catch(e){}
+  window.__outil = { get result(){ return R; }, get params(){ return P; }, scenarios:SCEN, apply:applyScenario, setLang:setLang, compute:compute };
+  /* first paint: scenario values, then language (applyLang calls update) */
+  var s=SCEN[DEFAULT_SCEN]; for (var k in s){ var e=$(k); if (!e) continue; if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; }
+  markScenario(DEFAULT_SCEN);
+  applyLang();
+}
+
+/* ---------- tool ---------- */
+var ANIM_SECONDS = 4;
+var DEFAULT_SCEN = "ok";
+/* [id, family, nozzle mm, K, Qmin at 2 bar l/min] (fiche I-0450) */
+var LANCES = [["s4","s",4,9,12],["s5","s",5,13,18],["s6","s",6,17,24],["s7","s",7,22,31],["s8","s",8,28,39],["s9","s",9,33,46],["s10","s",10,42,59],
+  ["f9","f",9,46,66],["f10","f",10,55,78],["f11","f",11,65,92],["f12","f",12,76,107],["f13","f",13,87,124]];
+function lance(id){ for (var i=0;i<LANCES.length;i++) if (LANCES[i][0]===id) return LANCES[i]; return LANCES[2]; }
+var TOOL_I18N = {
+ fr:{
+  title:"Dévidoir le plus défavorisé : pression et débit", subtitle:"Pertes de charge (Hazen-Williams) et dénivelé : point de fonctionnement comparé aux minima de la NBN EN 671",
+  scOk:"Dévidoir au 3e étage, réseau DN 32", scSmall:"Réseau DN 20 trop long, deux dévidoirs ouverts", scFlat:"RIA à tuyau plat, pression disponible faible",
+  lLance:"Lance (diamètre et coefficient K)", fam_s:"Dévidoir semi-rigide (EN 671-1)", fam_f:"RIA à tuyau plat (EN 671-2)",
+  lPs:"Pression disponible à l'origine", hPs:"Au départ du réseau (compteur, surpresseur), supposée constante quel que soit le débit.",
+  lDz:"Dénivelé origine → dévidoir", lLen:"Longueur de tuyauterie", lDn:"Diamètre de la tuyauterie", lN:"Dévidoirs ouverts simultanément", hN:"Selon le permis ou l'étude ; à défaut, le plus défavorisé seul (I-0450).",
+  lCp:"Coefficient C de la tuyauterie (Hazen-Williams)", lLeq:"Supplément pour raccords et vannes (%)", lDh:"Diamètre intérieur du tuyau du dévidoir (mm)", lLh:"Longueur du tuyau, entièrement déroulé (m)", lCh:"Coefficient C du tuyau",
+  hypNote:"Valeurs d'exemple : C = 120 pour un acier en bon état, plus bas pour un acier ancien ; tuyau semi-rigide de 19, 25 ou 33 mm.",
+  schemaTitle:"Coupe : de l'arrivée d'eau au dévidoir", chartTitle:"Point de fonctionnement (pression – débit)",
+  lgWater:"eau en circulation", lgPipe:"tuyauterie", clNet:"pression disponible au bout du tuyau", clLance:"courbe de la lance P = (Q/K)²", clZone:"zone conforme",
+  origin:"arrivée", reel:"dévidoir", gauge:"au bout du tuyau",
+  tagOk:"VERT : pression et débit suffisants", tagBad:"ROUGE : sous les minima",
+  main:"{p} bar et {q} l/min au bout du tuyau (min 2 bar et {qm} l/min)",
+  okText:"Calcul de vérification : la mesure au bout du tuyau entièrement déroulé fait foi (I-0450).", badText:"Infraction probable : à confirmer par la mesure (I-0450, P-0450).",
+  rP:"Pression dynamique {p} bar, sous 2 bar (0,2 MPa).", rQ:"Débit {q} l/min, sous le minimum de {qm} l/min de la lance de {d} mm.", rStat:"Pression statique {p} bar au-delà de 12 bar (1,2 MPa).",
+  rNo:"Pas d'eau au dévidoir : le dénivelé dépasse la pression disponible.", rHose:"Tuyau de {l} m : {max} m au plus pour ce type (R-0450).",
+  wSim:"{n} dévidoirs ouverts : la tuyauterie commune porte {qt} l/min.", wPermit:"Une pression plus sévère imposée par le permis ou le service d'incendie prime (I-0450).",
+  roPdyn:"Pression dynamique (bout du tuyau)", roQ:"Débit", roPreel:"Pression au robinet du dévidoir", roPstat:"Pression statique au dévidoir", roLossP:"Pertes tuyauterie", roLossH:"Pertes tuyau", roZ:"Dénivelé",
+  cZ:"Dénivelé", cJp:"Pertes tuyauterie", cJh:"Pertes tuyau du dévidoir", cOp:"Point de fonctionnement", cQmin:"Débit minimal de la lance", cStat:"Pression statique",
+  axQ:"débit (l/min)", axP:"pression (bar)",
+  clock:"mise en eau", schemaDesc:"Dévidoir {dz} m plus haut que l'arrivée, {l} m de tuyauterie ; {p} bar et {q} l/min au bout du tuyau.", chartDesc:"Point de fonctionnement {q} l/min à {p} bar ; minimum 2 bar et {qm} l/min."
+ },
+ nl:{
+  title:"Ongunstigste brandhaspel: druk en debiet", subtitle:"Drukverliezen (Hazen-Williams) en hoogteverschil: werkingspunt vergeleken met de minima van de NBN EN 671",
+  scOk:"Brandhaspel op de 3e verdieping, net DN 32", scSmall:"Net DN 20 te lang, twee haspels open", scFlat:"Muurbrandkraan met platte slang, lage beschikbare druk",
+  lLance:"Straalpijp (diameter en coëfficiënt K)", fam_s:"Brandhaspel halfstijf (EN 671-1)", fam_f:"Platte slang (EN 671-2)",
+  lPs:"Beschikbare druk aan de oorsprong", hPs:"Aan het begin van het net (meter, drukverhoger), constant verondersteld ongeacht het debiet.",
+  lDz:"Hoogteverschil oorsprong → haspel", lLen:"Leidinglengte", lDn:"Diameter van de leiding", lN:"Gelijktijdig geopende haspels", hN:"Volgens vergunning of studie; anders enkel de ongunstigste (I-0450).",
+  lCp:"Coëfficiënt C van de leiding (Hazen-Williams)", lLeq:"Toeslag voor hulpstukken en kranen (%)", lDh:"Binnendiameter van de haspelslang (mm)", lLh:"Lengte van de slang, volledig afgerold (m)", lCh:"Coëfficiënt C van de slang",
+  hypNote:"Voorbeeldwaarden: C = 120 voor staal in goede staat, lager voor oud staal; halfstijve slang van 19, 25 of 33 mm.",
+  schemaTitle:"Doorsnede: van de watertoevoer tot de haspel", chartTitle:"Werkingspunt (druk – debiet)",
+  lgWater:"stromend water", lgPipe:"leiding", clNet:"beschikbare druk aan het einde van de slang", clLance:"curve van de straalpijp P = (Q/K)²", clZone:"conforme zone",
+  origin:"toevoer", reel:"haspel", gauge:"aan het einde van de slang",
+  tagOk:"GROEN: druk en debiet voldoende", tagBad:"ROOD: onder de minima",
+  main:"{p} bar en {q} l/min aan het einde van de slang (min 2 bar en {qm} l/min)",
+  okText:"Controleberekening: de meting aan het einde van de volledig afgerolde slang is doorslaggevend (I-0450).", badText:"Waarschijnlijke inbreuk: te bevestigen door meting (I-0450, P-0450).",
+  rP:"Dynamische druk {p} bar, onder 2 bar (0,2 MPa).", rQ:"Debiet {q} l/min, onder het minimum van {qm} l/min van de straalpijp van {d} mm.", rStat:"Statische druk {p} bar boven 12 bar (1,2 MPa).",
+  rNo:"Geen water aan de haspel: het hoogteverschil is groter dan de beschikbare druk.", rHose:"Slang van {l} m: hoogstens {max} m voor dit type (R-0450).",
+  wSim:"{n} haspels open: de gemeenschappelijke leiding voert {qt} l/min.", wPermit:"Een strengere druk opgelegd door de vergunning of de brandweer primeert (I-0450).",
+  roPdyn:"Dynamische druk (einde slang)", roQ:"Debiet", roPreel:"Druk aan de kraan van de haspel", roPstat:"Statische druk aan de haspel", roLossP:"Verliezen leiding", roLossH:"Verliezen slang", roZ:"Hoogteverschil",
+  cZ:"Hoogteverschil", cJp:"Verliezen leiding", cJh:"Verliezen haspelslang", cOp:"Werkingspunt", cQmin:"Minimaal debiet van de straalpijp", cStat:"Statische druk",
+  axQ:"debiet (l/min)", axP:"druk (bar)",
+  clock:"in werking", schemaDesc:"Haspel {dz} m hoger dan de toevoer, {l} m leiding; {p} bar en {q} l/min aan het einde van de slang.", chartDesc:"Werkingspunt {q} l/min bij {p} bar; minimum 2 bar en {qm} l/min."
+ }
+};
+var SCEN = {
+ ok:    {lance:"s6",  ps:4,   dz:9,  len:40,  dn:"35.9", nsim:1, cp:120, leq:20, dh:25, lh:30, ch:140},
+ small: {lance:"s8",  ps:4,   dz:12, len:160, dn:"21.6", nsim:2, cp:100, leq:20, dh:25, lh:30, ch:140},
+ flat:  {lance:"f12", ps:3.5, dz:12, len:60,  dn:"41.8", nsim:1, cp:120, leq:20, dh:45, lh:20, ch:140}
+};
+(function(){ var s=$("lance"), g={}; LANCES.forEach(function(l){ if (!g[l[1]]){ g[l[1]]=document.createElement("optgroup"); s.appendChild(g[l[1]]); } var o=document.createElement("option"); o.value=l[0]; g[l[1]].appendChild(o); }); })();
+function labelLances(){
+  var gs=$("lance").getElementsByTagName("optgroup"); gs[0].label=t("fam_s"); gs[1].label=t("fam_f");
+  [].forEach.call($("lance").options, function(o){ var l=lance(o.value); o.textContent=l[2]+" mm · K = "+l[3]+" · Qmin "+l[4]+" l/min"; });
+}
+function J(q,c,d){ return q<=0?0:6.05e5*Math.pow(q,1.85)/(Math.pow(c,1.85)*Math.pow(d,4.87)); }
+function readParams(){ return {lance:lance(sel("lance")), ps:num("ps",0.5,14), dz:num("dz",-10,60), len:num("len",5,400), dn:parseFloat(sel("dn")), nsim:Math.round(num("nsim",1,4)),
+  cp:num("cp",60,150), leq:num("leq",0,100), dh:num("dh",12,52), lh:num("lh",5,40), ch:num("ch",80,150)}; }
+function avail(p,q){ return p.ps - 0.0981*p.dz - J(p.nsim*q,p.cp,p.dn)*p.len*(1+p.leq/100) - J(q,p.ch,p.dh)*p.lh; }
+function compute(p){
+  var K=p.lance[3], qm=p.lance[4], hs=0.0981*p.dz, pstat=p.ps-hs, reasons=[], warns=[];
+  var lo=0, hi=Math.max(0.01,pstat), pn=0;
+  if (pstat>0){ for (var i=0;i<80;i++){ var mid=(lo+hi)/2, r=avail(p,K*Math.sqrt(mid))-mid; if (r>0) lo=mid; else hi=mid; } pn=(lo+hi)/2; }
+  var q=K*Math.sqrt(pn), lp=J(p.nsim*q,p.cp,p.dn)*p.len*(1+p.leq/100), lh=J(q,p.ch,p.dh)*p.lh, preel=pn+lh;
+  if (pstat<=0) reasons.push(t("rNo"));
+  else { if (pn<2-1e-9) reasons.push(t("rP",{p:fmt(pn,2)})); if (q<qm-1e-9) reasons.push(t("rQ",{q:fmt(q,1),qm:qm,d:p.lance[2]})); }
+  if (pstat>12) reasons.push(t("rStat",{p:fmt(pstat,1)}));
+  var hmax = p.lance[1]==="s"?30:20; if (p.lh>hmax) reasons.push(t("rHose",{l:fmt(p.lh,0),max:hmax}));
+  if (p.nsim>1) warns.push(t("wSim",{n:p.nsim,qt:fmt(p.nsim*q,0)}));
+  warns.push(t("wPermit"));
+  return {K:K, qm:qm, hs:hs, pstat:pstat, pn:pn, q:q, lp:lp, lh:lh, preel:preel, state:reasons.length?"bad":"ok", reasons:reasons, warns:warns};
+}
+function update(){
+  labelLances();
+  P=readParams(); R=compute(P);
+  setOut("ps", fmt(P.ps,1)+" bar"); setOut("dz", fmt(P.dz,1)+" m"); setOut("len", fmt(P.len,0)+" m"); setOut("nsim", String(P.nsim));
+  setVerdict(R.state, R.state==="ok"?t("tagOk"):t("tagBad"), t("main",{p:fmt(R.pn,2),q:fmt(R.q,1),qm:R.qm}), R.state==="ok"?t("okText"):t("badText"), R.reasons);
+  setWarn(R.warns);
+  setReadouts([[t("roPdyn"), fmt(R.pn,2)+" bar"],[t("roQ"), fmt(R.q,1)+" l/min"],[t("roPreel"), fmt(R.preel,2)+" bar"],[t("roPstat"), fmt(R.pstat,2)+" bar"],
+    [t("roZ"), fmt(R.hs,2)+" bar"],[t("roLossP"), fmt(R.lp,2)+" bar"],[t("roLossH"), fmt(R.lh,2)+" bar"]]);
+  var qt=P.nsim*R.q;
+  setCalc([
+    [t("cZ"), "<code>0,0981 × "+fmt(P.dz,1)+" = "+fmt(R.hs,2)+" bar</code>"],
+    [t("cJp"), "<code>6,05·10⁵ × "+fmt(qt,1)+"^1,85 / ("+fmt(P.cp,0)+"^1,85 × "+fmt(P.dn,1)+"^4,87) × "+fmt(P.len,0)+" × "+fmt(1+P.leq/100,2)+" = "+fmt(R.lp,3)+" bar</code>"],
+    [t("cJh"), "<code>6,05·10⁵ × "+fmt(R.q,1)+"^1,85 / ("+fmt(P.ch,0)+"^1,85 × "+fmt(P.dh,0)+"^4,87) × "+fmt(P.lh,0)+" = "+fmt(R.lh,3)+" bar</code>"],
+    [t("cOp"), "<code>"+fmt(P.ps,2)+" − "+fmt(R.hs,2)+" − "+fmt(R.lp,3)+" − "+fmt(R.lh,3)+" = "+fmt(R.pn,2)+" bar ; Q = "+R.K+" × √"+fmt(R.pn,2)+" = "+fmt(R.q,1)+" l/min</code>", R.pn>=2?"ok":"bad"],
+    [t("cQmin"), "<code>"+fmt(R.q,1)+" l/min "+(R.q>=R.qm?"≥":"&lt;")+" "+R.qm+" l/min</code>", R.q>=R.qm?"ok":"bad"],
+    [t("cStat"), "<code>"+fmt(P.ps,2)+" − "+fmt(R.hs,2)+" = "+fmt(R.pstat,2)+" bar (≤ 12)</code>", R.pstat<=12?"ok":"bad"]
+  ]);
+  drawSchema(); drawChart(); frame(anim.pos);
+}
+function drawSchema(){
+  var svg=$("schema"), C=palette(); clearSvg(svg);
+  var G=340, top=40, zmax=Math.max(10,Math.abs(P.dz)), sc=(G-top-60)/zmax, yR=G-Math.max(0,P.dz)*sc-20;
+  if (P.dz<0) yR=G-20;
+  el("line",{x1:20,y1:G,x2:640,y2:G,stroke:C("--wall"),"stroke-width":2},svg);
+  var nf=Math.max(1,Math.round(Math.max(0,P.dz)/3)); for (var f=1;f<=nf && f<=12;f++){ var yf=G-f*3*sc; if (yf>top) el("line",{x1:60,y1:yf,x2:620,y2:yf,stroke:C("--line"),"stroke-width":2},svg); }
+  el("rect",{x:40,y:G-44,width:60,height:40,rx:5,fill:C("--panel"),stroke:C("--wall"),"stroke-width":2},svg);
+  el("text",{x:70,y:G+20,"text-anchor":"middle","font-size":17,fill:C("--muted")},svg,t("origin")+" "+fmt(P.ps,1)+" bar");
+  var pw=Math.max(3,Math.min(12,P.dn/6)), path=[100,G-24, 150,G-24, 150,yR, 400,yR];
+  el("polyline",{points:path.join(" "),fill:"none",stroke:C("--pipe"),"stroke-width":pw+4},svg);
+  var g=el("g",{id:"water"},svg);
+  el("polyline",{points:path.join(" "),fill:"none",stroke:C("--water"),"stroke-width":pw,"class":R.q>0?"flow":""},g);
+  el("text",{x:275,y:yR-12,"text-anchor":"middle","font-size":17,fill:C("--ink")},svg,fmt(P.len,0)+" m · DN "+({"21.6":"20","27.2":"25","35.9":"32","41.8":"40","54.5":"50","70.3":"65","82.5":"80"}[String(P.dn)]||""));
+  el("text",{x:160,y:(G+yR)/2,"font-size":17,fill:C("--muted")},svg,"Δz = "+fmt(P.dz,1)+" m");
+  /* reel */
+  el("circle",{cx:420,cy:yR,r:22,fill:C("--panel"),stroke:C("--fire"),"stroke-width":5},svg);
+  el("circle",{cx:420,cy:yR,r:8,fill:C("--fire")},svg);
+  el("text",{x:420,y:yR-30,"text-anchor":"middle","font-size":17,fill:C("--muted")},svg,t("reel"));
+  el("path",{d:"M442 "+yR+" Q480 "+(yR+30)+" 520 "+yR,fill:"none",stroke:C("--fire"),"stroke-width":4},g);
+  var jl=Math.min(110, 18*Math.sqrt(Math.max(0,R.pn))*1.6);
+  el("path",{id:"jet",d:"M522 "+yR+" Q"+(522+jl/2)+" "+(yR-jl*0.35)+" "+(522+jl)+" "+(yR+jl*0.2),fill:"none",stroke:C("--water"),"stroke-width":4,"class":R.q>0?"flow":""},g);
+  el("rect",{x:470,y:yR+20,width:150,height:50,rx:6,fill:C("--accent-soft"),stroke:R.state==="ok"?C("--ok"):C("--bad"),"stroke-width":2},svg);
+  el("text",{x:545,y:yR+42,"text-anchor":"middle","font-size":18,"font-weight":700,fill:C("--ink")},svg,fmt(R.pn,2)+" bar");
+  el("text",{x:545,y:yR+62,"text-anchor":"middle","font-size":17,fill:C("--ink")},svg,fmt(R.q,1)+" l/min");
+  $("schemaDesc").textContent=t("schemaDesc",{dz:fmt(P.dz,1),l:fmt(P.len,0),p:fmt(R.pn,2),q:fmt(R.q,1)});
+}
+function drawChart(){
+  var svg=$("chart"), C=palette(); clearSvg(svg);
+  var qmax=Math.max(R.qm*1.6, R.q*1.4, R.K*Math.sqrt(Math.max(R.pstat,1))*1.05), pmax=Math.max(R.pstat,3)*1.1;
+  var a=axes(svg,{x0:66,x1:540,y0:22,y1:272,xmin:0,xmax:qmax,ymin:0,ymax:pmax,xlab:t("axQ"),ylab:t("axP")},C);
+  el("rect",{x:a.X(Math.min(R.qm,qmax)),y:22,width:Math.max(0,540-a.X(R.qm)),height:Math.max(0,a.Y(Math.min(2,pmax))-22),fill:C("--ok"),"fill-opacity":0.1},svg);
+  el("line",{x1:66,y1:a.Y(2),x2:540,y2:a.Y(2),stroke:C("--ok"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("line",{x1:a.X(R.qm),y1:22,x2:a.X(R.qm),y2:272,stroke:C("--ok"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("text",{x:a.X(R.qm)+4,y:36,"font-size":13,fill:C("--ok")},svg,"Qmin "+R.qm);
+  el("text",{x:70,y:a.Y(2)-6,"font-size":13,fill:C("--ok")},svg,"2 bar");
+  var net=[], noz=[];
+  for (var i=0;i<=80;i++){ var q=qmax*i/80, pa=avail(P,q), pz=Math.pow(q/R.K,2);
+    if (pa>=0 && pa<=pmax) net.push(a.X(q).toFixed(1)+","+a.Y(pa).toFixed(1)); if (pz<=pmax) noz.push(a.X(q).toFixed(1)+","+a.Y(pz).toFixed(1)); }
+  if (net.length>1) el("polyline",{points:net.join(" "),fill:"none",stroke:C("--water"),"stroke-width":2.5},svg);
+  el("polyline",{points:noz.join(" "),fill:"none",stroke:C("--fire"),"stroke-width":2.5},svg);
+  el("circle",{id:"op",cx:a.X(R.q),cy:a.Y(R.pn),r:7,fill:R.state==="ok"?C("--ok"):C("--bad"),stroke:C("--panel"),"stroke-width":2},svg);
+  $("chartDesc").textContent=t("chartDesc",{q:fmt(R.q,1),p:fmt(R.pn,2),qm:R.qm});
+}
+function frame(pos){
+  var w=$("water"); if (w) w.setAttribute("opacity",(0.15+0.85*pos).toFixed(2));
+  var j=$("jet"); if (j) j.setAttribute("opacity", pos>0.6?((pos-0.6)/0.4).toFixed(2):"0");
+  $("clock").textContent=t("clock")+" "+Math.round(pos*100)+" %";
+}
+start();
+})();
+</script>
+</body>
+</html>

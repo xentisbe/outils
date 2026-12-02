@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Amenée d'air et ventilation haute</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --smoke:#5b4a3f; --air:#1f7ab8; --fire:#d9480f; --wind:#6b7380;
+  --gas:#b86e00; --water:#1f7ab8; --glow:#d9a400; --pipe:#7a828c;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5; --warn:#9a5b00; --warn-bg:#fff3dc;
+  --room:#fbfbfc; --wall:#3c434d; --person:#7a3db8;
+  --focus:#f2a900;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
+    --gas:#f2b84b; --water:#5fb4ef; --glow:#ffd84d; --pipe:#9aa3ae;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+    --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
+  --gas:#f2b84b; --water:#5fb4ef; --glow:#ffd84d; --pipe:#9aa3ae;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+  --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.banner{margin:0;padding:8px 20px;background:var(--bad-bg);border-bottom:1px solid var(--line);font-size:.9rem;font-weight:700;color:var(--ink);border-left:5px solid var(--bad)}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:340px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}header,.banner{padding-left:16px;padding-right:16px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel h3{font-size:.92rem;margin:12px 0 6px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:40px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field[hidden],.hyp>div[hidden],[data-show][hidden]{display:none}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
+select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.field input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;margin:0 0 10px;font-weight:600}
+.check input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent);margin:0}
+.rowgrid{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:6px 8px;align-items:end;margin-bottom:8px}
+.rowgrid label{font-size:.82rem;font-weight:600;display:block}
+.rowgrid input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input,.hyp select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+details summary{cursor:pointer;font-weight:700;min-height:28px}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px;margin-top:12px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)} .verdict.warn .tag{color:var(--warn)}
+.verdict .big{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.verdict ul{margin:2px 0 0;padding-left:20px;font-size:.9rem}
+.verdict ul:empty{display:none}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.warn{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--warn-bg);color:var(--ink);border-left:4px solid var(--warn);font-size:.9rem}
+.warn[hidden]{display:none}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code,.calc code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.disclaimer{font-weight:700;color:var(--bad)}
+.tablewrap{overflow-x:auto}
+table.calc{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+table.calc th,table.calc td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.calc th{color:var(--muted);font-weight:600;width:42%}
+table.calc td.ok{color:var(--ok);font-weight:700} table.calc td.bad{color:var(--bad);font-weight:700}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.bubble{animation:rise 1.6s ease-in infinite}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-26px);opacity:0}}
+@media (prefers-reduced-motion: reduce){.flow,.pulse,.bubble{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Amenée d'air et ventilation haute</h1>
+    <p class="sub" data-i18n="subtitle">Sections requises selon la puissance et le type des appareils, comparées aux sections libres installées</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+<p class="banner" role="note" data-i18n="banner">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+
+<main>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios d'exemple</h2>
+      <div class="scen">
+        <button type="button" data-scen="heater" data-i18n="scHeater">Chauffe-eau B11BS de 20 kW, maison existante</button>
+        <button type="button" data-scen="cupboard" data-i18n="scCupboard">Chaudière étanche de 28 kW dans un caisson de 0,6 m³</button>
+        <button type="button" data-scen="boilerRoom" data-i18n="scBoilerRoom">Chaufferie de 2 × 200 kW</button>
+      </div>
+      <p class="note" data-i18n="scenNote">Valeurs d'exemple.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Paramètres</h2>
+      <div class="field">
+        <label for="gas" data-i18n="lGas">Gaz</label>
+        <select id="gas"><option value="ng" data-i18n="gasNg">Gaz naturel (NBN D 51-003)</option><option value="lpg" data-i18n="gasLpg">Propane ou butane (NBN D 51-006)</option></select>
+      </div>
+      <div class="field">
+        <label for="bldg" data-i18n="lBldg">Bâtiment</label>
+        <select id="bldg"><option value="exist" data-i18n="bExist">Existant</option><option value="new" data-i18n="bNew">Neuf ou rénové</option></select>
+      </div>
+      <div class="field">
+        <label for="pa"><span data-i18n="lPa">Appareils de type A (sans conduit)</span><output for="pa" id="o-pa"></output></label>
+        <input type="range" id="pa" min="0" max="30" step="0.5">
+      </div>
+      <div class="field">
+        <label for="pb1"><span data-i18n="lPb1">Type B1 (avec coupe-tirage)</span><output for="pb1" id="o-pb1"></output></label>
+        <input type="range" id="pb1" min="0" max="500" step="1">
+      </div>
+      <div class="field">
+        <label for="pb2"><span data-i18n="lPb2">Type B2 ou B3 (sans coupe-tirage)</span><output for="pb2" id="o-pb2"></output></label>
+        <input type="range" id="pb2" min="0" max="500" step="1">
+      </div>
+      <div class="field">
+        <label for="pc"><span data-i18n="lPc">Type C (circuit étanche)</span><output for="pc" id="o-pc"></output></label>
+        <input type="range" id="pc" min="0" max="500" step="1">
+        <div class="hint" data-i18n="hP">Puissance utile de la plaque (Pn), pas le débit calorifique (Qn).</div>
+      </div>
+      <label class="check"><input type="checkbox" id="boiler"><span data-i18n="lBoiler">Les appareils de type B sont des chaudières de chauffage central (NBN/DTD B 61-002)</span></label>
+      <div class="field">
+        <label for="room" data-i18n="lRoom">Espace d'installation</label>
+        <select id="room">
+          <option value="service" data-i18n="optService">Garage, débarras, cave, grenier, buanderie</option>
+          <option value="tech" data-i18n="optTech">Local technique ou chaufferie</option>
+          <option value="living" data-i18n="optLiving">Pièce d'habitation : séjour, cuisine, bureau</option>
+          <option value="bed" data-i18n="optBed">Chambre, salle de bains, douche ou toilette</option>
+        </select>
+      </div>
+      <div class="field" id="f-transfer">
+        <label for="transfer" data-i18n="lTransfer">Amenée d'air</label>
+        <select id="transfer"><option value="0" data-i18n="tr0">Air directement de l'extérieur</option><option value="1" data-i18n="tr1">Orifice extérieur + 1 ouverture de transfert</option><option value="2" data-i18n="tr2">Orifice extérieur + 2 ouvertures de transfert</option></select>
+      </div>
+      <div class="field" id="f-hood">
+        <label for="hood"><span data-i18n="lHood">Hotte ou extraction vers l'extérieur</span><output for="hood" id="o-hood"></output></label>
+        <input type="range" id="hood" min="0" max="800" step="10">
+      </div>
+      <div class="field">
+        <label for="sin"><span data-i18n="lSin">Amenée d'air installée : section libre (cm²)</span></label>
+        <input type="number" id="sin" min="0" max="50000" step="5">
+      </div>
+      <div class="field">
+        <label for="sout"><span data-i18n="lSout">Ventilation haute installée : section libre (cm²)</span></label>
+        <input type="number" id="sout" min="0" max="50000" step="5">
+        <div class="hint" data-i18n="hS">Section libre, pas la dimension extérieure de la grille.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="vol" data-i18n="lVol">Volume de l'espace d'installation (m³)</label><input type="number" id="vol" min="0.1" max="5000" step="0.01"></div>
+          <div data-show="br" id="h-ch"><label for="chim" data-i18n="lChim">Chaufferie : hauteur utile de la cheminée</label><select id="chim"><option value="gt6" data-i18n="chGt6">plus de 6 m</option><option value="le6" data-i18n="chLe6">6 m ou moins</option></select></div>
+          <div data-show="br" id="h-nbg"><label for="nbg" data-i18n="lNbg">Chaufferie : grilles et coudes sur l'amenée basse</label><input type="number" id="nbg" min="0" max="12" step="1"></div>
+        </div>
+        <p class="note" data-i18n="hypNote"></p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" class="sr" data-i18n="result">Résultat</h2>
+      <div class="toolbar">
+        <button type="button" id="play" class="primary">Lecture</button>
+        <button type="button" id="reset" data-i18n="reset">Réinitialiser</button>
+        <span class="note" id="clock" aria-live="off"></span>
+      </div>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <div class="big" id="vMain"></div>
+        <div class="note" id="vText"></div>
+        <ul id="vList"></ul>
+      </div>
+      <div class="warn" id="warn" hidden></div>
+      <div class="readouts" id="readouts"></div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-schema">
+        <h2 id="h-schema" data-i18n="schemaTitle">Schéma</h2>
+        <svg id="schema" viewBox="0 0 660 380" role="img" aria-labelledby="schemaDesc"><desc id="schemaDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--air)" data-i18n="lgAir">air neuf / air vicié</span>
+          <span style="color:var(--bad)" data-i18n="lgBad">section insuffisante</span>
+          <span style="color:var(--smoke)" data-i18n="lgFlue">conduit de fumée</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Graphique</h2>
+        <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--muted)" data-i18n="clReq">section requise</span>
+          <span style="color:var(--ok)" data-i18n="clInst">section installée suffisante</span>
+          <span style="color:var(--bad)" data-i18n="clInstBad">section installée insuffisante</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="h-calc">
+      <h2 id="h-calc" data-i18n="calcTitle">Détail du calcul</h2>
+      <div class="tablewrap"><table class="calc" id="calc"></table></div>
+    </section>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Modèle, formules et limites</h2>
+      <p class="disclaimer" data-i18n="banner"></p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Appareils non étanches, moins de 70 kW</b> (NBN D 51-003, 5.2.1.4 ; chaudières de chauffage central : NBN/DTD B 61-002, 6.2) : amenée d'air permanente <code>S = Σ P × taux</code>, au moins 50 cm². Taux en air direct : type A 13, B1 6, B2 et B3 3 cm²/kW. Avec ouvertures de transfert (bâtiment existant, 30 kW au plus, jamais pour une chaudière ; 5.2.1.2 et B 61-002, 6.1) : A 18 / 23, B1 8 / 10, B2-B3 4 / 5 cm²/kW pour une / deux ouvertures. Propane ou butane : 150 cm² au moins (NBN D 51-006:2026, 12.2.1.4, tableau 10).</li>
+          <li><b>Ventilation haute</b> : un tiers de l'amenée, 50 cm² au moins (NBN D 51-003, 5.2.2 ; NBN/DTD B 61-002, 5.2).</li>
+          <li><b>Hotte ou extraction vers l'extérieur</b> : amenée supplémentaire de 160 cm² par 100 m³/h extraits (NBN D 51-003, 5.2.3.3) ; seuls les appareils admis en 5.2.3.2.2 ; chaudière non étanche de plus de 30 kW interdite dans un local à extraction (B 61-002, 5.4.3).</li>
+          <li><b>Appareils étanches (type C)</b> : rapport puissance / volume de l'espace. Au-delà de 35 kW/m³ : ventilation basse et haute de 1 cm²/kW, 50 cm² au moins chacune (NBN/DTD B 61-002, 5.2 ; R-0548).</li>
+          <li><b>Espace d'installation</b> : pas d'appareil de type B en chambre, salle de bains, douche ou toilette (NBN D 51-003, 6.1) ; chaudière non étanche de 30 à 70 kW jamais dans une pièce d'habitation (NBN/DTD B 61-002, 4.1).</li>
+          <li><b>Chaufferie, 70 kW et plus</b> (NBN/DTD B 61-001, 7.2.2 et 7.3.2) : ventilation basse <code>Pt / 17,5</code> dm² (cheminée &gt; 6 m) ou <code>1,5 × Pt / 17,5</code> dm² (≤ 6 m) sous 1 200 kW ; <code>2 √Pt</code> ou <code>3 √Pt</code> dm² de 1 200 à 12 000 kW ; + 10 % par grille ou coude au-delà de trois, calcul exact au-delà de cinq. Ventilation haute : 2 dm² au moins et un tiers de la basse (cas général). Pt = puissance utile totale du local.</li>
+        </ul>
+        <p><b>Limites</b> : seule la section libre compte (grille : au moins 75 % de S) ; position des orifices (bas / haut, même zone de pression), conduits d'amenée, soupirail unique, gaines, local au GPL sous le sol extérieur et ventilation haute intégrée à une cheminée ne sont pas calculés ; l'annexe 7 de l'AR du 07/07/1994 peut imposer d'autres valeurs en chaufferie. La NBN D 51-004 (moyenne pression) ne fixe pas ici d'autre section : l'outil applique la norme d'appareils et de local ci-dessus. L'organisme ne mesure ni le tirage ni le CO.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Open toestellen, minder dan 70 kW</b> (NBN D 51-003, 5.2.1.4; ketels voor centrale verwarming: NBN/DTD B 61-002, 6.2): permanente luchttoevoer <code>S = Σ P × verhouding</code>, minstens 50 cm². Rechtstreeks van buiten: type A 13, B1 6, B2 en B3 3 cm²/kW. Met overstroomopeningen (bestaand gebouw, hoogstens 30 kW, nooit voor een ketel; 5.2.1.2 en B 61-002, 6.1): A 18 / 23, B1 8 / 10, B2-B3 4 / 5 cm²/kW voor één / twee openingen. Propaan of butaan: minstens 150 cm² (NBN D 51-006:2026, 12.2.1.4, tabel 10).</li>
+          <li><b>Hoge ventilatie</b>: een derde van de toevoer, minstens 50 cm² (NBN D 51-003, 5.2.2; NBN/DTD B 61-002, 5.2).</li>
+          <li><b>Dampkap of afzuiging naar buiten</b>: bijkomende toevoer van 160 cm² per 100 m³/h afgezogen lucht (NBN D 51-003, 5.2.3.3); enkel de toestellen toegelaten in 5.2.3.2.2; open ketel van meer dan 30 kW verboden in een ruimte met afzuiging (B 61-002, 5.4.3).</li>
+          <li><b>Gesloten toestellen (type C)</b>: verhouding vermogen / volume van de ruimte. Boven 35 kW/m³: lage en hoge ventilatie van 1 cm²/kW, elk minstens 50 cm² (NBN/DTD B 61-002, 5.2; R-0548).</li>
+          <li><b>Opstellingsruimte</b>: geen toestel van type B in slaapkamer, badkamer, douche of toilet (NBN D 51-003, 6.1); open ketel van 30 tot 70 kW nooit in een woonvertrek (NBN/DTD B 61-002, 4.1).</li>
+          <li><b>Stookruimte, 70 kW en meer</b> (NBN/DTD B 61-001, 7.2.2 en 7.3.2): lage ventilatie <code>Pt / 17,5</code> dm² (schoorsteen &gt; 6 m) of <code>1,5 × Pt / 17,5</code> dm² (≤ 6 m) onder 1 200 kW; <code>2 √Pt</code> of <code>3 √Pt</code> dm² van 1 200 tot 12 000 kW; + 10 % per rooster of bocht boven drie, exacte berekening boven vijf. Hoge ventilatie: minstens 2 dm² en een derde van de lage (algemeen geval). Pt = totaal nuttig vermogen in de ruimte.</li>
+        </ul>
+        <p><b>Beperkingen</b>: enkel de vrije doorlaat telt (rooster: minstens 75 % van S); plaats van de openingen (laag / hoog, zelfde drukzone), toevoerkanalen, enkel keldergat, kokers, LPG-ruimte onder het buitenpeil en hoge ventilatie in een schoorsteen worden niet berekend; bijlage 7 van het KB van 07/07/1994 kan in een stookruimte andere waarden opleggen. De NBN D 51-004 (middendruk) legt hier geen andere doorsnede op: de tool past de toestel- en ruimtenorm hierboven toe. De instelling meet noch de trek noch CO.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- shared core (same in every SECO tool) ---------- */
+var LANG_KEY = "seco-outils-lang";
+var CORE_I18N = {
+ fr:{
+  banner:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios d'exemple", scenNote:"Valeurs d'exemple : remplacez-les par les valeurs relevées sur place.",
+  controls:"Paramètres", hyp:"Hypothèses (modifiables)", model:"Modèle, formules et limites",
+  play:"Lecture", pause:"Pause", reset:"Réinitialiser", result:"Résultat", calcTitle:"Détail du calcul (contre-calcul)",
+  langGroup:"Langue"
+ },
+ nl:{
+  banner:"Didactisch hulpmiddel / hulp bij de tegenberekening: het resultaat komt niet in een verslag zonder validatie van de tool (Q-6.2.9).",
+  scenarios:"Voorbeeldscenario's", scenNote:"Voorbeeldwaarden: vervang ze door de ter plaatse vastgestelde waarden.",
+  controls:"Parameters", hyp:"Aannames (aanpasbaar)", model:"Model, formules en beperkingen",
+  play:"Afspelen", pause:"Pauze", reset:"Opnieuw", result:"Resultaat", calcTitle:"Detail van de berekening (tegenberekening)",
+  langGroup:"Taal"
+ }
+};
+var R = null, P = null;
+var lang = "fr";
+(function(){
+  var q = null; try { q = new URLSearchParams(location.search).get("lang"); } catch(e){}
+  if (q==="nl"||q==="fr") { lang=q; return; }
+  var st = null; try { st = localStorage.getItem(LANG_KEY); } catch(e){}
+  if (st==="nl"||st==="fr") { lang=st; return; }
+  try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+})();
+function t(k, vars){
+  var s = (TOOL_I18N[lang] && TOOL_I18N[lang][k]!==undefined) ? TOOL_I18N[lang][k] : (CORE_I18N[lang][k]!==undefined ? CORE_I18N[lang][k] : k);
+  if (vars){ for (var p in vars) s = s.split("{"+p+"}").join(vars[p]); }
+  return s;
+}
+function fmt(x, n){ if (x===null || x===undefined || !isFinite(x)) return "—"; return x.toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+var $ = function(id){ return document.getElementById(id); };
+var NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for (var a in attrs) e.setAttribute(a, attrs[a]); if (text!==undefined) e.textContent=text; if (parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ var d=svg.querySelector("desc"); var kids=[].slice.call(svg.childNodes); kids.forEach(function(k){ if (k!==d) svg.removeChild(k); }); }
+function palette(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+function arrow(g, x1,y1,x2,y2, w, color, cls){
+  var dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, hl=Math.max(10, w*2.2), hw=Math.max(7,w*1.6);
+  var bx=x2-ux*hl, by=y2-uy*hl;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,stroke:color,"stroke-width":w,"class":cls||""},g);
+  el("polygon",{points:[x2,y2, bx-uy*hw,by+ux*hw, bx+uy*hw,by-ux*hw].join(" "),fill:color},g);
+}
+function num(id, lo, hi){ var v=parseFloat($(id).value); if (!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function sel(id){ return $(id).value; }
+function chk(id){ return !!$(id).checked; }
+function setOut(id, s){ var o=$("o-"+id); if (o) o.textContent=s; }
+function show(id, on){ var e=$(id); if (e) e.hidden=!on; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function setVerdict(state, tag, main, text, items){
+  var v=$("verdict"); v.className="verdict "+state;
+  $("vTag").textContent=tag; $("vMain").textContent=main||""; $("vText").textContent=text||"";
+  $("vList").innerHTML=(items||[]).map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("");
+}
+function setWarn(list){ var w=$("warn"); if (!list || !list.length){ w.hidden=true; w.innerHTML=""; return; } w.hidden=false; w.innerHTML=list.map(esc).join("<br>"); }
+function setReadouts(rows){ $("readouts").innerHTML=rows.map(function(x){ return '<div class="ro"><div class="k">'+esc(x[0])+'</div><div class="v">'+esc(x[1])+'</div></div>'; }).join(""); }
+/* rows: [label, value, state?] ; value may contain <code> built by the tool from numbers only */
+function setCalc(rows){ $("calc").innerHTML="<tbody>"+rows.map(function(r){ return "<tr><th scope=\"row\">"+esc(r[0])+"</th><td"+(r[2]?' class="'+r[2]+'"':"")+">"+r[1]+"</td></tr>"; }).join("")+"</tbody>"; }
+function niceStep(range, target){ if (!(range>0)) return 1; var raw=range/target, p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)), f=raw/p; return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p; }
+function decimalsFor(step){ return step>=1?0:Math.min(3,Math.ceil(-Math.log(step)/Math.LN10-1e-9)); }
+/* o: {x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep?,ystep?,noX?} */
+function axes(svg, o, C){
+  var X=function(v){ return o.x0+(v-o.xmin)/(o.xmax-o.xmin)*(o.x1-o.x0); };
+  var Y=function(v){ return o.y1-(v-o.ymin)/(o.ymax-o.ymin)*(o.y1-o.y0); };
+  var xs=o.xstep||niceStep(o.xmax-o.xmin,6), ys=o.ystep||niceStep(o.ymax-o.ymin,5);
+  var xd=decimalsFor(xs), yd=decimalsFor(ys), v;
+  if (!o.noX){ for (v=Math.ceil(o.xmin/xs-1e-9)*xs; v<=o.xmax+1e-9; v+=xs){
+    el("line",{x1:X(v),y1:o.y0,x2:X(v),y2:o.y1,stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:X(v),y:o.y1+16,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,fmt(Math.abs(v)<1e-9?0:v,xd)); } }
+  if (!o.noY) for (v=Math.ceil(o.ymin/ys-1e-9)*ys; v<=o.ymax+1e-9; v+=ys){
+    el("line",{x1:o.x0,y1:Y(v),x2:o.x1,y2:Y(v),stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:o.x0-6,y:Y(v)+4,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,fmt(Math.abs(v)<1e-9?0:v,yd)); }
+  el("line",{x1:o.x0,y1:o.y1,x2:o.x1,y2:o.y1,stroke:C("--muted"),"stroke-width":1.2},svg);
+  el("line",{x1:o.x0,y1:o.y0,x2:o.x0,y2:o.y1,stroke:C("--muted"),"stroke-width":1.2},svg);
+  if (o.xlab) el("text",{x:(o.x0+o.x1)/2,y:o.y1+34,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,o.xlab);
+  if (o.ylab) el("text",{x:14,y:(o.y0+o.y1)/2,"text-anchor":"middle","font-size":14,fill:C("--muted"),transform:"rotate(-90 14 "+((o.y0+o.y1)/2)+")"},svg,o.ylab);
+  return {X:X,Y:Y};
+}
+/* ---------- animation player ---------- */
+var anim = {pos:1, playing:false, last:null};
+var reduceMotion = false; try { reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
+function setPlaying(on){
+  anim.playing=on; anim.last=null;
+  var b=$("play"); if (b) b.textContent=on?t("pause"):t("play");
+  if (on){ if (reduceMotion){ anim.pos=1; frame(1); setPlaying(false); return; } requestAnimationFrame(tick); }
+}
+function tick(ts){
+  if (!anim.playing) return;
+  if (anim.last!==null) anim.pos += (ts-anim.last)/1000/ANIM_SECONDS;
+  anim.last=ts;
+  if (anim.pos>=1){ anim.pos=1; frame(1); setPlaying(false); return; }
+  frame(anim.pos); requestAnimationFrame(tick);
+}
+/* ---------- scenarios, language, wiring ---------- */
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-scen")===key?"true":"false"); }); }
+function applyScenario(key){
+  var s=SCEN[key];
+  for (var k in s){ var e=$(k); if (!e) continue; if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; }
+  markScenario(key); setPlaying(false); anim.pos=1; update();
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(e){ e.setAttribute("aria-label", t(e.getAttribute("data-i18n-aria"))); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.getAttribute("data-lang")!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"?"true":"false"); $("lang-nl").setAttribute("aria-pressed", lang==="nl"?"true":"false");
+  document.title=t("title");
+  var b=$("play"); if (b) b.textContent=anim.playing?t("pause"):t("play");
+  update();
+}
+function setLang(l){ lang=l; try { localStorage.setItem(LANG_KEY, l); } catch(e){} applyLang(); }
+function start(){
+  $("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+  $("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+  document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.getAttribute("data-scen")); }); });
+  document.querySelectorAll("main input, main select").forEach(function(e){
+    var ev = (e.tagName==="SELECT" || e.type==="checkbox") ? "change" : "input";
+    e.addEventListener(ev, function(){ markScenario(null); update(); });
+  });
+  var pb=$("play"); if (pb) pb.addEventListener("click", function(){ if (!anim.playing && anim.pos>=1) anim.pos=0; setPlaying(!anim.playing); });
+  var rb=$("reset"); if (rb) rb.addEventListener("click", function(){ setPlaying(false); anim.pos=0; frame(0); });
+  try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ update(); }); } catch(e){}
+  window.__outil = { get result(){ return R; }, get params(){ return P; }, scenarios:SCEN, apply:applyScenario, setLang:setLang, compute:compute };
+  /* first paint: scenario values, then language (applyLang calls update) */
+  var s=SCEN[DEFAULT_SCEN]; for (var k in s){ var e=$(k); if (!e) continue; if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; }
+  markScenario(DEFAULT_SCEN);
+  applyLang();
+}
+
+/* ---------- tool ---------- */
+var ANIM_SECONDS = 4;
+var DEFAULT_SCEN = "heater";
+var RATES = {A:[13,18,23], B1:[6,8,10], B2:[3,4,5]};
+var TOOL_I18N = {
+ fr:{
+  title:"Amenée d'air et ventilation haute", subtitle:"Sections requises selon la puissance et le type des appareils, comparées aux sections libres installées",
+  scHeater:"Chauffe-eau B11BS de 20 kW, maison existante", scCupboard:"Chaudière étanche de 28 kW dans un caisson de 0,6 m³", scBoilerRoom:"Chaufferie de 2 × 200 kW",
+  lGas:"Gaz", gasNg:"Gaz naturel (NBN D 51-003)", gasLpg:"Propane ou butane (NBN D 51-006)", lBldg:"Bâtiment", bExist:"Existant", bNew:"Neuf ou rénové",
+  lPa:"Appareils de type A (sans conduit)", lPb1:"Type B1 (avec coupe-tirage)", lPb2:"Type B2 ou B3 (sans coupe-tirage)", lPc:"Type C (circuit étanche)",
+  hP:"Puissance utile de la plaque (Pn), pas le débit calorifique (Qn).",
+  lBoiler:"Les appareils de type B sont des chaudières de chauffage central (NBN/DTD B 61-002)",
+  lRoom:"Espace d'installation", optService:"Garage, débarras, cave, grenier, buanderie", optTech:"Local technique ou chaufferie", optLiving:"Pièce d'habitation : séjour, cuisine, bureau", optBed:"Chambre, salle de bains, douche ou toilette",
+  lTransfer:"Amenée d'air", tr0:"Air directement de l'extérieur", tr1:"Orifice extérieur + 1 ouverture de transfert", tr2:"Orifice extérieur + 2 ouvertures de transfert",
+  lHood:"Hotte ou extraction vers l'extérieur", lSin:"Amenée d'air installée : section libre (cm²)", lSout:"Ventilation haute installée : section libre (cm²)", hS:"Section libre, pas la dimension extérieure de la grille.",
+  lVol:"Volume de l'espace d'installation (m³)", lChim:"Chaufferie : hauteur utile de la cheminée", chGt6:"plus de 6 m", chLe6:"6 m ou moins", lNbg:"Chaufferie : grilles et coudes sur l'amenée basse",
+  hypNote:"Valeurs d'exemple. Le volume sert au rapport kW/m³ des appareils étanches ; la cheminée et les grilles ne servent qu'en chaufferie (70 kW et plus).",
+  schemaTitle:"Coupe de l'espace d'installation", chartTitle:"Sections requises et installées",
+  lgAir:"air neuf / air vicié", lgBad:"section insuffisante", lgFlue:"conduit de fumée", clReq:"section requise", clInst:"section installée suffisante", clInstBad:"section installée insuffisante",
+  inlet:"amenée", outlet:"ventilation haute", req:"requis", inst:"installé", hood:"hotte", boilerRoom:"chaufferie (NBN/DTD B 61-001)", app:"appareil", sealed:"étanche",
+  tagOk:"VERT : sections suffisantes", tagBad:"ROUGE : non conforme", tagWarn:"ORANGE : calcul à compléter", tagNone:"VERT : pas de ventilation particulière",
+  mainSec:"Amenée {sin} / {rin} cm² requis · haute {sout} / {rout} cm² requis",
+  mainNone:"Appareils étanches : {r} kW/m³ ≤ 35 kW/m³",
+  okText:"Sections libres installées au moins égales aux sections requises.", badText:"Infraction : section ou espace d'installation non conforme.",
+  rIn:"Amenée d'air de {s} cm², inférieure aux {r} cm² requis ({ref}).", rOut:"Ventilation haute de {s} cm², inférieure aux {r} cm² requis ({ref}).",
+  rTransfer:"Ouvertures de transfert non admises : bâtiment existant, 30 kW au plus et pas de chaudière (NBN D 51-003, 5.2.1.2 ; NBN/DTD B 61-002, 6.1).",
+  rBed:"Appareil de type B dans une chambre, une salle de bains, une douche ou une toilette (NBN D 51-003, 6.1).",
+  rLiving:"Chaudière non étanche de {p} kW dans une pièce d'habitation (NBN/DTD B 61-002, 4.1).",
+  rHoodBoiler:"Chaudière non étanche de plus de 30 kW dans un local à extraction (NBN/DTD B 61-002, 5.4.3).",
+  wHood:"Avec une hotte ou une extraction : seuls certains appareils sont admis (NBN D 51-003, 5.2.3.2.2) ; vérifier le type sur la plaque.",
+  wNbg:"Plus de cinq grilles et coudes : calcul exact exigé (NBN/DTD B 61-001, 7.2.2.1).", wBig:"Plus de 12 000 kW : calcul exact selon le tirage réel.",
+  wLpg:"Propane ou butane : amenée et évacuation en partie basse, local au-dessus du sol extérieur (NBN D 51-006).",
+  wClass:"Chaufferie de classe {c} ({p} kW).", wFree:"Seule compte la section libre de la grille (au moins 75 % de S).",
+  roPn:"Puissance non étanche", roPt:"Puissance totale", roRatio:"Rapport kW/m³ (étanches)", roReqIn:"Amenée requise", roReqOut:"Ventilation haute requise", roMode:"Référentiel",
+  modeSmall:"< 70 kW : D 51-003 / B 61-002", modeBR:"≥ 70 kW : B 61-001",
+  cA:"Type A", cB1:"Type B1", cB2:"Type B2 / B3", cMin:"Minimum", cHood:"Hotte (160 cm² / 100 m³/h)", cIn:"Amenée requise", cOut:"Ventilation haute requise", cC:"Appareils étanches", cBR:"Ventilation basse (B 61-001, 7.2.2)", cBRmaj:"Majoration grilles et coudes", cBRh:"Ventilation haute (B 61-001, 7.3.2)",
+  cNone:"≤ 35 kW/m³ : rien de spécial",
+  axS:"section (cm²)", schemaDesc:"Espace de {v} m³, appareils {p} kW ; amenée {sin} cm² pour {rin} requis ; ventilation haute {sout} cm² pour {rout} requis.", chartDesc:"Amenée {sin} / {rin} cm² ; ventilation haute {sout} / {rout} cm².",
+  clock:"débit d'air animé"
+ },
+ nl:{
+  title:"Luchttoevoer en hoge ventilatie", subtitle:"Vereiste doorsneden volgens vermogen en type van de toestellen, vergeleken met de geplaatste vrije doorlaten",
+  scHeater:"Geiser B11BS van 20 kW, bestaande woning", scCupboard:"Gesloten ketel van 28 kW in een kast van 0,6 m³", scBoilerRoom:"Stookruimte van 2 × 200 kW",
+  lGas:"Gas", gasNg:"Aardgas (NBN D 51-003)", gasLpg:"Propaan of butaan (NBN D 51-006)", lBldg:"Gebouw", bExist:"Bestaand", bNew:"Nieuw of gerenoveerd",
+  lPa:"Toestellen van type A (zonder afvoer)", lPb1:"Type B1 (met trekonderbreker)", lPb2:"Type B2 of B3 (zonder trekonderbreker)", lPc:"Type C (gesloten toestel)",
+  hP:"Nuttig vermogen van het typeplaatje (Pn), niet het warmtedebiet (Qn).",
+  lBoiler:"De toestellen van type B zijn ketels voor centrale verwarming (NBN/DTD B 61-002)",
+  lRoom:"Opstellingsruimte", optService:"Garage, berging, kelder, zolder, wasplaats", optTech:"Technische ruimte of stookruimte", optLiving:"Woonvertrek: woonkamer, keuken, bureau", optBed:"Slaapkamer, badkamer, douche of toilet",
+  lTransfer:"Luchttoevoer", tr0:"Lucht rechtstreeks van buiten", tr1:"Buitenopening + 1 overstroomopening", tr2:"Buitenopening + 2 overstroomopeningen",
+  lHood:"Dampkap of afzuiging naar buiten", lSin:"Geplaatste luchttoevoer: vrije doorlaat (cm²)", lSout:"Geplaatste hoge ventilatie: vrije doorlaat (cm²)", hS:"Vrije doorlaat, niet de buitenmaat van het rooster.",
+  lVol:"Volume van de opstellingsruimte (m³)", lChim:"Stookruimte: nuttige hoogte van de schoorsteen", chGt6:"meer dan 6 m", chLe6:"6 m of minder", lNbg:"Stookruimte: roosters en bochten op de lage toevoer",
+  hypNote:"Voorbeeldwaarden. Het volume dient voor de verhouding kW/m³ van gesloten toestellen; schoorsteen en roosters tellen enkel in een stookruimte (70 kW en meer).",
+  schemaTitle:"Doorsnede van de opstellingsruimte", chartTitle:"Vereiste en geplaatste doorsneden",
+  lgAir:"verse lucht / verbruikte lucht", lgBad:"doorsnede onvoldoende", lgFlue:"rookgasafvoer", clReq:"vereiste doorsnede", clInst:"geplaatste doorsnede voldoende", clInstBad:"geplaatste doorsnede onvoldoende",
+  inlet:"toevoer", outlet:"hoge ventilatie", req:"vereist", inst:"geplaatst", hood:"dampkap", boilerRoom:"stookruimte (NBN/DTD B 61-001)", app:"toestel", sealed:"gesloten",
+  tagOk:"GROEN: doorsneden voldoende", tagBad:"ROOD: niet conform", tagWarn:"ORANJE: berekening aan te vullen", tagNone:"GROEN: geen bijzondere ventilatie",
+  mainSec:"Toevoer {sin} / {rin} cm² vereist · hoog {sout} / {rout} cm² vereist",
+  mainNone:"Gesloten toestellen: {r} kW/m³ ≤ 35 kW/m³",
+  okText:"Geplaatste vrije doorlaten minstens gelijk aan de vereiste doorsneden.", badText:"Inbreuk: doorsnede of opstellingsruimte niet conform.",
+  rIn:"Luchttoevoer van {s} cm², kleiner dan de vereiste {r} cm² ({ref}).", rOut:"Hoge ventilatie van {s} cm², kleiner dan de vereiste {r} cm² ({ref}).",
+  rTransfer:"Overstroomopeningen niet toegelaten: bestaand gebouw, hoogstens 30 kW en geen ketel (NBN D 51-003, 5.2.1.2; NBN/DTD B 61-002, 6.1).",
+  rBed:"Toestel van type B in een slaapkamer, badkamer, douche of toilet (NBN D 51-003, 6.1).",
+  rLiving:"Open ketel van {p} kW in een woonvertrek (NBN/DTD B 61-002, 4.1).",
+  rHoodBoiler:"Open ketel van meer dan 30 kW in een ruimte met afzuiging (NBN/DTD B 61-002, 5.4.3).",
+  wHood:"Met een dampkap of afzuiging zijn enkel bepaalde toestellen toegelaten (NBN D 51-003, 5.2.3.2.2); het type op het typeplaatje nakijken.",
+  wNbg:"Meer dan vijf roosters en bochten: exacte berekening vereist (NBN/DTD B 61-001, 7.2.2.1).", wBig:"Meer dan 12 000 kW: exacte berekening volgens de werkelijke trek.",
+  wLpg:"Propaan of butaan: toevoer en afvoer laag, ruimte boven het buitenpeil (NBN D 51-006).",
+  wClass:"Stookruimte van klasse {c} ({p} kW).", wFree:"Enkel de vrije doorlaat van het rooster telt (minstens 75 % van S).",
+  roPn:"Vermogen open toestellen", roPt:"Totaal vermogen", roRatio:"Verhouding kW/m³ (gesloten)", roReqIn:"Vereiste toevoer", roReqOut:"Vereiste hoge ventilatie", roMode:"Referentie",
+  modeSmall:"< 70 kW: D 51-003 / B 61-002", modeBR:"≥ 70 kW: B 61-001",
+  cA:"Type A", cB1:"Type B1", cB2:"Type B2 / B3", cMin:"Minimum", cHood:"Dampkap (160 cm² / 100 m³/h)", cIn:"Vereiste toevoer", cOut:"Vereiste hoge ventilatie", cC:"Gesloten toestellen", cBR:"Lage ventilatie (B 61-001, 7.2.2)", cBRmaj:"Toeslag roosters en bochten", cBRh:"Hoge ventilatie (B 61-001, 7.3.2)",
+  cNone:"≤ 35 kW/m³: niets bijzonders",
+  axS:"doorsnede (cm²)", schemaDesc:"Ruimte van {v} m³, toestellen {p} kW; toevoer {sin} cm² voor {rin} vereist; hoge ventilatie {sout} cm² voor {rout} vereist.", chartDesc:"Toevoer {sin} / {rin} cm²; hoge ventilatie {sout} / {rout} cm².",
+  clock:"geanimeerd luchtdebiet"
+ }
+};
+var SCEN = {
+ heater:     {gas:"ng", bldg:"exist", pa:0, pb1:20, pb2:0, pc:0, boiler:false, room:"service", transfer:"0", hood:0, sin:60, sout:50, vol:20, chim:"gt6", nbg:3},
+ cupboard:   {gas:"ng", bldg:"new", pa:0, pb1:0, pb2:0, pc:28, boiler:true, room:"living", transfer:"0", hood:0, sin:50, sout:50, vol:0.6, chim:"gt6", nbg:3},
+ boilerRoom: {gas:"ng", bldg:"exist", pa:0, pb1:0, pb2:400, pc:0, boiler:true, room:"tech", transfer:"0", hood:0, sin:2000, sout:800, vol:120, chim:"gt6", nbg:3}
+};
+function readParams(){
+  return {gas:sel("gas"), bldg:sel("bldg"), pa:num("pa",0,30), pb1:num("pb1",0,500), pb2:num("pb2",0,500), pc:num("pc",0,500), boiler:chk("boiler"), room:sel("room"),
+    transfer:parseInt(sel("transfer"),10), hood:num("hood",0,800), sin:num("sin",0,50000), sout:num("sout",0,50000), vol:num("vol",0.1,5000), chim:sel("chim"), nbg:Math.round(num("nbg",0,12))};
+}
+function compute(p){
+  var Pn=p.pa+p.pb1+p.pb2, Pt=Pn+p.pc, Pb=p.pb1+p.pb2, br=Pt>=70;
+  var calc=[], viol=[], warns=[], reqIn=0, reqOut=0, ratio=p.vol>0?p.pc/p.vol:Infinity, need=false, state, refIn, refOut, cls=null, exact=false;
+  if (br){
+    need=true; refIn="NBN/DTD B 61-001, 7.2.2"; refOut="NBN/DTD B 61-001, 7.3.2";
+    var gt6=p.chim==="gt6", Sb, f;
+    if (Pt<1200){ Sb=(gt6?1:1.5)*Pt/17.5; f=(gt6?"":"1,5 × ")+fmt(Pt,0)+" / 17,5"; }
+    else { Sb=(gt6?2:3)*Math.sqrt(Pt); f=(gt6?"2":"3")+" × √"+fmt(Pt,0); if (Pt>12000){ exact=true; warns.push(t("wBig")); } }
+    calc.push([t("cBR"), "<code>"+f+" = "+fmt(Sb,1)+" dm²</code>"]);
+    var maj = p.nbg>3 ? 1+0.1*(p.nbg-3) : 1;
+    if (p.nbg>5){ exact=true; warns.push(t("wNbg")); }
+    if (maj>1){ calc.push([t("cBRmaj"), "<code>"+fmt(Sb,1)+" × "+fmt(maj,1)+" = "+fmt(Sb*maj,1)+" dm²</code>"]); Sb*=maj; }
+    var Sh=Math.max(2, Sb/3);
+    calc.push([t("cBRh"), "<code>max(2 ; "+fmt(Sb,1)+" / 3) = "+fmt(Sh,1)+" dm²</code>"]);
+    reqIn=Sb*100; reqOut=Sh*100;
+    cls = Pt<=450?"I":(Pt<=2000?"II":"III"); warns.push(t("wClass",{c:cls,p:fmt(Pt,0)}));
+  } else {
+    refIn = p.boiler ? "NBN/DTD B 61-002, 6.2" : "NBN D 51-003, 5.2.1.4"; refOut = p.boiler ? "NBN/DTD B 61-002, 5.2" : "NBN D 51-003, 5.2.2";
+    var n=p.transfer;
+    if (n>0 && (p.bldg==="new" || Pn>30 || (p.boiler && Pb>0))) viol.push(t("rTransfer"));
+    if (Pn>0){
+      need=true;
+      var base=0;
+      if (p.pa>0){ base+=p.pa*RATES.A[n]; calc.push([t("cA"), "<code>"+fmt(p.pa,1)+" kW × "+RATES.A[n]+" cm²/kW = "+fmt(p.pa*RATES.A[n],0)+" cm²</code>"]); }
+      if (p.pb1>0){ base+=p.pb1*RATES.B1[n]; calc.push([t("cB1"), "<code>"+fmt(p.pb1,1)+" kW × "+RATES.B1[n]+" cm²/kW = "+fmt(p.pb1*RATES.B1[n],0)+" cm²</code>"]); }
+      if (p.pb2>0){ base+=p.pb2*RATES.B2[n]; calc.push([t("cB2"), "<code>"+fmt(p.pb2,1)+" kW × "+RATES.B2[n]+" cm²/kW = "+fmt(p.pb2*RATES.B2[n],0)+" cm²</code>"]); }
+      var mn = p.gas==="lpg"?150:50;
+      calc.push([t("cMin"), "<code>"+mn+" cm²"+(p.gas==="lpg"?" (NBN D 51-006, 12.2.1.4)":"")+"</code>"]);
+      var core=Math.max(mn, base), hoodAdd = p.hood>0 ? 160*p.hood/100 : 0;
+      if (hoodAdd>0) calc.push([t("cHood"), "<code>160 × "+fmt(p.hood,0)+" / 100 = "+fmt(hoodAdd,0)+" cm²</code>"]);
+      reqIn=core+hoodAdd; reqOut=Math.max(50, core/3);
+      calc.push([t("cOut"), "<code>max(50 ; "+fmt(core,0)+" / 3) = "+fmt(reqOut,0)+" cm²</code>"]);
+      if (p.room==="bed" && Pb>0) viol.push(t("rBed"));
+      if (p.boiler && Pb>30 && p.room==="living") viol.push(t("rLiving",{p:fmt(Pb,0)}));
+      if (p.hood>0){ warns.push(t("wHood")); if (p.boiler && Pb>30) viol.push(t("rHoodBoiler")); }
+    }
+    if (p.pc>0){
+      if (ratio>35){ need=true; var rc=Math.max(50,p.pc); calc.push([t("cC"), "<code>"+fmt(p.pc,0)+" / "+fmt(p.vol,2)+" = "+fmt(ratio,1)+" kW/m³ &gt; 35 → max(50 ; "+fmt(p.pc,0)+" × 1) = "+fmt(rc,0)+" cm² "+(lang==="nl"?"laag en hoog":"en bas et en haut")+"</code>"]);
+        reqIn=Math.max(reqIn,rc); reqOut=Math.max(reqOut,rc); if (Pn===0){ refIn="NBN/DTD B 61-002, 5.2"; refOut=refIn; } }
+      else calc.push([t("cC"), "<code>"+fmt(p.pc,0)+" / "+fmt(p.vol,2)+" = "+fmt(ratio,1)+" kW/m³</code> "+esc(t("cNone"))]);
+    }
+    if (need) calc.push([t("cIn"), "<code>"+fmt(reqIn,0)+" cm²</code>"]);
+  }
+  if (p.gas==="lpg") warns.push(t("wLpg"));
+  if (need) warns.push(t("wFree"));
+  var okIn = !need || p.sin>=reqIn-1e-9, okOut = !need || p.sout>=reqOut-1e-9;
+  var reasons=viol.slice();
+  if (!okIn) reasons.unshift(t("rIn",{s:fmt(p.sin,0),r:fmt(reqIn,0),ref:refIn}));
+  if (!okOut) reasons.splice(okIn?0:1,0,t("rOut",{s:fmt(p.sout,0),r:fmt(reqOut,0),ref:refOut}));
+  state = reasons.length ? "bad" : (exact ? "warn" : "ok");
+  return {Pn:Pn, Pt:Pt, br:br, ratio:ratio, need:need, reqIn:reqIn, reqOut:reqOut, okIn:okIn, okOut:okOut, state:state, reasons:reasons, warns:warns, calc:calc, cls:cls};
+}
+function update(){
+  P=readParams(); R=compute(P);
+  ["pa","pb1","pb2","pc"].forEach(function(k){ setOut(k, fmt(P[k],P[k]%1?1:0)+" kW"); });
+  setOut("hood", fmt(P.hood,0)+" m³/h");
+  show("f-transfer", !R.br); show("f-hood", !R.br);
+  document.querySelectorAll("[data-show='br']").forEach(function(e){ e.hidden=!R.br; });
+  var tag = R.state==="bad"?t("tagBad"):(R.state==="warn"?t("tagWarn"):(R.need?t("tagOk"):t("tagNone")));
+  var main = R.need ? t("mainSec",{sin:fmt(P.sin,0),rin:fmt(R.reqIn,0),sout:fmt(P.sout,0),rout:fmt(R.reqOut,0)}) : (P.pc>0 ? t("mainNone",{r:fmt(R.ratio,1)}) : "");
+  setVerdict(R.state, tag, main, R.state==="bad"?t("badText"):(R.state==="ok"?t("okText"):""), R.reasons);
+  setWarn(R.warns);
+  setReadouts([
+    [t("roMode"), R.br?t("modeBR"):t("modeSmall")],
+    [t("roPn"), fmt(R.Pn,1)+" kW"], [t("roPt"), fmt(R.Pt,1)+" kW"],
+    [t("roRatio"), P.pc>0?fmt(R.ratio,1)+" kW/m³":"—"],
+    [t("roReqIn"), R.need?fmt(R.reqIn,0)+" cm²"+(R.br?" ("+fmt(R.reqIn/100,1)+" dm²)":""):"—"],
+    [t("roReqOut"), R.need?fmt(R.reqOut,0)+" cm²"+(R.br?" ("+fmt(R.reqOut/100,1)+" dm²)":""):"—"]
+  ]);
+  setCalc(R.calc.length?R.calc:[["—","—"]]);
+  drawSchema(); drawChart(); frame(anim.pos);
+}
+function drawSchema(){
+  var svg=$("schema"), C=palette(); clearSvg(svg);
+  var X0=185, X1=475, Y0=60, Y1=330;
+  el("rect",{x:X0,y:Y0,width:X1-X0,height:Y1-Y0,fill:C("--room")},svg);
+  el("line",{x1:20,y1:Y1,x2:640,y2:Y1,stroke:C("--wall"),"stroke-width":2},svg);
+  var maxS=Math.max(R.reqIn,P.sin,R.reqOut,P.sout,1);
+  var hin=R.need||P.sin>0 ? Math.max(10, 70*Math.sqrt(P.sin/maxS)) : 0, hout=R.need||P.sout>0 ? Math.max(10, 60*Math.sqrt(P.sout/maxS)) : 0;
+  var inTop=Y1-12-hin, outTop=Y0+10;
+  /* walls with openings */
+  el("polyline",{points:[X0,inTop, X0,Y0, X1,Y0, X1,outTop].join(" "),fill:"none",stroke:C("--wall"),"stroke-width":5},svg);
+  el("line",{x1:X0,y1:Y1-12,x2:X0,y2:Y1,stroke:C("--wall"),"stroke-width":5},svg);
+  el("line",{x1:X1,y1:outTop+hout,x2:X1,y2:Y1,stroke:C("--wall"),"stroke-width":5},svg);
+  if (hin===0) el("line",{x1:X0,y1:inTop,x2:X0,y2:Y1,stroke:C("--wall"),"stroke-width":5},svg);
+  /* appliance */
+  var ax=285, aw=90, ah=110, ay=Y1-ah, sealedOnly = R.Pn===0;
+  el("rect",{x:ax,y:ay,width:aw,height:ah,rx:6,fill:C("--panel"),stroke:C("--wall"),"stroke-width":2},svg);
+  el("text",{x:ax+aw/2,y:ay+24,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--ink")},svg,fmt(R.Pt,0)+" kW");
+  el("text",{x:ax+aw/2,y:ay+44,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,R.br?"≥ 70 kW":(sealedOnly?t("sealed"):"A / B"));
+  if (!sealedOnly){ var fx=ax+aw/2, fy=ay+ah-14; el("path",{d:"M"+(fx-12)+" "+fy+" Q"+(fx-8)+" "+(fy-22)+" "+fx+" "+(fy-34)+" Q"+(fx+8)+" "+(fy-22)+" "+(fx+12)+" "+fy+" Z",fill:C("--fire"),"class":"pulse"},svg); }
+  /* flue */
+  if (sealedOnly){ el("rect",{x:ax+aw/2-10,y:Y0-30,width:20,height:ay-Y0+30,fill:"none",stroke:C("--smoke"),"stroke-width":3},svg); el("rect",{x:ax+aw/2-5,y:Y0-30,width:10,height:ay-Y0+30,fill:"none",stroke:C("--air"),"stroke-width":2},svg); }
+  else el("rect",{x:ax+aw/2-9,y:Y0-30,width:18,height:ay-Y0+30,fill:C("--smoke"),"fill-opacity":0.35,stroke:C("--smoke"),"stroke-width":2},svg);
+  if (R.br) el("text",{x:(X0+X1)/2,y:Y0+24,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--muted")},svg,t("boilerRoom"));
+  /* hood */
+  if (!R.br && P.hood>0){ el("polygon",{points:[150,150, 230,150, 215,175, 165,175].join(" "),fill:C("--panel"),stroke:C("--wall"),"stroke-width":2},svg); el("line",{x1:190,y1:150,x2:190,y2:Y0,stroke:C("--wall"),"stroke-width":8},svg);
+    el("text",{x:190,y:195,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,t("hood")+" "+fmt(P.hood,0)+" m³/h"); }
+  /* air arrows (animated in frame) */
+  var g=el("g",{id:"flows"},svg);
+  var colIn = R.okIn?C("--air"):C("--bad"), colOut = R.okOut?C("--air"):C("--bad");
+  if (hin>0){ var yi=Y1-12-hin/2; arrow(g, X0-75,yi, X0+45,yi, Math.min(14,2+hin/6), colIn, "flow"); }
+  if (hout>0){ var yo=outTop+hout/2; arrow(g, X1-45,yo, X1+75,yo, Math.min(12,2+hout/6), colOut, "flow"); }
+  /* labels */
+  function lbl(x,y,anchor,title,s,r,ok){
+    el("text",{x:x,y:y,"text-anchor":anchor,"font-size":17,"font-weight":700,fill:ok?C("--ink"):C("--bad")},svg,title);
+    el("text",{x:x,y:y+20,"text-anchor":anchor,"font-size":16,fill:ok?C("--muted"):C("--bad")},svg,t("inst")+" "+fmt(s,0)+" cm²");
+    if (R.need) el("text",{x:x,y:y+40,"text-anchor":anchor,"font-size":16,fill:C("--muted")},svg,t("req")+" "+fmt(r,0)+" cm²");
+  }
+  lbl(X0-8, Math.min(inTop-62, 240), "end", t("inlet"), P.sin, R.reqIn, R.okIn);
+  lbl(X1+8, outTop+hout+30, "start", t("outlet"), P.sout, R.reqOut, R.okOut);
+  $("schemaDesc").textContent=t("schemaDesc",{v:fmt(P.vol,1),p:fmt(R.Pt,0),sin:fmt(P.sin,0),rin:fmt(R.reqIn,0),sout:fmt(P.sout,0),rout:fmt(R.reqOut,0)});
+}
+function drawChart(){
+  var svg=$("chart"), C=palette(); clearSvg(svg);
+  var mx=Math.max(R.reqIn,P.sin,R.reqOut,P.sout,50)*1.45;
+  var m={x0:150,x1:540,y0:20,y1:270};
+  var a=axes(svg,{x0:m.x0,x1:m.x1,y0:m.y0,y1:m.y1,xmin:0,xmax:mx,ymin:0,ymax:1,noY:true,xlab:t("axS")},C);
+  var rows=[[t("inlet"),R.reqIn,P.sin,R.okIn],[t("outlet"),R.reqOut,P.sout,R.okOut]];
+  rows.forEach(function(r,i){
+    var yc=60+i*110;
+    el("text",{x:m.x0-8,y:yc+20,"text-anchor":"end","font-size":15,"font-weight":700,fill:C("--ink")},svg,r[0]);
+    if (R.need){ el("rect",{x:m.x0,y:yc,width:Math.max(1,a.X(r[1])-m.x0),height:22,fill:"none",stroke:C("--muted"),"stroke-width":2,"stroke-dasharray":"5 3"},svg);
+      el("text",{x:a.X(r[1])+6,y:yc+16,"font-size":13,fill:C("--muted")},svg,t("req")+" "+fmt(r[1],0)); }
+    el("rect",{x:m.x0,y:yc+28,width:Math.max(1,a.X(r[2])-m.x0),height:22,fill:r[3]?C("--ok"):C("--bad"),"fill-opacity":0.8},svg);
+    el("text",{x:a.X(r[2])+6,y:yc+44,"font-size":13,"font-weight":700,fill:r[3]?C("--ok"):C("--bad")},svg,t("inst")+" "+fmt(r[2],0));
+  });
+  $("chartDesc").textContent=t("chartDesc",{sin:fmt(P.sin,0),rin:fmt(R.reqIn,0),sout:fmt(P.sout,0),rout:fmt(R.reqOut,0)});
+}
+function frame(pos){
+  var g=$("flows"); if (g) g.setAttribute("opacity", (0.35+0.65*pos).toFixed(2));
+  $("clock").textContent="";
+}
+start();
+})();
+</script>
+</body>
+</html>

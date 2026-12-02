@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chaîne photovoltaïque</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5;
+  --room:#fbfbfc; --wall:#3c434d; --focus:#f2a900;
+  --cur:#d9480f; --pv:#1d3f72; --pvline:#8fb3e0; --cold:#1f7ab8; --hot:#c2410c; --plus:#b3261e; --minus:#1b1f24;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+    --room:#191c20; --wall:#c3c9d1;
+    --cur:#ff7a3d; --pv:#2c5a9a; --pvline:#9cc0ec; --cold:#5fb4ef; --hot:#ff8a4d; --plus:#ff8a80; --minus:#e9ecef;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+  --room:#191c20; --wall:#c3c9d1;
+  --cur:#ff7a3d; --pv:#2c5a9a; --pvline:#9cc0ec; --cold:#5fb4ef; --hot:#ff8a4d; --plus:#ff8a80; --minus:#e9ecef;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:320px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}}
+.banner{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:10px;border:2px solid var(--bad);background:var(--bad-bg);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel h3{font-size:.92rem;margin:14px 0 8px;color:var(--muted)}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:38px}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
+select,.field input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:36px}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+#schema text{font-size:19px}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em;font-size:1.05rem}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.checks li{padding-left:26px;position:relative;font-variant-numeric:tabular-nums}
+.checks li::before{position:absolute;left:0;top:0;font-weight:800}
+.checks li.ok::before{content:"\2713";color:var(--ok)}
+.checks li.bad::before{content:"\2717";color:var(--bad)}
+.checks li.info::before{content:"i";color:var(--accent);left:6px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.disclaimer{font-weight:700;color:var(--bad)}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion: reduce){.flow{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Chaîne photovoltaïque</h1>
+    <p class="sub" data-i18n="subtitle">Tension à froid de la chaîne et protections de chaîne</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+
+<main>
+  <p class="banner" role="note" data-i18n="qnote">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios préréglés</h2>
+      <div class="scen">
+        <button type="button" data-scen="good" data-i18n="scGood">18 modules, 2 chaînes, onduleur 1000 V</button>
+        <button type="button" data-scen="many" data-i18n="scMany">23 modules : tension à −10 °C trop élevée</button>
+        <button type="button" data-scen="par" data-i18n="scPar">4 chaînes en parallèle sans fusible de chaîne</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Paramètres</h2>
+      <div class="field">
+        <label for="Ns"><span data-i18n="lNs">Modules en série par chaîne</span><output for="Ns" id="o-Ns"></output></label>
+        <input type="range" id="Ns" min="1" max="30" step="1" value="18">
+      </div>
+      <div class="field">
+        <label for="Voc"><span data-i18n="lVoc">Voc du module (STC)</span><output for="Voc" id="o-Voc"></output></label>
+        <input type="range" id="Voc" min="20" max="60" step="0.1" value="41">
+        <div class="hint" data-i18n="hSheet">Fiche technique du module</div>
+      </div>
+      <div class="field">
+        <label for="beta"><span data-i18n="lBeta">Coefficient de température de Voc</span><output for="beta" id="o-beta"></output></label>
+        <input type="range" id="beta" min="-0.5" max="-0.2" step="0.01" value="-0.27">
+      </div>
+      <div class="field">
+        <label for="Tmin"><span data-i18n="lTmin">Température minimale des cellules</span><output for="Tmin" id="o-Tmin"></output></label>
+        <input type="range" id="Tmin" min="-25" max="10" step="1" value="-10">
+        <div class="hint" data-i18n="hTmin">Au lever du soleil, cellules à la température de l'air</div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="Uinv" data-i18n="lUinv">Onduleur : U DC max (V)</label>
+          <input type="number" id="Uinv" min="100" max="1500" step="10" value="1000">
+        </div>
+        <div class="field">
+          <label for="Umod" data-i18n="lUmod">Module : U système max</label>
+          <select id="Umod"><option value="1000">1000 V</option><option value="1500">1500 V</option></select>
+        </div>
+      </div>
+      <h3 data-i18n="hCur">Courants et protections</h3>
+      <div class="field">
+        <label for="Np"><span data-i18n="lNp">Chaînes en parallèle (même entrée)</span><output for="Np" id="o-Np"></output></label>
+        <input type="range" id="Np" min="1" max="8" step="1" value="2">
+      </div>
+      <div class="field">
+        <label for="Isc"><span data-i18n="lIsc">Isc du module (STC)</span><output for="Isc" id="o-Isc"></output></label>
+        <input type="range" id="Isc" min="4" max="20" step="0.1" value="13.9">
+      </div>
+      <div class="field">
+        <label for="fuse" data-i18n="lFuse">Fusibles de chaîne prévus (gPV)</label>
+        <select id="fuse">
+          <option value="0" data-i18n="fNone">Aucun</option>
+          <option value="10">10 A</option><option value="12">12 A</option><option value="15">15 A</option><option value="16">16 A</option>
+          <option value="20">20 A</option><option value="25">25 A</option><option value="30">30 A</option><option value="32">32 A</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="Iocpr" data-i18n="lIocpr">Module : calibre max de protection série (A)</label><input type="number" id="Iocpr" min="5" max="40" step="1" value="25"></div>
+          <div><label for="kI" data-i18n="lkI">Majoration de Isc (irradiance)</label><input type="number" id="kI" min="1" max="1.5" step="0.05" value="1.25"></div>
+          <div><label for="Vmp" data-i18n="lVmp">Vmp du module (STC, V)</label><input type="number" id="Vmp" min="15" max="55" step="0.1" value="34.5"></div>
+          <div><label for="betaMp" data-i18n="lBetaMp">Coefficient de Vmp (%/K)</label><input type="number" id="betaMp" min="-0.6" max="-0.2" step="0.01" value="-0.35"></div>
+          <div><label for="Tmax" data-i18n="lTmax">Température max des cellules (°C)</label><input type="number" id="Tmax" min="40" max="90" step="1" value="70"></div>
+          <div><label for="Umppt" data-i18n="lUmppt">Onduleur : U MPPT min (V)</label><input type="number" id="Umppt" min="50" max="1000" step="10" value="200"></div>
+        </div>
+        <p class="note" data-i18n="hypNote">Valeurs d'exemple : reprendre la fiche technique du module et de l'onduleur. Le contrôle MPPT est informatif (rendement, pas sécurité).</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" class="sr" data-i18n="result">Résultat</h2>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <ul class="checks" id="vChecks"></ul>
+      </div>
+      <div class="readouts" id="readouts"></div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-sch">
+        <h2 id="h-sch" data-i18n="schema">Chaînes, protections et onduleur</h2>
+        <svg id="schema" viewBox="0 0 660 380" role="img" aria-labelledby="schDesc"><desc id="schDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--plus)" data-i18n="lgPlus">polarité +</span>
+          <span style="color:var(--cur)" data-i18n="lgRev">courant inverse (défaut dans une chaîne)</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Tension de la chaîne en fonction de la température</h2>
+        <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--cold)">Voc</span>
+          <span style="color:var(--hot)">Vmp</span>
+          <span style="color:var(--bad)" data-i18n="lgMax">tensions maximales</span>
+          <span style="color:var(--muted)" data-i18n="lgMppt">MPPT min</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Formules, hypothèses et références</h2>
+      <p class="disclaimer" data-i18n="disclaimer">Aide au contre-calcul : vérifier les clauses sur le texte en vigueur du RGIE avant tout usage en rapport.</p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Cadre</b> : RGIE Livre 1, partie 7, installations photovoltaïques (7.12) ; principes de dimensionnement côté continu de IEC 62548-1 et HD 60364-7-712.</li>
+          <li><b>Tension à froid</b> : <code>Voc(Tmin) = Ns · Voc,STC · (1 + β/100 · (Tmin − 25))</code>, β en %/K (négatif). Elle doit rester ≤ tension DC maximale de l'onduleur et ≤ tension système maximale du module.</li>
+          <li><b>Tension à chaud (informatif)</b> : <code>Vmp(Tmax) = Ns · Vmp,STC · (1 + βmp/100 · (Tmax − 25))</code> comparée à la tension MPPT minimale de l'onduleur.</li>
+          <li><b>Courant maximal de chaîne</b> : <code>Isc,max = k · Isc,STC</code>, k = 1,25 par défaut (surcroît d'irradiance).</li>
+          <li><b>Fusibles de chaîne</b> (principe de IEC 62548-1) : nécessaires lorsque <code>(Np − 1) · Isc,max</code> dépasse le calibre maximal de protection série du module (courant inverse qu'une chaîne en défaut reçoit des autres). Calibre : <code>1,5 · Isc,STC ≤ In ≤ 2,4 · Isc,STC</code> et <code>In ≤ calibre maximal du module</code>.</li>
+        </ul>
+        <p><b>Limites</b> : la température minimale de site reste à justifier ; dimensionnement des câbles, des sectionneurs, des parafoudres et des groupes (sous-champs) non traité ; un onduleur à plusieurs MPPT est à vérifier entrée par entrée. Les numéros de clause du RGIE Livre 1 et des normes sont à confirmer sur les textes en vigueur lors de la validation de l'outil.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Kader</b>: AREI Boek 1, deel 7, fotovoltaïsche installaties (7.12); dimensioneringsprincipes aan DC-zijde van IEC 62548-1 en HD 60364-7-712.</li>
+          <li><b>Spanning bij koude</b>: <code>Voc(Tmin) = Ns · Voc,STC · (1 + β/100 · (Tmin − 25))</code>, β in %/K (negatief). Ze moet ≤ de maximale DC-spanning van de omvormer en ≤ de maximale systeemspanning van de module blijven.</li>
+          <li><b>Spanning bij warmte (informatief)</b>: <code>Vmp(Tmax) = Ns · Vmp,STC · (1 + βmp/100 · (Tmax − 25))</code> vergeleken met de minimale MPPT-spanning van de omvormer.</li>
+          <li><b>Maximale strengstroom</b>: <code>Isc,max = k · Isc,STC</code>, k = 1,25 standaard (verhoogde instraling).</li>
+          <li><b>Strengzekeringen</b> (principe van IEC 62548-1): nodig wanneer <code>(Np − 1) · Isc,max</code> groter is dan het maximale seriebeveiligingskaliber van de module (terugstroom die een streng in fout van de andere ontvangt). Kaliber: <code>1,5 · Isc,STC ≤ In ≤ 2,4 · Isc,STC</code> en <code>In ≤ maximaal kaliber van de module</code>.</li>
+        </ul>
+        <p><b>Beperkingen</b>: de minimale sitetemperatuur moet verantwoord worden; dimensionering van kabels, scheiders, overspanningsbeveiligingen en deelvelden niet behandeld; een omvormer met meerdere MPPT's per ingang nakijken. De clausulenummers van AREI Boek 1 en van de normen moeten bij de validatie van het hulpmiddel op de geldende teksten worden bevestigd.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+var I18N = {
+ fr:{
+  title:"Chaîne photovoltaïque", subtitle:"Tension à froid de la chaîne et protections de chaîne",
+  qnote:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios préréglés", scGood:"18 modules, 2 chaînes, onduleur 1000 V", scMany:"23 modules : tension à −10 °C trop élevée", scPar:"4 chaînes en parallèle sans fusible de chaîne",
+  controls:"Paramètres", lNs:"Modules en série par chaîne", lVoc:"Voc du module (STC)", hSheet:"Fiche technique du module", lBeta:"Coefficient de température de Voc",
+  lTmin:"Température minimale des cellules", hTmin:"Au lever du soleil, cellules à la température de l'air", lUinv:"Onduleur : U DC max (V)", lUmod:"Module : U système max",
+  hCur:"Courants et protections", lNp:"Chaînes en parallèle (même entrée)", lIsc:"Isc du module (STC)", lFuse:"Fusibles de chaîne prévus (gPV)", fNone:"Aucun",
+  hyp:"Hypothèses (modifiables)", lIocpr:"Module : calibre max de protection série (A)", lkI:"Majoration de Isc (irradiance)", lVmp:"Vmp du module (STC, V)", lBetaMp:"Coefficient de Vmp (%/K)", lTmax:"Température max des cellules (°C)", lUmppt:"Onduleur : U MPPT min (V)",
+  hypNote:"Valeurs d'exemple : reprendre la fiche technique du module et de l'onduleur. Le contrôle MPPT est informatif (rendement, pas sécurité).",
+  result:"Résultat", schema:"Chaînes, protections et onduleur", chartTitle:"Tension de la chaîne en fonction de la température",
+  lgPlus:"polarité +", lgRev:"courant inverse (défaut dans une chaîne)", lgMax:"tensions maximales", lgMppt:"MPPT min",
+  model:"Formules, hypothèses et références", disclaimer:"Aide au contre-calcul : vérifier les clauses sur le texte en vigueur du RGIE avant tout usage en rapport.",
+  ok:"VERT : chaîne compatible selon les critères calculés", bad:"ROUGE : au moins un critère n'est pas satisfait",
+  ck1:"Voc à {t} °C = {v} V {op} onduleur {u} V", ck2:"Voc à {t} °C = {v} V {op} module {u} V",
+  ck3:"Vmp à {t} °C = {v} V {op} MPPT min {u} V (informatif)",
+  ckFno:"Fusibles de chaîne non requis : (Np − 1)·Isc,max = {r} A ≤ {m} A",
+  ckFreq:"Fusibles de chaîne requis : (Np − 1)·Isc,max = {r} A > {m} A ; aucun fusible prévu",
+  ckFok:"Fusible {f} A dans la plage {lo} à {hi} A",
+  ckFbad:"Fusible {f} A hors de la plage {lo} à {hi} A",
+  ckFimp:"Aucun calibre normalisé entre {lo} et {hi} A : revoir le module ou la configuration",
+  rVocS:"Voc chaîne à 25 °C", rVocC:"Voc chaîne à froid", rVmpH:"Vmp chaîne à chaud", rNsMax:"Ns max (onduleur et module)", rIscMax:"Isc,max par chaîne", rRev:"Courant inverse possible", rRange:"Plage de calibre fusible", rSugg:"Calibre suggéré",
+  none:"aucun", inv:"onduleur", string:"chaîne", fuses:"fusibles", modules:"modules", revTxt:"courant inverse ≈ {r} A",
+  axT:"température des cellules (°C)", axV:"tension de la chaîne (V)",
+  schDesc:"{np} chaîne(s) de {ns} modules ; Voc à froid {v} V ; onduleur {u} V ; courant inverse possible {r} A.",
+  chartDesc:"Voc et Vmp de la chaîne de −25 à 75 °C ; Voc à {t} °C = {v} V ; limites {u1} V et {u2} V."
+ },
+ nl:{
+  title:"Fotovoltaïsche streng", subtitle:"Strengspanning bij koude en strengbeveiliging",
+  qnote:"Didactisch hulpmiddel / hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).",
+  scenarios:"Vooraf ingestelde scenario's", scGood:"18 modules, 2 strengen, omvormer 1000 V", scMany:"23 modules: spanning bij −10 °C te hoog", scPar:"4 strengen parallel zonder strengzekering",
+  controls:"Parameters", lNs:"Modules in serie per streng", lVoc:"Voc van de module (STC)", hSheet:"Technische fiche van de module", lBeta:"Temperatuurcoëfficiënt van Voc",
+  lTmin:"Minimale celtemperatuur", hTmin:"Bij zonsopgang, cellen op luchttemperatuur", lUinv:"Omvormer: max. U DC (V)", lUmod:"Module: max. systeemspanning",
+  hCur:"Stromen en beveiligingen", lNp:"Strengen in parallel (zelfde ingang)", lIsc:"Isc van de module (STC)", lFuse:"Voorziene strengzekeringen (gPV)", fNone:"Geen",
+  hyp:"Aannames (aanpasbaar)", lIocpr:"Module: max. seriebeveiligingskaliber (A)", lkI:"Toeslag op Isc (instraling)", lVmp:"Vmp van de module (STC, V)", lBetaMp:"Coëfficiënt van Vmp (%/K)", lTmax:"Maximale celtemperatuur (°C)", lUmppt:"Omvormer: min. MPPT-spanning (V)",
+  hypNote:"Voorbeeldwaarden: de technische fiche van module en omvormer gebruiken. De MPPT-controle is informatief (rendement, geen veiligheid).",
+  result:"Resultaat", schema:"Strengen, beveiligingen en omvormer", chartTitle:"Strengspanning in functie van de temperatuur",
+  lgPlus:"polariteit +", lgRev:"terugstroom (fout in een streng)", lgMax:"maximale spanningen", lgMppt:"MPPT min",
+  model:"Formules, aannames en referenties", disclaimer:"Hulp bij tegenberekening: de clausules nakijken in de geldende tekst van het AREI vóór gebruik in een verslag.",
+  ok:"GROEN: streng compatibel volgens de berekende criteria", bad:"ROOD: minstens één criterium is niet voldaan",
+  ck1:"Voc bij {t} °C = {v} V {op} omvormer {u} V", ck2:"Voc bij {t} °C = {v} V {op} module {u} V",
+  ck3:"Vmp bij {t} °C = {v} V {op} MPPT min {u} V (informatief)",
+  ckFno:"Strengzekeringen niet vereist: (Np − 1)·Isc,max = {r} A ≤ {m} A",
+  ckFreq:"Strengzekeringen vereist: (Np − 1)·Isc,max = {r} A > {m} A; geen zekering voorzien",
+  ckFok:"Zekering {f} A binnen het bereik {lo} tot {hi} A",
+  ckFbad:"Zekering {f} A buiten het bereik {lo} tot {hi} A",
+  ckFimp:"Geen genormaliseerd kaliber tussen {lo} en {hi} A: module of configuratie herzien",
+  rVocS:"Voc streng bij 25 °C", rVocC:"Voc streng bij koude", rVmpH:"Vmp streng bij warmte", rNsMax:"Max. Ns (omvormer en module)", rIscMax:"Isc,max per streng", rRev:"Mogelijke terugstroom", rRange:"Bereik zekeringkaliber", rSugg:"Voorgesteld kaliber",
+  none:"geen", inv:"omvormer", string:"streng", fuses:"zekeringen", modules:"modules", revTxt:"terugstroom ≈ {r} A",
+  axT:"celtemperatuur (°C)", axV:"strengspanning (V)",
+  schDesc:"{np} streng(en) van {ns} modules; Voc bij koude {v} V; omvormer {u} V; mogelijke terugstroom {r} A.",
+  chartDesc:"Voc en Vmp van de streng van −25 tot 75 °C; Voc bij {t} °C = {v} V; grenzen {u1} V en {u2} V."
+ }
+};
+var LANG_KEY="seco-elec-lang", lang="fr";
+try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+try { var st = localStorage.getItem(LANG_KEY); if (st==="nl"||st==="fr") lang = st; } catch(e){}
+try { var qs = new URLSearchParams(location.search).get("lang"); if (qs==="nl"||qs==="fr") lang = qs; } catch(e){}
+function t(k, vars){ var s = (I18N[lang][k]!==undefined)?I18N[lang][k]:k; if(vars){ for(var p in vars) s = s.split("{"+p+"}").join(vars[p]); } return s; }
+function fmt(x, n){ return Number(x).toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+function sg(x, n){ return (x<0?"−":"")+fmt(Math.abs(x), n); }
+
+var FUSES=[10,12,15,16,20,25,30,32];
+
+/* ---------- calcul ---------- */
+function vocString(p, T){ return p.Ns*p.Voc*(1+p.beta/100*(T-25)); }
+function vmpString(p, T){ return p.Ns*p.Vmp*(1+p.betaMp/100*(T-25)); }
+function compute(p){
+  var VocC = vocString(p, p.Tmin), VocS = p.Ns*p.Voc, VmpH = vmpString(p, p.Tmax);
+  var perMod = p.Voc*(1+p.beta/100*(p.Tmin-25));
+  var NsMax = Math.floor(Math.min(p.Uinv, p.Umod)/perMod + 1e-9);
+  var IscMax = p.kI*p.Isc;
+  var rev = (p.Np-1)*IscMax;
+  var need = rev > p.Iocpr;
+  var lo = 1.5*p.Isc, hi = Math.min(2.4*p.Isc, p.Iocpr);
+  var sugg = null; for (var i=0;i<FUSES.length;i++){ if (FUSES[i]>=lo && FUSES[i]<=hi){ sugg=FUSES[i]; break; } }
+  var checks=[];
+  var T = sg(p.Tmin,0);
+  checks.push({ok:VocC<=p.Uinv, key:"ck1", v:{t:T, v:fmt(VocC,0), u:fmt(p.Uinv,0), op:VocC<=p.Uinv?"≤":">"}});
+  checks.push({ok:VocC<=p.Umod, key:"ck2", v:{t:T, v:fmt(VocC,0), u:fmt(p.Umod,0), op:VocC<=p.Umod?"≤":">"}});
+  var vr = {r:fmt(rev,1), m:fmt(p.Iocpr,0), lo:fmt(lo,1), hi:fmt(hi,1), f:p.fuse};
+  if (!need){
+    if (p.fuse>0) checks.push({ok:p.fuse>=lo && p.fuse<=hi, key:(p.fuse>=lo && p.fuse<=hi)?"ckFok":"ckFbad", v:vr});
+    else checks.push({info:true, key:"ckFno", v:vr});
+  } else if (lo>hi || sugg===null){
+    checks.push({ok:false, key:"ckFimp", v:vr});
+  } else if (p.fuse===0){
+    checks.push({ok:false, key:"ckFreq", v:vr});
+  } else {
+    var inR = p.fuse>=lo && p.fuse<=hi;
+    checks.push({ok:inR, key:inR?"ckFok":"ckFbad", v:vr});
+  }
+  checks.push({info:true, key:"ck3", v:{t:fmt(p.Tmax,0), v:fmt(VmpH,0), u:fmt(p.Umppt,0), op:VmpH>=p.Umppt?"≥":"<"}, warn:VmpH<p.Umppt});
+  var ok = checks.every(function(c){ return c.info || c.ok; });
+  return {VocC:VocC, VocS:VocS, VmpH:VmpH, NsMax:NsMax, IscMax:IscMax, rev:rev, need:need, lo:lo, hi:hi, sugg:sugg, checks:checks, ok:ok};
+}
+
+/* ---------- état ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var ids = ["Ns","Voc","beta","Tmin","Uinv","Umod","Np","Isc","fuse","Iocpr","kI","Vmp","betaMp","Tmax","Umppt"];
+var BASE = {Voc:41, beta:-0.27, Tmin:-10, Uinv:1000, Umod:"1000", Isc:13.9, Iocpr:25, kI:1.25, Vmp:34.5, betaMp:-0.35, Tmax:70, Umppt:200};
+function sc(o){ var r={}; for (var k in BASE) r[k]=BASE[k]; for (var j in o) r[j]=o[j]; return r; }
+var SCEN = {
+  good: sc({Ns:18, Np:2, fuse:"0"}),
+  many: sc({Ns:23, Np:2, fuse:"0"}),
+  par:  sc({Ns:18, Np:4, fuse:"0"})
+};
+var params=null, res=null;
+function num(id, lo, hi){ var v=parseFloat($(id).value); if(!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function readParams(){
+  return {Ns:Math.round(num("Ns",1,30)), Voc:num("Voc",20,60), beta:num("beta",-0.5,-0.2), Tmin:num("Tmin",-25,10), Uinv:num("Uinv",100,1500), Umod:parseFloat($("Umod").value),
+    Np:Math.round(num("Np",1,8)), Isc:num("Isc",4,20), fuse:parseFloat($("fuse").value), Iocpr:num("Iocpr",5,40), kI:num("kI",1,1.5),
+    Vmp:num("Vmp",15,55), betaMp:num("betaMp",-0.6,-0.2), Tmax:num("Tmax",40,90), Umppt:num("Umppt",50,1000)};
+}
+function recompute(){
+  params = readParams(); res = compute(params);
+  $("o-Ns").textContent = params.Ns;
+  $("o-Voc").textContent = fmt(params.Voc,1)+" V";
+  $("o-beta").textContent = sg(params.beta,2)+" %/K";
+  $("o-Tmin").textContent = sg(params.Tmin,0)+" °C";
+  $("o-Np").textContent = params.Np;
+  $("o-Isc").textContent = fmt(params.Isc,1)+" A";
+  renderVerdict(); drawSchema(); drawChart();
+}
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scen===key?"true":"false"); }); }
+function applyScenario(key){ var s=SCEN[key]; for (var k in s) $(k).value=s[k]; markScenario(key); recompute(); }
+function renderVerdict(){
+  $("verdict").className = "verdict "+(res.ok?"ok":"bad");
+  $("vTag").textContent = res.ok?t("ok"):t("bad");
+  $("vChecks").innerHTML = res.checks.map(function(c){ return '<li class="'+(c.info?"info":(c.ok?"ok":"bad"))+'">'+t(c.key,c.v)+'</li>'; }).join("");
+  var ro=[
+    [t("rVocS"), fmt(res.VocS,0)+" V"], [t("rVocC"), fmt(res.VocC,0)+" V"], [t("rVmpH"), fmt(res.VmpH,0)+" V"], [t("rNsMax"), String(res.NsMax)],
+    [t("rIscMax"), fmt(res.IscMax,1)+" A"], [t("rRev"), fmt(res.rev,1)+" A"], [t("rRange"), res.lo<=res.hi ? fmt(res.lo,1)+" – "+fmt(res.hi,1)+" A" : "—"], [t("rSugg"), res.sugg?res.sugg+" A":t("none")]
+  ];
+  $("readouts").innerHTML = ro.map(function(x){ return '<div class="ro"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
+}
+
+/* ---------- SVG ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for(var a in attrs) e.setAttribute(a, attrs[a]); if(text!==undefined) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ Array.prototype.slice.call(svg.childNodes).forEach(function(n){ if(n.nodeName.toLowerCase()!=="desc") svg.removeChild(n); }); }
+function colors(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+function arrow(g, x1,y1,x2,y2, w, color, cls){
+  var dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, hl=Math.max(10, w*2.2), hw=Math.max(7,w*1.6);
+  var bx=x2-ux*hl, by=y2-uy*hl;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,stroke:color,"stroke-width":w,"class":cls||""},g);
+  el("polygon",{points:[x2,y2, bx-uy*hw,by+ux*hw, bx+uy*hw,by-ux*hw].join(" "),fill:color},g);
+}
+
+function drawSchema(){
+  var svg=$("schema"), C=colors(); clearSvg(svg);
+  var nDraw = Math.min(params.Np, 4), rowH = 58, Y0 = 70;
+  var mDraw = Math.min(params.Ns, 8), mw=32, mh=40, gap=6, X0=40;
+  var busX = X0 + mDraw*(mw+gap) + 60, invX = 520;
+  // thermomètre
+  var cold = params.Tmin<0;
+  el("text",{x:X0,y:30,fill:cold?C("--cold"):C("--muted"),"font-weight":700},svg,"T = "+sg(params.Tmin,0)+" °C");
+  for (var s=0;s<nDraw;s++){
+    var y = Y0 + s*rowH;
+    for (var m=0;m<mDraw;m++){
+      var x = X0 + m*(mw+gap);
+      el("rect",{x:x,y:y,width:mw,height:mh,rx:3,fill:C("--pv"),stroke:C("--pvline"),"stroke-width":1.5},svg);
+      el("line",{x1:x+mw/2,y1:y,x2:x+mw/2,y2:y+mh,stroke:C("--pvline"),"stroke-width":1},svg);
+      el("line",{x1:x,y1:y+mh/2,x2:x+mw,y2:y+mh/2,stroke:C("--pvline"),"stroke-width":1},svg);
+      if (m<mDraw-1) el("line",{x1:x+mw,y1:y+mh/2,x2:x+mw+gap,y2:y+mh/2,stroke:C("--wall"),"stroke-width":2},svg);
+    }
+    var xe = X0 + mDraw*(mw+gap) - gap;
+    if (params.Ns>mDraw) el("text",{x:xe+6,y:y+mh/2+5,fill:C("--muted")},svg,"…");
+    // fusible
+    var fx = busX-36, fy=y+mh/2;
+    el("line",{x1:xe,y1:fy,x2:busX,y2:fy,stroke:C("--plus"),"stroke-width":2.5},svg);
+    if (params.fuse>0){ el("rect",{x:fx-12,y:fy-7,width:24,height:14,rx:2,fill:C("--panel"),stroke:C("--wall"),"stroke-width":2},svg); }
+  }
+  var lastY = Y0+(nDraw-1)*rowH+mh/2;
+  el("line",{x1:busX,y1:Y0+mh/2,x2:busX,y2:Math.max(lastY,Y0+mh/2),stroke:C("--plus"),"stroke-width":4},svg);
+  var midY = (Y0+mh/2+lastY)/2;
+  el("line",{x1:busX,y1:midY,x2:invX,y2:midY,stroke:C("--plus"),"stroke-width":4},svg);
+  // onduleur
+  var vcol = (res.VocC<=params.Uinv && res.VocC<=params.Umod) ? C("--ok") : C("--bad");
+  el("rect",{x:invX,y:midY-50,width:120,height:100,rx:8,fill:C("--room"),stroke:vcol,"stroke-width":3},svg);
+  el("text",{x:invX+60,y:midY-14,"text-anchor":"middle",fill:C("--ink"),"font-weight":700},svg,t("inv"));
+  el("text",{x:invX+60,y:midY+10,"text-anchor":"middle",fill:C("--muted")},svg,"≤ "+fmt(params.Uinv,0)+" V");
+  el("path",{d:"M"+(invX+30)+" "+(midY+32)+" q15 -14 30 0 t30 0",fill:"none",stroke:C("--ink"),"stroke-width":2},svg);
+  // labels
+  el("text",{x:X0,y:Y0-12,fill:C("--muted")},svg,params.Ns+" "+t("modules")+" × "+params.Np+" "+t("string")+(params.Np>1?(lang==="nl"?"en":"s"):""));
+  if (params.fuse>0) el("text",{x:busX-36,y:Y0-12,"text-anchor":"middle",fill:C("--muted")},svg,params.fuse+" A");
+  var labY = Y0 + nDraw*rowH + 24;
+  el("text",{x:X0,y:labY,fill:vcol,"font-weight":800},svg,"Voc("+sg(params.Tmin,0)+" °C) = "+fmt(res.VocC,0)+" V");
+  // courant inverse animé
+  if (params.Np>=2){
+    var y1 = Y0+mh/2, rc = (res.need && params.fuse===0) ? C("--bad") : C("--cur");
+    el("polyline",{points:(busX+8)+","+(lastY)+" "+(busX+8)+","+(y1+8)+" "+(busX-50)+","+(y1+8)+" "+(X0+mDraw*(mw+gap)-gap-4)+","+(y1+8),fill:"none",stroke:rc,"stroke-width":3,"class":"flow"},svg);
+    el("text",{x:X0,y:labY+24,fill:rc,"font-weight":700},svg,t("revTxt",{r:fmt(res.rev,1)}));
+  }
+  if (params.Np>nDraw) el("text",{x:X0+mDraw*(mw+gap)/2,y:Y0+nDraw*rowH-6,"text-anchor":"middle",fill:C("--muted")},svg,"+ "+(params.Np-nDraw)+" …");
+  $("schDesc").textContent = t("schDesc",{np:params.Np, ns:params.Ns, v:fmt(res.VocC,0), u:fmt(params.Uinv,0), r:fmt(res.rev,1)});
+}
+
+var CH={x0:62,x1:545,y0:24,y1:276};
+function drawChart(){
+  var svg=$("chart"), C=colors(); clearSvg(svg);
+  var T0=-25, T1=75;
+  var vmax = Math.max(params.Uinv, params.Umod, vocString(params,T0))*1.08;
+  var stepV = vmax>1200?250:(vmax>500?200:100);
+  vmax = Math.ceil(vmax/stepV)*stepV;
+  function cx(T){ return CH.x0+(T-T0)/(T1-T0)*(CH.x1-CH.x0); }
+  function cy(v){ return CH.y1-(Math.max(0,Math.min(v,vmax))/vmax)*(CH.y1-CH.y0); }
+  for (var T=T0;T<=T1;T+=25){ el("line",{x1:cx(T),y1:CH.y0,x2:cx(T),y2:CH.y1,stroke:C("--line")},svg); el("text",{x:cx(T),y:CH.y1+16,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,sg(T,0)); }
+  for (var v=0;v<=vmax;v+=stepV){ el("line",{x1:CH.x0,y1:cy(v),x2:CH.x1,y2:cy(v),stroke:C("--line")},svg); el("text",{x:CH.x0-6,y:cy(v)+4,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,String(v)); }
+  el("text",{x:(CH.x0+CH.x1)/2,y:CH.y1+36,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("axT"));
+  el("text",{x:14,y:(CH.y0+CH.y1)/2,"text-anchor":"middle","font-size":15,fill:C("--muted"),transform:"rotate(-90 14 "+((CH.y0+CH.y1)/2)+")"},svg,t("axV"));
+  var lim = Math.min(params.Uinv, params.Umod);
+  el("rect",{x:CH.x0,y:CH.y0,width:CH.x1-CH.x0,height:cy(lim)-CH.y0,fill:C("--bad-bg")},svg);
+  [[params.Uinv, t("inv")],[params.Umod, "module"]].forEach(function(a, i){
+    el("line",{x1:CH.x0,y1:cy(a[0]),x2:CH.x1,y2:cy(a[0]),stroke:C("--bad"),"stroke-width":2,"stroke-dasharray":i?"6 4":""},svg);
+    el("text",{x:CH.x1-4,y:cy(a[0])-6-(i&&Math.abs(params.Uinv-params.Umod)<vmax*0.05?16:0),"text-anchor":"end","font-size":14,"font-weight":700,fill:C("--bad")},svg,a[1]+" "+fmt(a[0],0)+" V");
+  });
+  el("line",{x1:CH.x0,y1:cy(params.Umppt),x2:CH.x1,y2:cy(params.Umppt),stroke:C("--muted"),"stroke-width":2,"stroke-dasharray":"3 4"},svg);
+  el("text",{x:CH.x1-4,y:cy(params.Umppt)-6,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,"MPPT min "+fmt(params.Umppt,0)+" V");
+  el("line",{x1:cx(T0),y1:cy(vocString(params,T0)),x2:cx(T1),y2:cy(vocString(params,T1)),stroke:C("--cold"),"stroke-width":3},svg);
+  el("line",{x1:cx(T0),y1:cy(vmpString(params,T0)),x2:cx(T1),y2:cy(vmpString(params,T1)),stroke:C("--hot"),"stroke-width":3},svg);
+  el("line",{x1:cx(params.Tmin),y1:CH.y0,x2:cx(params.Tmin),y2:CH.y1,stroke:C("--cold"),"stroke-width":1.5,"stroke-dasharray":"3 4"},svg);
+  var col = (res.VocC<=lim)?C("--ok"):C("--bad");
+  el("circle",{cx:cx(params.Tmin),cy:cy(res.VocC),r:7,fill:col,stroke:C("--panel"),"stroke-width":2},svg);
+  el("text",{x:cx(params.Tmin)+10,y:cy(res.VocC)+(res.VocC>lim?-10:22),"font-size":14,"font-weight":700,fill:col},svg,fmt(res.VocC,0)+" V");
+  el("circle",{cx:cx(params.Tmax),cy:cy(res.VmpH),r:6,fill:C("--hot"),stroke:C("--panel"),"stroke-width":2},svg);
+  $("chartDesc").textContent = t("chartDesc",{t:sg(params.Tmin,0), v:fmt(res.VocC,0), u1:fmt(params.Uinv,0), u2:fmt(params.Umod,0)});
+}
+
+/* ---------- langue ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.dataset.i18n); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.dataset.lang!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"); $("lang-nl").setAttribute("aria-pressed", lang==="nl");
+  document.title = lang==="nl" ? "Fotovoltaïsche streng" : "Chaîne photovoltaïque";
+  if (params) recompute();
+}
+function setLang(l){ lang=l; try{ localStorage.setItem(LANG_KEY, l); }catch(e){} applyLang(); }
+
+$("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+$("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.dataset.scen); }); });
+ids.forEach(function(id){ var e=$(id); e.addEventListener((e.tagName==="SELECT")?"change":"input", function(){ markScenario(null); recompute(); }); });
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recompute); } catch(e){}
+
+window.__elec = { compute:compute, scenarios:SCEN, applyScenario:applyScenario, get res(){ return res; }, get params(){ return params; } };
+
+applyLang();
+applyScenario("good");
+})();
+</script>
+</body>
+</html>

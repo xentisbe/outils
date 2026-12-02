@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Terre et différentiel</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5;
+  --room:#fbfbfc; --wall:#3c434d; --person:#7a3db8; --focus:#f2a900;
+  --cur:#d9480f; --phase:#8a4b16; --neutral:#1f63b8; --pe:#2f8f3a; --earth:#8a6d3b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+    --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+    --cur:#ff7a3d; --phase:#d9965a; --neutral:#6aa8f0; --pe:#6cd07a; --earth:#c9a86a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+  --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+  --cur:#ff7a3d; --phase:#d9965a; --neutral:#6aa8f0; --pe:#6cd07a; --earth:#c9a86a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:320px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}}
+.banner{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:10px;border:2px solid var(--bad);background:var(--bad-bg);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:38px}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+.field.check label{justify-content:flex-start;align-items:center;font-weight:600}
+.field.check input{width:22px;height:22px;accent-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
+select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:36px}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em;font-size:1.05rem}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.checks li{padding-left:26px;position:relative;font-variant-numeric:tabular-nums}
+.checks li::before{position:absolute;left:0;top:0;font-weight:800}
+.checks li.ok::before{content:"\2713";color:var(--ok)}
+.checks li.bad::before{content:"\2717";color:var(--bad)}
+.checks li.info::before{content:"i";color:var(--accent);left:6px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.disclaimer{font-weight:700;color:var(--bad)}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.blink{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.flow,.blink{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Terre et différentiel (schéma TT)</h1>
+    <p class="sub" data-i18n="subtitle">Tension de contact au seuil du différentiel : RE·IΔn comparée à UL</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+
+<main>
+  <p class="banner" role="note" data-i18n="qnote">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios préréglés</h2>
+      <div class="scen">
+        <button type="button" data-scen="good" data-i18n="scGood">Habitation, RE 20 Ω, DDR 300 mA</button>
+        <button type="button" data-scen="mid" data-i18n="scMid">Habitation, RE 60 Ω sans DDR 30 mA complémentaires</button>
+        <button type="button" data-scen="wet" data-i18n="scWet">Local mouillé (UL 25 V), RE 150 Ω, DDR 300 mA</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Paramètres</h2>
+      <div class="field">
+        <label for="RE"><span data-i18n="lRE">Résistance de terre RE</span><output for="RE" id="o-RE"></output></label>
+        <input type="range" id="RE" min="1" max="300" step="1" value="20">
+        <div class="hint" data-i18n="hRE">Valeur mesurée de la prise de terre (méthode de mesure : hors outil)</div>
+      </div>
+      <div class="field">
+        <label for="idn" data-i18n="lIdn">Sensibilité du différentiel IΔn</label>
+        <select id="idn">
+          <option value="0.03">30 mA</option>
+          <option value="0.1">100 mA</option>
+          <option value="0.3" selected>300 mA</option>
+          <option value="0.5">500 mA</option>
+          <option value="1">1 A</option>
+        </select>
+        <div class="hint" data-i18n="hIdn">DDR le moins sensible en amont du circuit étudié</div>
+      </div>
+      <div class="field">
+        <label for="cond" data-i18n="lCond">Conditions d'influences externes</label>
+        <select id="cond">
+          <option value="BB1" data-i18n="cBB1">Peau sèche ou humide (BB1) : UL = 50 V</option>
+          <option value="BB2" data-i18n="cBB2">Peau mouillée (BB2) : UL = 25 V</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="use" data-i18n="lUse">Type d'installation</label>
+        <select id="use">
+          <option value="dom" data-i18n="uDom">Unité d'habitation (domestique)</option>
+          <option value="other" data-i18n="uOther">Autre (non domestique)</option>
+        </select>
+      </div>
+      <div class="field check">
+        <label for="extra"><input type="checkbox" id="extra"> <span data-i18n="lExtra">DDR 30 mA complémentaires présents (cas 30 à 100 Ω)</span></label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="U0" data-i18n="lU0">Tension phase-terre U0 (V)</label><input type="number" id="U0" min="50" max="400" step="1" value="230"></div>
+          <div><label for="RB" data-i18n="lRB">Terre du neutre réseau RB (Ω), exemple</label><input type="number" id="RB" min="0" max="100" step="0.5" value="10"></div>
+        </div>
+        <p class="note" data-i18n="hypNote">RB sert seulement à estimer le courant de défaut franc Id et la tension présumée sans coupure ; le critère RE·IΔn ≤ UL n'en dépend pas. Résistance du défaut et des conducteurs négligée.</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" class="sr" data-i18n="result">Résultat</h2>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <ul class="checks" id="vChecks"></ul>
+      </div>
+      <div class="readouts" id="readouts"></div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-sch">
+        <h2 id="h-sch" data-i18n="schema">Boucle de défaut en schéma TT</h2>
+        <svg id="schema" viewBox="0 0 660 380" role="img" aria-labelledby="schDesc"><desc id="schDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--phase)" data-i18n="lgL">phase</span>
+          <span style="color:var(--neutral)" data-i18n="lgN">neutre</span>
+          <span style="color:var(--pe)" data-i18n="lgPE">conducteur de protection</span>
+          <span style="color:var(--cur)" data-i18n="lgCur">courant de défaut</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Tension de contact au seuil en fonction de RE</h2>
+        <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--cur)" data-i18n="lgUc">RE·IΔn</span>
+          <span style="color:var(--bad)">UL</span>
+          <span style="color:var(--muted)" data-i18n="lgDom">seuils domestiques 30 / 100 Ω</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Formules, hypothèses et références</h2>
+      <p class="disclaimer" data-i18n="disclaimer">Aide au contre-calcul : vérifier les clauses sur le texte en vigueur du RGIE avant tout usage en rapport.</p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Critère de protection en schéma TT</b> (RGIE Livre 1, partie 4, protection contre les chocs électriques en cas de défaut, schéma TT ; même principe que HD 60364-4-41, 411.5) : <code>RE · IΔn ≤ UL</code>. RE = résistance de la prise de terre des masses, IΔn = courant différentiel-résiduel assigné du dispositif.</li>
+          <li><b>Tension limite conventionnelle UL</b> : 50 V en alternatif pour une peau sèche ou humide (BB1), 25 V pour une peau mouillée (BB2), selon la codification des influences externes du RGIE Livre 1. D'autres conditions (immersion, etc.) imposent des valeurs plus basses : hors outil.</li>
+          <li><b>RE maximale</b> : <code>RE_max = UL / IΔn</code>.</li>
+          <li><b>Unités d'habitation</b> (RGIE Livre 1, dispositions propres aux installations domestiques) : RE ≤ 30 Ω ; entre 30 et 100 Ω, admis seulement avec des DDR 30 mA complémentaires dans les conditions fixées par le RGIE ; au-delà de 100 Ω, non admis. Le RGIE impose par ailleurs des DDR 30 mA sur certains circuits (locaux humides, etc.) : hors du calcul.</li>
+          <li><b>Défaut franc (informatif)</b> : <code>Id = U0 / (RE + RB)</code> ; tension présumée sans coupure <code>Uc = Id · RE</code>. Si Id &lt; IΔn, le DDR ne détecte pas le défaut franc.</li>
+        </ul>
+        <p><b>Limites</b> : résistances du défaut, des conducteurs et du corps humain négligées ; une seule prise de terre ; RB est une valeur d'exemple ; le temps de déclenchement du DDR n'est pas modélisé. Les numéros de clause du RGIE Livre 1 sont à confirmer sur le texte en vigueur lors de la validation de l'outil.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Beschermingscriterium in TT-stelsel</b> (AREI Boek 1, deel 4, bescherming tegen elektrische schokken bij een fout, TT-stelsel; zelfde principe als HD 60364-4-41, 411.5): <code>RE · IΔn ≤ UL</code>. RE = spreidingsweerstand van de aardverbinding van de massa's, IΔn = aanspreekstroom van de verschilstroominrichting.</li>
+          <li><b>Conventionele grensspanning UL</b>: 50 V wisselspanning voor een droge of vochtige huid (BB1), 25 V voor een natte huid (BB2), volgens de codering van de uitwendige invloeden in AREI Boek 1. Andere omstandigheden (onderdompeling, enz.) vereisen lagere waarden: buiten het hulpmiddel.</li>
+          <li><b>Maximale RE</b>: <code>RE_max = UL / IΔn</code>.</li>
+          <li><b>Wooneenheden</b> (AREI Boek 1, bepalingen voor huishoudelijke installaties): RE ≤ 30 Ω; tussen 30 en 100 Ω enkel toegelaten met bijkomende verschilstroominrichtingen 30 mA onder de voorwaarden van het AREI; boven 100 Ω niet toegelaten. Het AREI legt daarnaast 30 mA-differentiëlen op voor bepaalde kringen (vochtige ruimten, enz.): buiten de berekening.</li>
+          <li><b>Volle fout (informatief)</b>: <code>Id = U0 / (RE + RB)</code>; vermoedelijke spanning zonder onderbreking <code>Uc = Id · RE</code>. Als Id &lt; IΔn, detecteert de differentieel de volle fout niet.</li>
+        </ul>
+        <p><b>Beperkingen</b>: weerstanden van de fout, de geleiders en het menselijk lichaam verwaarloosd; één enkele aardverbinding; RB is een voorbeeldwaarde; de uitschakeltijd van de differentieel wordt niet gemodelleerd. De clausulenummers van AREI Boek 1 moeten bij de validatie van het hulpmiddel op de geldende tekst worden bevestigd.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+var I18N = {
+ fr:{
+  title:"Terre et différentiel (schéma TT)", subtitle:"Tension de contact au seuil du différentiel : RE·IΔn comparée à UL",
+  qnote:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios préréglés", scGood:"Habitation, RE 20 Ω, DDR 300 mA", scMid:"Habitation, RE 60 Ω sans DDR 30 mA complémentaires", scWet:"Local mouillé (UL 25 V), RE 150 Ω, DDR 300 mA",
+  controls:"Paramètres", lRE:"Résistance de terre RE", hRE:"Valeur mesurée de la prise de terre (méthode de mesure : hors outil)",
+  lIdn:"Sensibilité du différentiel IΔn", hIdn:"DDR le moins sensible en amont du circuit étudié",
+  lCond:"Conditions d'influences externes", cBB1:"Peau sèche ou humide (BB1) : UL = 50 V", cBB2:"Peau mouillée (BB2) : UL = 25 V",
+  lUse:"Type d'installation", uDom:"Unité d'habitation (domestique)", uOther:"Autre (non domestique)",
+  lExtra:"DDR 30 mA complémentaires présents (cas 30 à 100 Ω)",
+  hyp:"Hypothèses (modifiables)", lU0:"Tension phase-terre U0 (V)", lRB:"Terre du neutre réseau RB (Ω), exemple",
+  hypNote:"RB sert seulement à estimer le courant de défaut franc Id et la tension présumée sans coupure ; le critère RE·IΔn ≤ UL n'en dépend pas. Résistance du défaut et des conducteurs négligée.",
+  result:"Résultat", schema:"Boucle de défaut en schéma TT", chartTitle:"Tension de contact au seuil en fonction de RE",
+  lgL:"phase", lgN:"neutre", lgPE:"conducteur de protection", lgCur:"courant de défaut", lgUc:"RE·IΔn", lgDom:"seuils domestiques 30 / 100 Ω",
+  model:"Formules, hypothèses et références", disclaimer:"Aide au contre-calcul : vérifier les clauses sur le texte en vigueur du RGIE avant tout usage en rapport.",
+  ok:"VERT : conforme selon les critères calculés", bad:"ROUGE : non conforme selon les critères calculés",
+  ck1:"Tension de contact au seuil RE·IΔn = {uc} V {op} UL = {ul} V",
+  ckDomOk:"Habitation : RE = {re} Ω ≤ 30 Ω",
+  ckDomMidOk:"Habitation : 30 Ω < RE = {re} Ω ≤ 100 Ω, admis avec DDR 30 mA complémentaires (conditions RGIE à vérifier sur place)",
+  ckDomMidBad:"Habitation : 30 Ω < RE = {re} Ω ≤ 100 Ω sans DDR 30 mA complémentaires",
+  ckDomHigh:"Habitation : RE = {re} Ω > 100 Ω, non admis",
+  ckDet:"Défaut franc Id ≈ {id} A {op} IΔn = {idn} A (détection par le DDR)",
+  rUc:"RE·IΔn", rUL:"UL", rREmax:"RE maximale (UL/IΔn)", rId:"Id, défaut franc (estimé)", rUp:"Tension présumée sans coupure", rRatio:"Taux d'utilisation (RE·IΔn/UL)",
+  net:"réseau", ddr:"DDR", trips:"déclenche", noTrip:"ne détecte pas", load:"appareil (masse)", fault:"défaut",
+  axRE:"RE (Ω)", axU:"tension (V)", here:"ici",
+  schDesc:"Schéma TT : défaut phase-masse, courant de défaut {id} A par RE = {re} Ω et RB, tension de contact au seuil {uc} V pour UL = {ul} V.",
+  chartDesc:"Droite RE·IΔn pour IΔn = {idn} A ; UL = {ul} V ; RE maximale {remax} Ω ; point actuel RE = {re} Ω, {uc} V."
+ },
+ nl:{
+  title:"Aarding en differentieel (TT-stelsel)", subtitle:"Aanraakspanning bij de aanspreekstroom: RE·IΔn vergeleken met UL",
+  qnote:"Didactisch hulpmiddel / hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).",
+  scenarios:"Vooraf ingestelde scenario's", scGood:"Woning, RE 20 Ω, differentieel 300 mA", scMid:"Woning, RE 60 Ω zonder bijkomende differentiëlen 30 mA", scWet:"Natte ruimte (UL 25 V), RE 150 Ω, differentieel 300 mA",
+  controls:"Parameters", lRE:"Spreidingsweerstand RE", hRE:"Gemeten waarde van de aardverbinding (meetmethode: buiten het hulpmiddel)",
+  lIdn:"Gevoeligheid van de differentieel IΔn", hIdn:"Minst gevoelige differentieel stroomopwaarts van de bestudeerde kring",
+  lCond:"Uitwendige invloeden", cBB1:"Droge of vochtige huid (BB1): UL = 50 V", cBB2:"Natte huid (BB2): UL = 25 V",
+  lUse:"Type installatie", uDom:"Wooneenheid (huishoudelijk)", uOther:"Andere (niet-huishoudelijk)",
+  lExtra:"Bijkomende differentiëlen 30 mA aanwezig (geval 30 tot 100 Ω)",
+  hyp:"Aannames (aanpasbaar)", lU0:"Spanning fase-aarde U0 (V)", lRB:"Aarding van de nulgeleider van het net RB (Ω), voorbeeld",
+  hypNote:"RB dient enkel om de volle foutstroom Id en de vermoedelijke spanning zonder onderbreking te schatten; het criterium RE·IΔn ≤ UL hangt er niet van af. Weerstand van de fout en de geleiders verwaarloosd.",
+  result:"Resultaat", schema:"Foutlus in TT-stelsel", chartTitle:"Aanraakspanning bij de aanspreekstroom in functie van RE",
+  lgL:"fase", lgN:"nulgeleider", lgPE:"beschermingsgeleider", lgCur:"foutstroom", lgUc:"RE·IΔn", lgDom:"huishoudelijke grenzen 30 / 100 Ω",
+  model:"Formules, aannames en referenties", disclaimer:"Hulp bij tegenberekening: de clausules nakijken in de geldende tekst van het AREI vóór gebruik in een verslag.",
+  ok:"GROEN: conform volgens de berekende criteria", bad:"ROOD: niet conform volgens de berekende criteria",
+  ck1:"Aanraakspanning bij aanspreekstroom RE·IΔn = {uc} V {op} UL = {ul} V",
+  ckDomOk:"Woning: RE = {re} Ω ≤ 30 Ω",
+  ckDomMidOk:"Woning: 30 Ω < RE = {re} Ω ≤ 100 Ω, toegelaten met bijkomende differentiëlen 30 mA (AREI-voorwaarden ter plaatse nagaan)",
+  ckDomMidBad:"Woning: 30 Ω < RE = {re} Ω ≤ 100 Ω zonder bijkomende differentiëlen 30 mA",
+  ckDomHigh:"Woning: RE = {re} Ω > 100 Ω, niet toegelaten",
+  ckDet:"Volle fout Id ≈ {id} A {op} IΔn = {idn} A (detectie door de differentieel)",
+  rUc:"RE·IΔn", rUL:"UL", rREmax:"Maximale RE (UL/IΔn)", rId:"Id, volle fout (geschat)", rUp:"Vermoedelijke spanning zonder onderbreking", rRatio:"Benuttingsgraad (RE·IΔn/UL)",
+  net:"net", ddr:"Diff.", trips:"schakelt uit", noTrip:"detecteert niet", load:"toestel (massa)", fault:"fout",
+  axRE:"RE (Ω)", axU:"spanning (V)", here:"hier",
+  schDesc:"TT-stelsel: fout fase-massa, foutstroom {id} A via RE = {re} Ω en RB, aanraakspanning bij aanspreekstroom {uc} V voor UL = {ul} V.",
+  chartDesc:"Rechte RE·IΔn voor IΔn = {idn} A; UL = {ul} V; maximale RE {remax} Ω; huidig punt RE = {re} Ω, {uc} V."
+ }
+};
+var LANG_KEY="seco-elec-lang", lang="fr";
+try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+try { var st = localStorage.getItem(LANG_KEY); if (st==="nl"||st==="fr") lang = st; } catch(e){}
+try { var qs = new URLSearchParams(location.search).get("lang"); if (qs==="nl"||qs==="fr") lang = qs; } catch(e){}
+function t(k, vars){ var s = (I18N[lang][k]!==undefined)?I18N[lang][k]:k; if(vars){ for(var p in vars) s = s.split("{"+p+"}").join(vars[p]); } return s; }
+function fmt(x, n){ return Number(x).toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+
+/* ---------- calcul ---------- */
+function compute(p){
+  var UL = p.cond==="BB2" ? 25 : 50;
+  var Uc = p.RE*p.idn;
+  var REmax = UL/p.idn;
+  var Id = p.U0/(p.RE+p.RB);
+  var Up = Id*p.RE;
+  var checks = [];
+  checks.push({ok: Uc<=UL+1e-9, key:"ck1", v:{uc:fmt(Uc,1), ul:UL, op: Uc<=UL+1e-9?"≤":">"}});
+  if (p.use==="dom"){
+    if (p.RE<=30) checks.push({ok:true, key:"ckDomOk", v:{re:fmt(p.RE,0)}});
+    else if (p.RE<=100) checks.push(p.extra ? {ok:true, key:"ckDomMidOk", v:{re:fmt(p.RE,0)}} : {ok:false, key:"ckDomMidBad", v:{re:fmt(p.RE,0)}});
+    else checks.push({ok:false, key:"ckDomHigh", v:{re:fmt(p.RE,0)}});
+  }
+  checks.push({ok: Id>=p.idn, key:"ckDet", v:{id:fmt(Id,2), idn:fmt(p.idn,2), op: Id>=p.idn?"≥":"<"}});
+  var ok = checks.every(function(c){ return c.ok; });
+  return {UL:UL, Uc:Uc, REmax:REmax, Id:Id, Up:Up, checks:checks, ok:ok, trips: Id>=p.idn};
+}
+
+/* ---------- état ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var ids = ["RE","idn","cond","use","extra","U0","RB"];
+var SCEN = {
+  good:{RE:20, idn:"0.3", cond:"BB1", use:"dom", extra:false, U0:230, RB:10},
+  mid: {RE:60, idn:"0.3", cond:"BB1", use:"dom", extra:false, U0:230, RB:10},
+  wet: {RE:150, idn:"0.3", cond:"BB2", use:"other", extra:false, U0:230, RB:10}
+};
+var params=null, res=null;
+function num(id, lo, hi){ var v=parseFloat($(id).value); if(!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function readParams(){
+  return {RE:num("RE",1,300), idn:parseFloat($("idn").value), cond:$("cond").value, use:$("use").value, extra:$("extra").checked,
+    U0:num("U0",50,400), RB:num("RB",0,100)};
+}
+function recompute(){
+  params = readParams(); res = compute(params);
+  $("o-RE").textContent = fmt(params.RE,0)+" Ω";
+  $("extra").disabled = params.use!=="dom";
+  renderVerdict(); drawSchema(); drawChart();
+}
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scen===key?"true":"false"); }); }
+function applyScenario(key){
+  var s=SCEN[key]; for (var k in s){ if ($(k).type==="checkbox") $(k).checked=s[k]; else $(k).value=s[k]; }
+  markScenario(key); recompute();
+}
+function renderVerdict(){
+  $("verdict").className = "verdict "+(res.ok?"ok":"bad");
+  $("vTag").textContent = res.ok?t("ok"):t("bad");
+  $("vChecks").innerHTML = res.checks.map(function(c){ return '<li class="'+(c.ok?"ok":"bad")+'">'+t(c.key,c.v)+'</li>'; }).join("");
+  var ro=[
+    [t("rUc"), fmt(res.Uc,1)+" V"], [t("rUL"), res.UL+" V"], [t("rREmax"), fmt(res.REmax,0)+" Ω"],
+    [t("rRatio"), fmt(100*res.Uc/res.UL,0)+" %"], [t("rId"), fmt(res.Id,2)+" A"], [t("rUp"), fmt(res.Up,0)+" V"]
+  ];
+  $("readouts").innerHTML = ro.map(function(x){ return '<div class="ro"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
+}
+
+/* ---------- SVG ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for(var a in attrs) e.setAttribute(a, attrs[a]); if(text!==undefined) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ Array.prototype.slice.call(svg.childNodes).forEach(function(n){ if(n.nodeName.toLowerCase()!=="desc") svg.removeChild(n); }); }
+function colors(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+function earthSym(svg, x, y, col){
+  el("line",{x1:x,y1:y,x2:x,y2:y+14,stroke:col,"stroke-width":3},svg);
+  [18,12,6].forEach(function(w,i){ el("line",{x1:x-w,y1:y+14+i*5,x2:x+w,y2:y+14+i*5,stroke:col,"stroke-width":3},svg); });
+}
+
+function drawSchema(){
+  var svg=$("schema"), C=colors(); clearSvg(svg);
+  var GY=300;
+  el("rect",{x:0,y:GY,width:660,height:80,fill:C("--earth"),"fill-opacity":"0.15"},svg);
+  el("line",{x1:0,y1:GY,x2:660,y2:GY,stroke:C("--earth"),"stroke-width":2},svg);
+  // transformateur
+  el("circle",{cx:60,cy:80,r:24,fill:"none",stroke:C("--wall"),"stroke-width":3},svg);
+  el("circle",{cx:60,cy:112,r:24,fill:"none",stroke:C("--wall"),"stroke-width":3},svg);
+  el("text",{x:60,y:44,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("net"));
+  // conducteurs
+  el("polyline",{points:"84,80 470,80 470,190",fill:"none",stroke:C("--phase"),"stroke-width":4},svg);
+  el("polyline",{points:"60,136 60,150 440,150 440,190",fill:"none",stroke:C("--neutral"),"stroke-width":4},svg);
+  el("text",{x:120,y:72,"font-size":14,fill:C("--phase")},svg,"L");
+  el("text",{x:120,y:168,"font-size":14,fill:C("--neutral")},svg,"N");
+  // RB
+  el("line",{x1:60,y1:150,x2:60,y2:GY+8,stroke:C("--neutral"),"stroke-width":3},svg);
+  earthSym(svg,60,GY+8,C("--earth"));
+  el("text",{x:84,y:GY+30,"font-size":15,fill:C("--ink")},svg,"RB = "+fmt(params.RB,1)+" Ω");
+  // DDR
+  var dcol = res.trips ? C("--ok") : C("--bad");
+  el("rect",{x:230,y:58,width:80,height:112,rx:8,fill:C("--panel"),stroke:C("--wall"),"stroke-width":3},svg);
+  el("text",{x:270,y:110,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--ink")},svg,t("ddr"));
+  el("text",{x:270,y:130,"text-anchor":"middle","font-size":14,fill:C("--ink")},svg,fmt(params.idn*1000,0)+" mA");
+  el("text",{x:270,y:192,"text-anchor":"middle","font-size":14,"font-weight":700,fill:dcol,"class":"blink"},svg,res.trips?t("trips"):t("noTrip"));
+  // appareil
+  el("rect",{x:410,y:190,width:150,height:90,rx:6,fill:C("--room"),stroke:C("--wall"),"stroke-width":4},svg);
+  el("text",{x:485,y:272,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,t("load"));
+  el("line",{x1:470,y1:190,x2:470,y2:225,stroke:C("--phase"),"stroke-width":4},svg);
+  // défaut (éclair)
+  el("polyline",{points:"470,225 490,215 500,232 520,220 532,236 556,226",fill:"none",stroke:C("--cur"),"stroke-width":3},svg);
+  el("text",{x:512,y:212,"text-anchor":"middle","font-size":13,fill:C("--cur")},svg,t("fault"));
+  // PE et RE
+  el("line",{x1:520,y1:280,x2:520,y2:GY+8,stroke:C("--pe"),"stroke-width":4},svg);
+  earthSym(svg,520,GY+8,C("--earth"));
+  el("text",{x:420,y:GY+30,"font-size":15,"font-weight":700,fill:C("--ink")},svg,"RE = "+fmt(params.RE,0)+" Ω");
+  // courant de défaut animé
+  var w = Math.max(2, Math.min(9, 1.5+Math.log10(1+res.Id*10)*3));
+  el("polyline",{points:"84,74 476,74 476,222 556,222 556,284 526,284 526,"+(GY+34)+" 66,"+(GY+34)+" 66,144",fill:"none",stroke:C("--cur"),"stroke-width":w,"stroke-opacity":"0.85","class":"flow"},svg);
+  el("text",{x:300,y:GY+56,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--cur")},svg,"Id ≈ "+fmt(res.Id,2)+" A");
+  // personne
+  var px=610, ph=110, py=GY;
+  var pc=C("--person");
+  el("circle",{cx:px,cy:py-ph+10,r:10,fill:pc},svg);
+  el("rect",{x:px-9,y:py-ph+22,width:18,height:48,rx:3,fill:pc},svg);
+  el("line",{x1:px-6,y1:py-ph+32,x2:562,y2:244,stroke:pc,"stroke-width":5,"stroke-linecap":"round"},svg);
+  el("rect",{x:px-8,y:py-40,width:7,height:40,fill:pc},svg);
+  el("rect",{x:px+1,y:py-40,width:7,height:40,fill:pc},svg);
+  var ucol = res.Uc<=res.UL ? C("--ok") : C("--bad");
+  el("line",{x1:645,y1:244,x2:645,y2:GY,stroke:ucol,"stroke-width":2},svg);
+  el("text",{x:575,y:180,"text-anchor":"middle","font-size":15,"font-weight":700,fill:ucol},svg,"RE·IΔn = "+fmt(res.Uc,1)+" V");
+  el("text",{x:575,y:162,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,"UL = "+res.UL+" V");
+  $("schDesc").textContent = t("schDesc",{id:fmt(res.Id,2), re:fmt(params.RE,0), uc:fmt(res.Uc,1), ul:res.UL});
+}
+
+var CH={x0:62,x1:545,y0:24,y1:276};
+function drawChart(){
+  var svg=$("chart"), C=colors(); clearSvg(svg);
+  var xMax=300, yMax=3*res.UL;
+  function cx(r){ return CH.x0+(r/xMax)*(CH.x1-CH.x0); }
+  function cy(u){ return CH.y1-(Math.min(u,yMax)/yMax)*(CH.y1-CH.y0); }
+  el("rect",{x:CH.x0,y:CH.y0,width:CH.x1-CH.x0,height:cy(res.UL)-CH.y0,fill:C("--bad-bg")},svg);
+  el("rect",{x:CH.x0,y:cy(res.UL),width:CH.x1-CH.x0,height:CH.y1-cy(res.UL),fill:C("--ok-bg")},svg);
+  for (var r=0;r<=xMax;r+=50){
+    el("line",{x1:cx(r),y1:CH.y0,x2:cx(r),y2:CH.y1,stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:cx(r),y:CH.y1+16,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,String(r));
+  }
+  var stepU = yMax<=75?10:25;
+  for (var u=0;u<=yMax+1e-9;u+=stepU){
+    el("line",{x1:CH.x0,y1:cy(u),x2:CH.x1,y2:cy(u),stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:CH.x0-6,y:cy(u)+4,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,String(u));
+  }
+  el("text",{x:(CH.x0+CH.x1)/2,y:CH.y1+36,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("axRE"));
+  el("text",{x:14,y:(CH.y0+CH.y1)/2,"text-anchor":"middle","font-size":15,fill:C("--muted"),transform:"rotate(-90 14 "+((CH.y0+CH.y1)/2)+")"},svg,t("axU"));
+  if (params.use==="dom"){
+    [30,100].forEach(function(v){
+      el("line",{x1:cx(v),y1:CH.y0,x2:cx(v),y2:CH.y1,stroke:C("--muted"),"stroke-width":2,"stroke-dasharray":"4 4"},svg);
+      el("text",{x:cx(v)+4,y:CH.y1-8,"font-size":13,fill:C("--muted")},svg,v+" Ω");
+    });
+  }
+  el("line",{x1:CH.x0,y1:cy(res.UL),x2:CH.x1,y2:cy(res.UL),stroke:C("--bad"),"stroke-width":2},svg);
+  el("text",{x:CH.x1-4,y:cy(res.UL)-6,"text-anchor":"end","font-size":14,"font-weight":700,fill:C("--bad")},svg,"UL = "+res.UL+" V");
+  var xEnd = Math.min(xMax, yMax/params.idn);
+  el("line",{x1:cx(0),y1:cy(0),x2:cx(xEnd),y2:cy(xEnd*params.idn),stroke:C("--cur"),"stroke-width":3},svg);
+  if (res.REmax<=xMax){
+    el("line",{x1:cx(res.REmax),y1:CH.y0,x2:cx(res.REmax),y2:CH.y1,stroke:C("--ink"),"stroke-width":2,"stroke-dasharray":"3 4"},svg);
+    var nearRight = cx(res.REmax)>CH.x1-120;
+    el("text",{x:nearRight?cx(res.REmax)-4:cx(res.REmax)+4,y:CH.y0+14,"text-anchor":nearRight?"end":"start","font-size":14,"font-weight":700,fill:C("--ink")},svg,"RE max = "+fmt(res.REmax,0)+" Ω");
+  }
+  var col = res.Uc<=res.UL?C("--ok"):C("--bad");
+  var py = cy(res.Uc);
+  el("circle",{cx:cx(params.RE),cy:py,r:7,fill:col,stroke:C("--panel"),"stroke-width":2},svg);
+  el("text",{x:cx(params.RE)+(cx(params.RE)>CH.x1-110?-10:10),y:Math.max(CH.y0+30,py-10),"text-anchor":cx(params.RE)>CH.x1-110?"end":"start","font-size":14,"font-weight":700,fill:col},svg,fmt(res.Uc,1)+" V"+(res.Uc>yMax?" ↑":""));
+  $("chartDesc").textContent = t("chartDesc",{idn:fmt(params.idn,2), ul:res.UL, remax:fmt(res.REmax,0), re:fmt(params.RE,0), uc:fmt(res.Uc,1)});
+}
+
+/* ---------- langue ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.dataset.i18n); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.dataset.lang!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"); $("lang-nl").setAttribute("aria-pressed", lang==="nl");
+  document.title = lang==="nl" ? "Aarding en differentieel" : "Terre et différentiel";
+  if (params) recompute();
+}
+function setLang(l){ lang=l; try{ localStorage.setItem(LANG_KEY, l); }catch(e){} applyLang(); }
+
+$("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+$("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.dataset.scen); }); });
+ids.forEach(function(id){ var e=$(id); e.addEventListener((e.tagName==="SELECT"||e.type==="checkbox")?"change":"input", function(){ markScenario(null); recompute(); }); });
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recompute); } catch(e){}
+
+window.__elec = { compute:compute, scenarios:SCEN, applyScenario:applyScenario, get res(){ return res; }, get params(){ return params; } };
+
+applyLang();
+applyScenario("good");
+})();
+</script>
+</body>
+</html>

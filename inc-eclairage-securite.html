@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Éclairage de sécurité : éclairement estimé</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --smoke:#5b4a3f; --air:#1f7ab8; --fire:#d9480f; --wind:#6b7380;
+  --gas:#b86e00; --water:#1f7ab8; --glow:#d9a400; --pipe:#7a828c;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5; --warn:#9a5b00; --warn-bg:#fff3dc;
+  --room:#fbfbfc; --wall:#3c434d; --person:#7a3db8;
+  --focus:#f2a900;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
+    --gas:#f2b84b; --water:#5fb4ef; --glow:#ffd84d; --pipe:#9aa3ae;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+    --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
+  --gas:#f2b84b; --water:#5fb4ef; --glow:#ffd84d; --pipe:#9aa3ae;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+  --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.banner{margin:0;padding:8px 20px;background:var(--bad-bg);border-bottom:1px solid var(--line);font-size:.9rem;font-weight:700;color:var(--ink);border-left:5px solid var(--bad)}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:340px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}header,.banner{padding-left:16px;padding-right:16px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel h3{font-size:.92rem;margin:12px 0 6px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:40px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field[hidden],.hyp>div[hidden],[data-show][hidden]{display:none}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
+select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.field input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;margin:0 0 10px;font-weight:600}
+.check input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent);margin:0}
+.rowgrid{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:6px 8px;align-items:end;margin-bottom:8px}
+.rowgrid label{font-size:.82rem;font-weight:600;display:block}
+.rowgrid input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input,.hyp select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+details summary{cursor:pointer;font-weight:700;min-height:28px}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px;margin-top:12px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)} .verdict.warn .tag{color:var(--warn)}
+.verdict .big{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.verdict ul{margin:2px 0 0;padding-left:20px;font-size:.9rem}
+.verdict ul:empty{display:none}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.warn{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--warn-bg);color:var(--ink);border-left:4px solid var(--warn);font-size:.9rem}
+.warn[hidden]{display:none}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code,.calc code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.disclaimer{font-weight:700;color:var(--bad)}
+.tablewrap{overflow-x:auto}
+table.calc{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+table.calc th,table.calc td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.calc th{color:var(--muted);font-weight:600;width:42%}
+table.calc td.ok{color:var(--ok);font-weight:700} table.calc td.bad{color:var(--bad);font-weight:700}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.bubble{animation:rise 1.6s ease-in infinite}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-26px);opacity:0}}
+@media (prefers-reduced-motion: reduce){.flow,.pulse,.bubble{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Éclairage de sécurité : éclairement estimé</h1>
+    <p class="sub" data-i18n="subtitle">Blocs, hauteur et espacement : estimation de l'éclairement au sol (loi en 1/d²) comparée aux seuils de la NBN EN 1838</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+<p class="banner" role="note" data-i18n="banner">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+
+<main>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios d'exemple</h2>
+      <div class="scen">
+        <button type="button" data-scen="pathOk" data-i18n="scPathOk">Couloir : 5 blocs de 200 lm tous les 8 m</button>
+        <button type="button" data-scen="pathWide" data-i18n="scPathWide">Couloir : blocs espacés de 12 m</button>
+        <button type="button" data-scen="zone" data-i18n="scZone">Zone ouverte : 3 × 3 blocs de 300 lm</button>
+      </div>
+      <p class="note" data-i18n="scenNote">Valeurs d'exemple.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Paramètres</h2>
+      <div class="field">
+        <label for="mode" data-i18n="lMode">Zone étudiée</label>
+        <select id="mode"><option value="path" data-i18n="mPath">Chemin d'évacuation (axe : 1 lx)</option><option value="zone" data-i18n="mZone">Zone ouverte / anti-panique (0,5 lx)</option></select>
+      </div>
+      <div class="field">
+        <label for="n"><span data-i18n="lN">Nombre de blocs</span><output for="n" id="o-n"></output></label>
+        <input type="range" id="n" min="1" max="12" step="1">
+        <div class="hint" data-i18n="hN">Zone ouverte : n × n blocs en grille.</div>
+      </div>
+      <div class="field">
+        <label for="s"><span data-i18n="lS">Espacement entre blocs</span><output for="s" id="o-s"></output></label>
+        <input type="range" id="s" min="2" max="25" step="0.5">
+      </div>
+      <div class="field">
+        <label for="h"><span data-i18n="lH">Hauteur de montage</span><output for="h" id="o-h"></output></label>
+        <input type="range" id="h" min="1.5" max="8" step="0.1">
+      </div>
+      <div class="field">
+        <label for="phi"><span data-i18n="lPhi">Flux d'un bloc en mode secours</span><output for="phi" id="o-phi"></output></label>
+        <input type="range" id="phi" min="30" max="1000" step="10">
+        <div class="hint" data-i18n="hPhi">Flux assigné en secours, lu dans la notice du bloc.</div>
+      </div>
+      <div class="field" id="f-w">
+        <label for="w"><span data-i18n="lW">Largeur du chemin</span><output for="w" id="o-w"></output></label>
+        <input type="range" id="w" min="1" max="4" step="0.1">
+      </div>
+      <div class="field">
+        <label for="deq"><span data-i18n="lDeq">Distance bloc – point de sécurité</span><output for="deq" id="o-deq"></output></label>
+        <input type="range" id="deq" min="0.5" max="5" step="0.1">
+        <div class="hint" data-i18n="hDeq">Extincteur, dévidoir, déclencheur, tableau incendie, plan d'évacuation, premiers secours.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="m" data-i18n="lM">Répartition : exposant m de cos^m (1 = lambertien)</label><input type="number" id="m" min="0" max="10" step="0.5"></div>
+          <div><label for="fm" data-i18n="lFm">Facteur de dépréciation (fin d'autonomie, encrassement)</label><input type="number" id="fm" min="0.3" max="1" step="0.05"></div>
+          <div><label for="yoff" data-i18n="lYoff">Décalage latéral des blocs / axe (m)</label><input type="number" id="yoff" min="0" max="5" step="0.1"></div>
+          <div><label for="zeq" data-i18n="lZeq">Hauteur du point vertical de l'équipement (m)</label><input type="number" id="zeq" min="0" max="2.5" step="0.1"></div>
+        </div>
+        <p class="note" data-i18n="hypNote"></p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" class="sr" data-i18n="result">Résultat</h2>
+      <div class="toolbar">
+        <button type="button" id="play" class="primary">Lecture</button>
+        <button type="button" id="reset" data-i18n="reset">Réinitialiser</button>
+        <span class="note" id="clock" aria-live="off"></span>
+      </div>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <div class="big" id="vMain"></div>
+        <div class="note" id="vText"></div>
+        <ul id="vList"></ul>
+      </div>
+      <div class="warn" id="warn" hidden></div>
+      <div class="readouts" id="readouts"></div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-schema">
+        <h2 id="h-schema" data-i18n="schemaTitle">Schéma</h2>
+        <svg id="schema" viewBox="0 0 660 360" role="img" aria-labelledby="schemaDesc"><desc id="schemaDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--glow)" data-i18n="lgLit">éclairement ≥ seuil</span>
+          <span style="color:var(--bad)" data-i18n="lgDark">sous le seuil</span>
+          <span style="color:var(--accent)" data-i18n="lgProbe">luxmètre (sol)</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Graphique</h2>
+        <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--accent)" data-i18n="clE">éclairement estimé au sol</span>
+          <span style="color:var(--bad)" data-i18n="clThr">seuil</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="h-calc">
+      <h2 id="h-calc" data-i18n="calcTitle">Détail du calcul</h2>
+      <div class="tablewrap"><table class="calc" id="calc"></table></div>
+    </section>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Modèle, formules et limites</h2>
+      <p class="disclaimer" data-i18n="banner"></p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Source ponctuelle</b> dirigée vers le bas, intensité <code>I(θ) = I0 × cos^m θ</code> avec <code>I0 = Φ × (m + 1) / (2π)</code> (cd) ; m = 1 : diffuseur lambertien.</li>
+          <li><b>Éclairement horizontal au sol</b> (loi de l'inverse du carré et du cosinus) : <code>E = f × Σ I(θ) × cos θ / d²</code>, cos θ = h / d, d distance bloc – point ; f facteur de dépréciation.</li>
+          <li><b>Éclairement vertical à l'équipement</b> (bloc le plus proche, plan face au bloc) : <code>Ev = f × I(θ) × (x / d) / d²</code>, x distance horizontale, θ mesuré depuis la verticale.</li>
+          <li><b>Seuils</b> (NBN EN 1838:2024, R-0431) : chemin d'évacuation jusqu'à 2 m de large, 1 lx au sol sur l'axe et 0,5 lx sur la bande centrale de la moitié de la largeur (5.1.1) ; zone ouverte, 0,5 lx sur la surface libre, bande de 0,5 m en périphérie exclue (5.2.1) ; uniformité Emax / Emin ≤ 40 (5.2.2) ; 5 lx vertical aux équipements, bloc à 2 m au plus (4.2 h) ; hauteur de montage ≥ 2 m (4.1) ; deux luminaires au moins par chemin (5.1.8). L'obligation vient de l'AR du 07/07/1994, point 6.5.4 des annexes 2/1, 3/1 et 4/1.</li>
+        </ul>
+        <p><b>Estimation pédagogique</b> : la photométrie réelle d'un bloc n'est pas une loi en cos^m ; réflexions des parois, obstacles et lumière parasite ignorés ; chemins de plus de 2 m traités comme un axe. La conformité se juge sur la mesure au luxmètre, au sol, au point le plus défavorable et en fin de durée d'autonomie (I-0430), et sur l'édition de la norme applicable (P-0430).</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Puntbron</b> naar beneden gericht, lichtsterkte <code>I(θ) = I0 × cos^m θ</code> met <code>I0 = Φ × (m + 1) / (2π)</code> (cd); m = 1: lambertiaanse verspreider.</li>
+          <li><b>Horizontale verlichtingssterkte op de vloer</b> (kwadratenwet en cosinuswet): <code>E = f × Σ I(θ) × cos θ / d²</code>, cos θ = h / d, d afstand armatuur – punt; f depreciatiefactor.</li>
+          <li><b>Verticale verlichtingssterkte aan het toestel</b> (dichtste armatuur, vlak naar de armatuur gericht): <code>Ev = f × I(θ) × (x / d) / d²</code>, x horizontale afstand, θ gemeten vanaf de verticale.</li>
+          <li><b>Drempels</b> (NBN EN 1838:2024, R-0431): evacuatieweg tot 2 m breed, 1 lx op de vloer langs de as en 0,5 lx op de middenstrook van de halve breedte (5.1.1); open ruimte, 0,5 lx op de vrije oppervlakte, randstrook van 0,5 m uitgesloten (5.2.1); gelijkmatigheid Emax / Emin ≤ 40 (5.2.2); 5 lx verticaal aan de toestellen, armatuur op hoogstens 2 m (4.2 h); montagehoogte ≥ 2 m (4.1); minstens twee armaturen per weg (5.1.8). De verplichting volgt uit het KB van 07/07/1994, punt 6.5.4 van bijlagen 2/1, 3/1 en 4/1.</li>
+        </ul>
+        <p><b>Didactische schatting</b>: de werkelijke fotometrie van een armatuur is geen cos^m-wet; reflecties op wanden, obstakels en strooilicht genegeerd; wegen breder dan 2 m als een as behandeld. De conformiteit wordt beoordeeld op de meting met de luxmeter, op de vloer, op het ongunstigste punt en aan het einde van de autonomie (I-0430), en volgens de toepasselijke uitgave van de norm (P-0430).</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- shared core (same in every SECO tool) ---------- */
+var LANG_KEY = "seco-outils-lang";
+var CORE_I18N = {
+ fr:{
+  banner:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios d'exemple", scenNote:"Valeurs d'exemple : remplacez-les par les valeurs relevées sur place.",
+  controls:"Paramètres", hyp:"Hypothèses (modifiables)", model:"Modèle, formules et limites",
+  play:"Lecture", pause:"Pause", reset:"Réinitialiser", result:"Résultat", calcTitle:"Détail du calcul (contre-calcul)",
+  langGroup:"Langue"
+ },
+ nl:{
+  banner:"Didactisch hulpmiddel / hulp bij de tegenberekening: het resultaat komt niet in een verslag zonder validatie van de tool (Q-6.2.9).",
+  scenarios:"Voorbeeldscenario's", scenNote:"Voorbeeldwaarden: vervang ze door de ter plaatse vastgestelde waarden.",
+  controls:"Parameters", hyp:"Aannames (aanpasbaar)", model:"Model, formules en beperkingen",
+  play:"Afspelen", pause:"Pauze", reset:"Opnieuw", result:"Resultaat", calcTitle:"Detail van de berekening (tegenberekening)",
+  langGroup:"Taal"
+ }
+};
+var R = null, P = null;
+var lang = "fr";
+(function(){
+  var q = null; try { q = new URLSearchParams(location.search).get("lang"); } catch(e){}
+  if (q==="nl"||q==="fr") { lang=q; return; }
+  var st = null; try { st = localStorage.getItem(LANG_KEY); } catch(e){}
+  if (st==="nl"||st==="fr") { lang=st; return; }
+  try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+})();
+function t(k, vars){
+  var s = (TOOL_I18N[lang] && TOOL_I18N[lang][k]!==undefined) ? TOOL_I18N[lang][k] : (CORE_I18N[lang][k]!==undefined ? CORE_I18N[lang][k] : k);
+  if (vars){ for (var p in vars) s = s.split("{"+p+"}").join(vars[p]); }
+  return s;
+}
+function fmt(x, n){ if (x===null || x===undefined || !isFinite(x)) return "—"; return x.toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+var $ = function(id){ return document.getElementById(id); };
+var NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for (var a in attrs) e.setAttribute(a, attrs[a]); if (text!==undefined) e.textContent=text; if (parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ var d=svg.querySelector("desc"); var kids=[].slice.call(svg.childNodes); kids.forEach(function(k){ if (k!==d) svg.removeChild(k); }); }
+function palette(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+function arrow(g, x1,y1,x2,y2, w, color, cls){
+  var dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, hl=Math.max(10, w*2.2), hw=Math.max(7,w*1.6);
+  var bx=x2-ux*hl, by=y2-uy*hl;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,stroke:color,"stroke-width":w,"class":cls||""},g);
+  el("polygon",{points:[x2,y2, bx-uy*hw,by+ux*hw, bx+uy*hw,by-ux*hw].join(" "),fill:color},g);
+}
+function num(id, lo, hi){ var v=parseFloat($(id).value); if (!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function sel(id){ return $(id).value; }
+function chk(id){ return !!$(id).checked; }
+function setOut(id, s){ var o=$("o-"+id); if (o) o.textContent=s; }
+function show(id, on){ var e=$(id); if (e) e.hidden=!on; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function setVerdict(state, tag, main, text, items){
+  var v=$("verdict"); v.className="verdict "+state;
+  $("vTag").textContent=tag; $("vMain").textContent=main||""; $("vText").textContent=text||"";
+  $("vList").innerHTML=(items||[]).map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("");
+}
+function setWarn(list){ var w=$("warn"); if (!list || !list.length){ w.hidden=true; w.innerHTML=""; return; } w.hidden=false; w.innerHTML=list.map(esc).join("<br>"); }
+function setReadouts(rows){ $("readouts").innerHTML=rows.map(function(x){ return '<div class="ro"><div class="k">'+esc(x[0])+'</div><div class="v">'+esc(x[1])+'</div></div>'; }).join(""); }
+/* rows: [label, value, state?] ; value may contain <code> built by the tool from numbers only */
+function setCalc(rows){ $("calc").innerHTML="<tbody>"+rows.map(function(r){ return "<tr><th scope=\"row\">"+esc(r[0])+"</th><td"+(r[2]?' class="'+r[2]+'"':"")+">"+r[1]+"</td></tr>"; }).join("")+"</tbody>"; }
+function niceStep(range, target){ if (!(range>0)) return 1; var raw=range/target, p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)), f=raw/p; return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p; }
+function decimalsFor(step){ return step>=1?0:Math.min(3,Math.ceil(-Math.log(step)/Math.LN10-1e-9)); }
+/* o: {x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep?,ystep?,noX?} */
+function axes(svg, o, C){
+  var X=function(v){ return o.x0+(v-o.xmin)/(o.xmax-o.xmin)*(o.x1-o.x0); };
+  var Y=function(v){ return o.y1-(v-o.ymin)/(o.ymax-o.ymin)*(o.y1-o.y0); };
+  var xs=o.xstep||niceStep(o.xmax-o.xmin,6), ys=o.ystep||niceStep(o.ymax-o.ymin,5);
+  var xd=decimalsFor(xs), yd=decimalsFor(ys), v;
+  if (!o.noX){ for (v=Math.ceil(o.xmin/xs-1e-9)*xs; v<=o.xmax+1e-9; v+=xs){
+    el("line",{x1:X(v),y1:o.y0,x2:X(v),y2:o.y1,stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:X(v),y:o.y1+16,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,fmt(Math.abs(v)<1e-9?0:v,xd)); } }
+  if (!o.noY) for (v=Math.ceil(o.ymin/ys-1e-9)*ys; v<=o.ymax+1e-9; v+=ys){
+    el("line",{x1:o.x0,y1:Y(v),x2:o.x1,y2:Y(v),stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:o.x0-6,y:Y(v)+4,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,fmt(Math.abs(v)<1e-9?0:v,yd)); }
+  el("line",{x1:o.x0,y1:o.y1,x2:o.x1,y2:o.y1,stroke:C("--muted"),"stroke-width":1.2},svg);
+  el("line",{x1:o.x0,y1:o.y0,x2:o.x0,y2:o.y1,stroke:C("--muted"),"stroke-width":1.2},svg);
+  if (o.xlab) el("text",{x:(o.x0+o.x1)/2,y:o.y1+34,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,o.xlab);
+  if (o.ylab) el("text",{x:14,y:(o.y0+o.y1)/2,"text-anchor":"middle","font-size":14,fill:C("--muted"),transform:"rotate(-90 14 "+((o.y0+o.y1)/2)+")"},svg,o.ylab);
+  return {X:X,Y:Y};
+}
+/* ---------- animation player ---------- */
+var anim = {pos:1, playing:false, last:null};
+var reduceMotion = false; try { reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
+function setPlaying(on){
+  anim.playing=on; anim.last=null;
+  var b=$("play"); if (b) b.textContent=on?t("pause"):t("play");
+  if (on){ if (reduceMotion){ anim.pos=1; frame(1); setPlaying(false); return; } requestAnimationFrame(tick); }
+}
+function tick(ts){
+  if (!anim.playing) return;
+  if (anim.last!==null) anim.pos += (ts-anim.last)/1000/ANIM_SECONDS;
+  anim.last=ts;
+  if (anim.pos>=1){ anim.pos=1; frame(1); setPlaying(false); return; }
+  frame(anim.pos); requestAnimationFrame(tick);
+}
+/* ---------- scenarios, language, wiring ---------- */
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-scen")===key?"true":"false"); }); }
+function applyScenario(key){
+  var s=SCEN[key];
+  for (var k in s){ var e=$(k); if (!e) continue; if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; }
+  markScenario(key); setPlaying(false); anim.pos=1; update();
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(e){ e.setAttribute("aria-label", t(e.getAttribute("data-i18n-aria"))); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.getAttribute("data-lang")!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"?"true":"false"); $("lang-nl").setAttribute("aria-pressed", lang==="nl"?"true":"false");
+  document.title=t("title");
+  var b=$("play"); if (b) b.textContent=anim.playing?t("pause"):t("play");
+  update();
+}
+function setLang(l){ lang=l; try { localStorage.setItem(LANG_KEY, l); } catch(e){} applyLang(); }
+function start(){
+  $("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+  $("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+  document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.getAttribute("data-scen")); }); });
+  document.querySelectorAll("main input, main select").forEach(function(e){
+    var ev = (e.tagName==="SELECT" || e.type==="checkbox") ? "change" : "input";
+    e.addEventListener(ev, function(){ markScenario(null); update(); });
+  });
+  var pb=$("play"); if (pb) pb.addEventListener("click", function(){ if (!anim.playing && anim.pos>=1) anim.pos=0; setPlaying(!anim.playing); });
+  var rb=$("reset"); if (rb) rb.addEventListener("click", function(){ setPlaying(false); anim.pos=0; frame(0); });
+  try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ update(); }); } catch(e){}
+  window.__outil = { get result(){ return R; }, get params(){ return P; }, scenarios:SCEN, apply:applyScenario, setLang:setLang, compute:compute };
+  /* first paint: scenario values, then language (applyLang calls update) */
+  var s=SCEN[DEFAULT_SCEN]; for (var k in s){ var e=$(k); if (!e) continue; if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; }
+  markScenario(DEFAULT_SCEN);
+  applyLang();
+}
+
+/* ---------- tool ---------- */
+var ANIM_SECONDS = 6;
+var DEFAULT_SCEN = "pathOk";
+var TOOL_I18N = {
+ fr:{
+  title:"Éclairage de sécurité : éclairement estimé", subtitle:"Blocs, hauteur et espacement : estimation de l'éclairement au sol (loi en 1/d²) comparée aux seuils de la NBN EN 1838",
+  scPathOk:"Couloir : 5 blocs de 200 lm tous les 8 m", scPathWide:"Couloir : blocs espacés de 12 m", scZone:"Zone ouverte : 3 × 3 blocs de 300 lm",
+  lMode:"Zone étudiée", mPath:"Chemin d'évacuation (axe : 1 lx)", mZone:"Zone ouverte / anti-panique (0,5 lx)",
+  lN:"Nombre de blocs", hN:"Zone ouverte : n × n blocs en grille.", lS:"Espacement entre blocs", lH:"Hauteur de montage", lPhi:"Flux d'un bloc en mode secours", hPhi:"Flux assigné en secours, lu dans la notice du bloc.",
+  lW:"Largeur du chemin", lDeq:"Distance bloc – point de sécurité", hDeq:"Extincteur, dévidoir, déclencheur, tableau incendie, plan d'évacuation, premiers secours.",
+  lM:"Répartition : exposant m de cos^m (1 = lambertien)", lFm:"Facteur de dépréciation (fin d'autonomie, encrassement)", lYoff:"Décalage latéral des blocs / axe (m)", lZeq:"Hauteur du point vertical de l'équipement (m)",
+  hypNote:"Valeurs d'exemple. La photométrie du fabricant, quand elle existe, remplace la loi en cos^m.",
+  schemaTitle:"Vue en plan : éclairement estimé au sol", chartTitle:"Éclairement le long de la ligne de mesure",
+  lgLit:"éclairement ≥ seuil", lgDark:"sous le seuil", lgProbe:"luxmètre (sol)", clE:"éclairement estimé au sol", clThr:"seuil",
+  tagOk:"VERT : seuils atteints (estimation)", tagBad:"ROUGE : seuil non atteint (estimation)",
+  mainPath:"Emin sur l'axe {e} lx (seuil 1 lx) · uniformité {u}", mainZone:"Emin {e} lx (seuil 0,5 lx) · uniformité {u}",
+  okText:"Estimation seulement : la mesure au luxmètre, en fin d'autonomie, fait foi (I-0430).", badText:"Estimation : vérifier par la mesure au point le plus défavorable (I-0430).",
+  rMin:"Éclairement minimal estimé {e} lx, sous {thr} lx ({ref}).", rBand:"Bande centrale (moitié de la largeur) : {e} lx, sous 0,5 lx (NBN EN 1838, 5.1.1).",
+  rU:"Uniformité Emax / Emin = {u}, au-delà de 40 (NBN EN 1838, 5.2.2).", rEq:"Point de sécurité : {e} lx vertical, sous 5 lx (NBN EN 1838, 4.2 h).",
+  rDeq:"Bloc à {d} m du point de sécurité : 2 m au plus (R-0431).", rH:"Hauteur de montage {h} m, sous 2 m (NBN EN 1838, 4.1) : protection mécanique requise.", rN:"Un seul bloc sur le chemin : deux luminaires au moins (NBN EN 1838, 5.1.8).",
+  wEst:"Estimation à partir d'un modèle simplifié : ne remplace pas la mesure.", wW:"Chemin de plus de 2 m : règle de largeur à relire dans l'édition applicable (R-0431).",
+  roEmin:"Emin", roEmax:"Emax", roU:"Uniformité Emax/Emin", roBand:"Bande centrale (min)", roEq:"Point de sécurité (vertical)", roI0:"Intensité I0", roL:"Longueur / côté étudié",
+  cI0:"Intensité dans l'axe", cMid:"Point entre deux blocs (axe)", cEmin:"Éclairement minimal", cEmax:"Éclairement maximal", cU:"Uniformité", cEq:"Éclairement vertical à l'équipement",
+  axX:"position (m)", axE:"éclairement (lx)", probe:"{e} lx", minLbl:"min {e} lx",
+  clock:"luxmètre à x = {x} m : {e} lx", schemaDesc:"{n} blocs, espacement {s} m, hauteur {h} m ; éclairement minimal estimé {e} lx.", chartDesc:"Éclairement le long de la ligne de mesure, minimum {e} lx, seuil {thr} lx."
+ },
+ nl:{
+  title:"Veiligheidsverlichting: geschatte verlichtingssterkte", subtitle:"Armaturen, hoogte en tussenafstand: schatting van de verlichtingssterkte op de vloer (1/d²-wet) vergeleken met de drempels van de NBN EN 1838",
+  scPathOk:"Gang: 5 armaturen van 200 lm om de 8 m", scPathWide:"Gang: armaturen om de 12 m", scZone:"Open ruimte: 3 × 3 armaturen van 300 lm",
+  lMode:"Bestudeerde zone", mPath:"Evacuatieweg (as: 1 lx)", mZone:"Open ruimte / anti-paniek (0,5 lx)",
+  lN:"Aantal armaturen", hN:"Open ruimte: n × n armaturen in raster.", lS:"Tussenafstand", lH:"Montagehoogte", lPhi:"Lichtstroom van een armatuur in noodwerking", hPhi:"Toegekende lichtstroom in noodwerking, uit de handleiding van de armatuur.",
+  lW:"Breedte van de weg", lDeq:"Afstand armatuur – veiligheidspunt", hDeq:"Blusser, brandhaspel, handmelder, brandmeldcentrale, evacuatieplan, EHBO.",
+  lM:"Verdeling: exponent m van cos^m (1 = lambertiaans)", lFm:"Depreciatiefactor (einde autonomie, vervuiling)", lYoff:"Zijdelingse verschuiving van de armaturen / as (m)", lZeq:"Hoogte van het verticale punt van het toestel (m)",
+  hypNote:"Voorbeeldwaarden. De fotometrie van de fabrikant, als die bestaat, vervangt de cos^m-wet.",
+  schemaTitle:"Grondplan: geschatte verlichtingssterkte op de vloer", chartTitle:"Verlichtingssterkte langs de meetlijn",
+  lgLit:"verlichtingssterkte ≥ drempel", lgDark:"onder de drempel", lgProbe:"luxmeter (vloer)", clE:"geschatte verlichtingssterkte op de vloer", clThr:"drempel",
+  tagOk:"GROEN: drempels gehaald (schatting)", tagBad:"ROOD: drempel niet gehaald (schatting)",
+  mainPath:"Emin op de as {e} lx (drempel 1 lx) · gelijkmatigheid {u}", mainZone:"Emin {e} lx (drempel 0,5 lx) · gelijkmatigheid {u}",
+  okText:"Enkel een schatting: de meting met de luxmeter aan het einde van de autonomie is doorslaggevend (I-0430).", badText:"Schatting: nagaan met een meting op het ongunstigste punt (I-0430).",
+  rMin:"Geschatte minimale verlichtingssterkte {e} lx, onder {thr} lx ({ref}).", rBand:"Middenstrook (halve breedte): {e} lx, onder 0,5 lx (NBN EN 1838, 5.1.1).",
+  rU:"Gelijkmatigheid Emax / Emin = {u}, boven 40 (NBN EN 1838, 5.2.2).", rEq:"Veiligheidspunt: {e} lx verticaal, onder 5 lx (NBN EN 1838, 4.2 h).",
+  rDeq:"Armatuur op {d} m van het veiligheidspunt: hoogstens 2 m (R-0431).", rH:"Montagehoogte {h} m, onder 2 m (NBN EN 1838, 4.1): mechanische bescherming vereist.", rN:"Slechts één armatuur op de weg: minstens twee armaturen (NBN EN 1838, 5.1.8).",
+  wEst:"Schatting met een vereenvoudigd model: vervangt de meting niet.", wW:"Weg breder dan 2 m: breedteregel na te lezen in de toepasselijke uitgave (R-0431).",
+  roEmin:"Emin", roEmax:"Emax", roU:"Gelijkmatigheid Emax/Emin", roBand:"Middenstrook (min)", roEq:"Veiligheidspunt (verticaal)", roI0:"Lichtsterkte I0", roL:"Bestudeerde lengte / zijde",
+  cI0:"Lichtsterkte in de as", cMid:"Punt tussen twee armaturen (as)", cEmin:"Minimale verlichtingssterkte", cEmax:"Maximale verlichtingssterkte", cU:"Gelijkmatigheid", cEq:"Verticale verlichtingssterkte aan het toestel",
+  axX:"positie (m)", axE:"verlichtingssterkte (lx)", probe:"{e} lx", minLbl:"min {e} lx",
+  clock:"luxmeter op x = {x} m: {e} lx", schemaDesc:"{n} armaturen, tussenafstand {s} m, hoogte {h} m; geschatte minimale verlichtingssterkte {e} lx.", chartDesc:"Verlichtingssterkte langs de meetlijn, minimum {e} lx, drempel {thr} lx."
+ }
+};
+var SCEN = {
+ pathOk:   {mode:"path", n:5, s:8,  h:2.5, phi:200, w:2, deq:1.5, m:1, fm:0.8, yoff:0, zeq:1.2},
+ pathWide: {mode:"path", n:4, s:12, h:2.5, phi:200, w:2, deq:1.5, m:1, fm:0.8, yoff:0, zeq:1.2},
+ zone:     {mode:"zone", n:3, s:10, h:3,   phi:300, w:2, deq:1.5, m:1, fm:0.8, yoff:0, zeq:1.2}
+};
+function readParams(){
+  var p={mode:sel("mode"), n:Math.round(num("n",1,12)), s:num("s",2,25), h:num("h",1.5,8), phi:num("phi",30,1000), w:num("w",1,4), deq:num("deq",0.5,5),
+    m:num("m",0,10), fm:num("fm",0.3,1), yoff:num("yoff",0,5), zeq:num("zeq",0,2.5)};
+  if (p.mode==="zone") p.n=Math.min(p.n,6);
+  p.zeq=Math.min(p.zeq, p.h-0.1);
+  return p;
+}
+var BL=[], I0=0;
+function blocks(p){
+  var b=[];
+  if (p.mode==="path"){ for (var i=0;i<p.n;i++) b.push([i*p.s, p.yoff]); }
+  else { for (var i2=0;i2<p.n;i2++) for (var j=0;j<p.n;j++) b.push([(i2+0.5)*p.s, (j+0.5)*p.s]); }
+  return b;
+}
+function E(x,y){
+  var s=0, h=P.h;
+  for (var k=0;k<BL.length;k++){ var dx=x-BL[k][0], dy=y-BL[k][1], d2=dx*dx+dy*dy+h*h, c=h/Math.sqrt(d2); s+=I0*Math.pow(c,P.m+1)/d2; }
+  return P.fm*s;
+}
+function compute(p){
+  P=p; BL=blocks(p); I0=p.phi*(p.m+1)/(2*Math.PI);
+  var thr = p.mode==="path"?1:0.5, ref = p.mode==="path"?"NBN EN 1838, 5.1.1":"NBN EN 1838, 5.2.1", reasons=[], warns=[t("wEst")];
+  var xmin,xmax,ymin,ymax,line=[],Emin=Infinity,Emax=0,minPt=null,band=Infinity;
+  if (p.mode==="path"){
+    xmin=0; xmax=Math.max((p.n-1)*p.s, 0.01); ymin=-p.w/2; ymax=p.w/2;
+    for (var i=0;i<=240;i++){ var x=xmax*i/240, e=E(x,0); line.push([x,e]); if (e<Emin){Emin=e; minPt=[x,0];} if (e>Emax) Emax=e; }
+    for (var a=0;a<=120;a++) for (var b=-2;b<=2;b++){ var eb=E(xmax*a/120, b*p.w/8); if (eb<band) band=eb; }
+    if (p.w>2) warns.push(t("wW"));
+  } else {
+    var A=p.n*p.s; xmin=0; xmax=A; ymin=0; ymax=A;
+    for (var gi=0;gi<=60;gi++) for (var gj=0;gj<=60;gj++){ var gx=0.5+(A-1)*gi/60, gy=0.5+(A-1)*gj/60, ge=E(gx,gy); if (ge<Emin){Emin=ge; minPt=[gx,gy];} if (ge>Emax) Emax=ge; }
+    for (var li=0;li<=240;li++){ var lx=0.5+(A-1)*li/240; line.push([lx,E(lx,minPt[1])]); }
+  }
+  var U = Emin>0 ? Emax/Emin : Infinity;
+  var dv=Math.sqrt(p.deq*p.deq+Math.pow(p.h-p.zeq,2)), cv=(p.h-p.zeq)/dv, Ev=p.fm*I0*Math.pow(cv,p.m)*(p.deq/dv)/(dv*dv);
+  if (Emin<thr) reasons.push(t("rMin",{e:fmt(Emin,2),thr:fmt(thr,1),ref:ref}));
+  if (p.mode==="path" && band<0.5) reasons.push(t("rBand",{e:fmt(band,2)}));
+  if (U>40) reasons.push(t("rU",{u:fmt(U,0)}));
+  if (Ev<5) reasons.push(t("rEq",{e:fmt(Ev,1)}));
+  if (p.deq>2) reasons.push(t("rDeq",{d:fmt(p.deq,1)}));
+  if (p.h<2) reasons.push(t("rH",{h:fmt(p.h,1)}));
+  if (p.mode==="path" && p.n<2) reasons.push(t("rN"));
+  return {thr:thr, Emin:Emin, Emax:Emax, U:U, band:band, Ev:Ev, minPt:minPt, line:line, xmin:xmin, xmax:xmax, ymin:ymin, ymax:ymax, I0:I0, state:reasons.length?"bad":"ok", reasons:reasons, warns:warns};
+}
+function update(){
+  R=compute(readParams());
+  setOut("n", P.mode==="zone" ? P.n+" × "+P.n : String(P.n)); setOut("s", fmt(P.s,1)+" m"); setOut("h", fmt(P.h,1)+" m"); setOut("phi", fmt(P.phi,0)+" lm"); setOut("w", fmt(P.w,1)+" m"); setOut("deq", fmt(P.deq,1)+" m");
+  show("f-w", P.mode==="path");
+  var u = isFinite(R.U)?fmt(R.U,0):"∞";
+  setVerdict(R.state, R.state==="ok"?t("tagOk"):t("tagBad"), t(P.mode==="path"?"mainPath":"mainZone",{e:fmt(R.Emin,2),u:u}), R.state==="ok"?t("okText"):t("badText"), R.reasons);
+  setWarn(R.warns);
+  setReadouts([[t("roEmin"), fmt(R.Emin,2)+" lx"],[t("roEmax"), fmt(R.Emax,1)+" lx"],[t("roU"), u],[t("roBand"), P.mode==="path"?fmt(R.band,2)+" lx":"—"],
+    [t("roEq"), fmt(R.Ev,1)+" lx"],[t("roI0"), fmt(R.I0,1)+" cd"],[t("roL"), fmt(R.xmax-R.xmin,1)+" m"]]);
+  var hm=P.h, mid=P.s/2, dm=Math.sqrt(mid*mid+hm*hm+P.yoff*P.yoff), cm1=hm/dm, e1=P.fm*R.I0*Math.pow(cm1,P.m+1)/(dm*dm);
+  var dv=Math.sqrt(P.deq*P.deq+Math.pow(P.h-P.zeq,2));
+  setCalc([
+    [t("cI0"), "<code>I0 = "+fmt(P.phi,0)+" × ("+fmt(P.m,1)+" + 1) / 2π = "+fmt(R.I0,1)+" cd</code>"],
+    [t("cMid"), "<code>d = √("+fmt(mid,2)+"² + "+fmt(hm,2)+"²) = "+fmt(dm,2)+" m ; cos θ = "+fmt(cm1,3)+" ; "+fmt(P.fm,2)+" × "+fmt(R.I0,1)+" × "+fmt(cm1,3)+"^"+fmt(P.m+1,1)+" / "+fmt(dm*dm,2)+" = "+fmt(e1,2)+" lx "+(lang==="nl"?"per armatuur":"par bloc")+"</code>"],
+    [t("cEmin"), "<code>"+fmt(R.Emin,2)+" lx "+(R.Emin>=R.thr?"≥":"&lt;")+" "+fmt(R.thr,1)+" lx</code>", R.Emin>=R.thr?"ok":"bad"],
+    [t("cEmax"), "<code>"+fmt(R.Emax,2)+" lx</code>"],
+    [t("cU"), "<code>"+fmt(R.Emax,2)+" / "+fmt(R.Emin,2)+" = "+u+" (≤ 40)</code>", R.U<=40?"ok":"bad"],
+    [t("cEq"), "<code>d = "+fmt(dv,2)+" m ; "+fmt(P.fm,2)+" × "+fmt(R.I0,1)+" × cos^"+fmt(P.m,1)+" θ × ("+fmt(P.deq,1)+" / "+fmt(dv,2)+") / "+fmt(dv*dv,2)+" = "+fmt(R.Ev,1)+" lx (≥ 5)</code>", R.Ev>=5&&P.deq<=2?"ok":"bad"]
+  ]);
+  drawSchema(); drawChart(); frame(anim.pos);
+}
+var MAP=null;
+function drawSchema(){
+  var svg=$("schema"), C=palette(); clearSvg(svg);
+  var lx=R.xmax-R.xmin, ly=R.ymax-R.ymin, W=600, H=P.mode==="path"?110:300, sx=W/lx, sy=H/ly;
+  if (P.mode==="zone"){ var sc=Math.min(600/lx,300/ly); sx=sy=sc; W=lx*sc; H=ly*sc; }
+  var X0=(660-W)/2, Y0=P.mode==="path"?120:30;
+  MAP={X:function(x){return X0+(x-R.xmin)*sx;}, Y:function(y){return Y0+(y-R.ymin)*sy;}};
+  var nx=P.mode==="path"?120:50, ny=P.mode==="path"?14:50, cw=W/nx, chh=H/ny, lit=C("--glow"), dark=C("--bad");
+  for (var i=0;i<nx;i++) for (var j=0;j<ny;j++){
+    var x=R.xmin+(i+0.5)*lx/nx, y=R.ymin+(j+0.5)*ly/ny, e=E(x,y), ok=e>=R.thr;
+    var op = ok ? 0.18+0.7*Math.min(1, Math.log(e/R.thr)/Math.log(30)) : 0.25+0.5*(1-e/R.thr);
+    el("rect",{x:X0+i*cw,y:Y0+j*chh,width:cw+0.6,height:chh+0.6,fill:ok?lit:dark,"fill-opacity":op.toFixed(2)},svg);
+  }
+  el("rect",{x:X0,y:Y0,width:W,height:H,fill:"none",stroke:C("--wall"),"stroke-width":2},svg);
+  if (P.mode==="zone") el("rect",{x:MAP.X(0.5),y:MAP.Y(0.5),width:(lx-1)*sx,height:(ly-1)*sy,fill:"none",stroke:C("--muted"),"stroke-dasharray":"4 4"},svg);
+  else { el("line",{x1:X0,y1:MAP.Y(0),x2:X0+W,y2:MAP.Y(0),stroke:C("--accent"),"stroke-width":1.5,"stroke-dasharray":"6 5"},svg); }
+  BL.forEach(function(b){ var bx=MAP.X(b[0]), by=MAP.Y(Math.max(R.ymin,Math.min(R.ymax,b[1])));
+    el("rect",{x:bx-11,y:by-6,width:22,height:12,rx:2,fill:C("--panel"),stroke:C("--ok"),"stroke-width":2.5},svg); });
+  if (R.minPt){ var mx=MAP.X(R.minPt[0]), my=MAP.Y(R.minPt[1]); el("circle",{cx:mx,cy:my,r:8,fill:"none",stroke:C("--ink"),"stroke-width":2.5},svg);
+    el("text",{x:Math.min(600,Math.max(60,mx)),y:P.mode==="path"?Y0+H+26:Math.min(350,my+26),"text-anchor":"middle","font-size":16,"font-weight":700,fill:C("--ink")},svg,t("minLbl",{e:fmt(R.Emin,2)})); }
+  el("circle",{id:"probe",r:7,fill:C("--accent"),cx:X0,cy:MAP.Y(P.mode==="path"?0:R.minPt[1])},svg);
+  el("text",{id:"probeTxt",x:X0,y:(P.mode==="path"?Y0-12:MAP.Y(R.minPt[1])-12),"text-anchor":"middle","font-size":16,"font-weight":700,fill:C("--accent")},svg,"");
+  if (P.mode==="path") el("text",{x:330,y:Y0+H+56,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,"L = "+fmt(lx,1)+" m · "+(lang==="nl"?"breedte":"largeur")+" "+fmt(P.w,1)+" m · h = "+fmt(P.h,1)+" m");
+  $("schemaDesc").textContent=t("schemaDesc",{n:BL.length,s:fmt(P.s,1),h:fmt(P.h,1),e:fmt(R.Emin,2)});
+}
+var CM=null;
+function drawChart(){
+  var svg=$("chart"), C=palette(); clearSvg(svg);
+  var x0=R.line[0][0], x1=R.line[R.line.length-1][0], ymax=Math.max(R.Emax,R.thr*2)*1.1;
+  CM=axes(svg,{x0:66,x1:540,y0:22,y1:272,xmin:x0,xmax:x1,ymin:0,ymax:ymax,xlab:t("axX"),ylab:t("axE")},C);
+  el("rect",{x:66,y:CM.Y(R.thr),width:474,height:272-CM.Y(R.thr),fill:C("--bad"),"fill-opacity":0.08},svg);
+  el("line",{x1:66,y1:CM.Y(R.thr),x2:540,y2:CM.Y(R.thr),stroke:C("--bad"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("text",{x:536,y:CM.Y(R.thr)-6,"text-anchor":"end","font-size":13,fill:C("--bad")},svg,fmt(R.thr,1)+" lx");
+  el("polyline",{points:R.line.map(function(q){ return CM.X(q[0]).toFixed(1)+","+CM.Y(q[1]).toFixed(1); }).join(" "),fill:"none",stroke:C("--accent"),"stroke-width":2.5},svg);
+  el("circle",{id:"cdot",r:6,fill:C("--accent"),cx:CM.X(x0),cy:CM.Y(R.line[0][1])},svg);
+  $("chartDesc").textContent=t("chartDesc",{e:fmt(R.Emin,2),thr:fmt(R.thr,1)});
+}
+function frame(pos){
+  var idx=Math.round(pos*(R.line.length-1)), q=R.line[idx], y=P.mode==="path"?0:R.minPt[1];
+  var pr=$("probe"), pt=$("probeTxt");
+  if (pr && MAP){ pr.setAttribute("cx", MAP.X(q[0])); pt.setAttribute("x", Math.min(620,Math.max(40,MAP.X(q[0])))); pt.textContent=t("probe",{e:fmt(q[1],2)}); pr.setAttribute("fill", q[1]>=R.thr?palette()("--accent"):palette()("--bad")); }
+  var cd=$("cdot"); if (cd && CM){ cd.setAttribute("cx", CM.X(q[0])); cd.setAttribute("cy", CM.Y(q[1])); }
+  $("clock").textContent=t("clock",{x:fmt(q[0],1),e:fmt(q[1],2)});
+}
+start();
+})();
+</script>
+</body>
+</html>

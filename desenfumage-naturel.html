@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Désenfumage naturel</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --smoke:#5b4a3f; --air:#1f7ab8; --fire:#d9480f; --wind:#6b7380; --water:#0f8a9d;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5;
+  --room:#fbfbfc; --wall:#3c434d; --person:#7a3db8;
+  --focus:#f2a900;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae; --water:#4fd0e0;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+    --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae; --water:#4fd0e0;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+  --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.banner{max-width:1400px;margin:12px auto 0;padding:0 20px}
+.banner p{margin:0;padding:8px 12px;border-radius:8px;border-left:4px solid var(--bad);background:var(--bad-bg);font-weight:700;font-size:.92rem}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:340px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}.banner{padding:0 16px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel h3{font-size:.92rem;margin:12px 0 6px}
+.stack{display:grid;gap:16px;align-content:start}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:38px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint,.hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
+select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.check{display:flex;gap:8px;align-items:center;font-weight:600;font-size:.92rem;margin-bottom:10px}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label,.grid2 label{display:block;font-size:.85rem;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.ops{display:grid;gap:8px}
+.op{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px;gap:6px;align-items:end;border:1px solid var(--line);border-radius:8px;padding:6px}
+.op .pos{grid-column:1 / -1;grid-row:2}
+.op label{display:block;font-size:.72rem;color:var(--muted);font-weight:600}
+.op input,.op select{padding:4px 5px;min-height:36px}
+.op button{padding:0;min-height:36px;width:38px;font-weight:700}
+.opsum{font-size:.82rem;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar .spd{display:flex;gap:6px;align-items:center;margin-left:auto}
+.toolbar .spd select{width:auto}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)}
+.times{display:flex;gap:18px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.times b{font-size:1.25rem}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.warn{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--bad-bg);color:var(--ink);border-left:4px solid var(--bad);font-size:.9rem}
+.info{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--accent-soft);color:var(--ink);border-left:4px solid var(--accent);font-size:.9rem}
+.warn[hidden],.info[hidden]{display:none}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.disclaimer{font-weight:700;color:var(--bad)}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion: reduce){.flow{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Désenfumage naturel : exutoires, prises d'air, vent et sprinkleurs</h1>
+    <p class="sub" data-i18n="subtitle">Simulation pédagogique à deux zones avec pertes de charge du trajet de l'air</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+<div class="banner"><p data-i18n="qnote">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p></div>
+
+<main>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios préréglés (exemples)</h2>
+      <div class="scen">
+        <button type="button" data-scen="good" data-i18n="scGood">Bien dimensionné</button>
+        <button type="button" data-scen="small" data-i18n="scSmall">Prise d'air trop petite</button>
+        <button type="button" data-scen="wind" data-i18n="scWind">Vent défavorable</button>
+        <button type="button" data-scen="tiny" data-i18n="scTiny">Petit volume : Bernoulli optimiste</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-fire">
+      <h2 id="h-fire" data-i18n="fireWind">Feu et vent</h2>
+      <div class="field">
+        <label for="Q"><span data-i18n="lQ">Puissance du feu</span><output for="Q" id="o-Q"></output></label>
+        <input type="range" id="Q" min="0.1" max="10" step="0.1" value="2.5">
+      </div>
+      <div class="field">
+        <label for="growth" data-i18n="lGrowth">Croissance du feu</label>
+        <select id="growth">
+          <option value="none" data-i18n="gNone">Constante (feu établi)</option>
+          <option value="slow" data-i18n="gSlow">t² lente</option>
+          <option value="medium" data-i18n="gMedium">t² moyenne</option>
+          <option value="fast" data-i18n="gFast">t² rapide</option>
+        </select>
+        <div class="hint" data-i18n="hGrowth">En t², la puissance croît puis plafonne à la valeur choisie.</div>
+      </div>
+      <div class="field">
+        <label for="v"><span data-i18n="lV">Vitesse du vent (référence)</span><output for="v" id="o-v"></output></label>
+        <input type="range" id="v" min="0" max="15" step="0.5" value="0">
+        <div class="hint" data-i18n="hV">Le vent vient de la gauche du schéma. Pression sur chaque ouverture : Cp·½ρ₀v² selon sa position.</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-op">
+      <h2 id="h-op" data-i18n="openings">Ouvertures</h2>
+      <h3 id="h-ex" data-i18n="exTitle">Exutoires (en partie haute)</h3>
+      <div class="ops" id="exList" role="group" aria-labelledby="h-ex"></div>
+      <button type="button" id="exAdd" style="margin-top:8px" data-i18n="exAdd">+ Ajouter un exutoire</button>
+      <div class="opsum" id="exSum"></div>
+      <h3 id="h-in" data-i18n="inTitle">Prises d'air (en partie basse)</h3>
+      <div class="ops" id="inList" role="group" aria-labelledby="h-in"></div>
+      <button type="button" id="inAdd" style="margin-top:8px" data-i18n="inAdd">+ Ajouter une prise d'air</button>
+      <div class="opsum" id="inSum"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-path">
+      <h2 id="h-path" data-i18n="pathTitle">Trajet de l'air jusqu'au foyer</h2>
+      <div class="field">
+        <label for="K"><span data-i18n="lK">Coefficient de perte du trajet K</span><output for="K" id="o-K"></output></label>
+        <input type="range" id="K" min="0" max="20" step="0.5" value="0">
+        <div class="hint" data-i18n="hK">0 = Bernoulli pur (seules les ouvertures freinent). Exemples d'ordre de grandeur : porte ouverte ≈ 1 à 2, porte + couloir + coude ≈ 4 à 8, grille + gaine ≈ 10 et plus.</div>
+      </div>
+      <div class="field">
+        <label for="Ap"><span data-i18n="lAp">Section de passage du trajet</span><output for="Ap" id="o-Ap"></output></label>
+        <input type="range" id="Ap" min="0.2" max="20" step="0.1" value="6">
+        <div class="hint" data-i18n="hAp">Section la plus étroite sur laquelle K est rapporté (porte, couloir, gaine).</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-spr">
+      <h2 id="h-spr" data-i18n="sprTitle">Sprinkleurs</h2>
+      <label class="check"><input type="checkbox" id="spr"><span data-i18n="lSpr">Volume sprinklé</span></label>
+      <div class="grid2">
+        <div><label for="sprT" data-i18n="lSprT">Activation : couche à (°C)</label><input type="number" id="sprT" min="40" max="200" step="1" value="68"></div>
+        <div><label for="sprEta" data-i18n="lSprEta">Chaleur retirée à la couche (%)</label><input type="number" id="sprEta" min="0" max="90" step="5" value="50"></div>
+      </div>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="sprCap" checked><span data-i18n="lSprCap">Feu plafonné à l'activation (feu contrôlé)</span></label>
+      <div class="hint" data-i18n="hSpr">La couche refroidie tire moins : l'exutoire extrait moins de fumée, mais le feu ne croît plus. Valeurs d'exemple, à justifier au cas par cas.</div>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="A" data-i18n="lA">Surface au sol (m²)</label><input type="number" id="A" min="20" max="20000" step="10" value="1000"></div>
+          <div><label for="H" data-i18n="lH">Hauteur du volume (m)</label><input type="number" id="H" min="2.5" max="30" step="0.5" value="6"></div>
+          <div><label for="hp" data-i18n="lHp">Hauteur des personnes (m)</label><input type="number" id="hp" min="1" max="5" step="0.1" value="2"></div>
+          <div><label for="rset" data-i18n="lRset">RSET, temps d'évacuation (min)</label><input type="number" id="rset" min="0.5" max="60" step="0.5" value="8"></div>
+          <div><label for="dur" data-i18n="lDur">Durée simulée (min)</label><input type="number" id="dur" min="5" max="60" step="1" value="20"></div>
+          <div><label for="chiw" data-i18n="lChi">Pertes aux parois (% du convectif)</label><input type="number" id="chiw" min="0" max="80" step="5" value="30"></div>
+        </div>
+        <h3 data-i18n="cpTitle">Coefficients de pression du vent Cp (exemples)</h3>
+        <div class="hyp">
+          <div><label for="cpWind" data-i18n="pWind">Façade au vent</label><input type="number" id="cpWind" min="-2" max="1.5" step="0.1" value="0.7"></div>
+          <div><label for="cpLee" data-i18n="pLee">Façade sous le vent</label><input type="number" id="cpLee" min="-2" max="1.5" step="0.1" value="-0.3"></div>
+          <div><label for="cpSide" data-i18n="pSide">Façade latérale</label><input type="number" id="cpSide" min="-2" max="1.5" step="0.1" value="-0.5"></div>
+          <div><label for="cpRoof" data-i18n="pRoof">Toiture plate (dépression)</label><input type="number" id="cpRoof" min="-2" max="1.5" step="0.1" value="-0.7"></div>
+          <div><label for="cpRoofUp" data-i18n="pRoofUp">Toiture, zone en surpression</label><input type="number" id="cpRoofUp" min="-2" max="1.5" step="0.1" value="0.2"></div>
+        </div>
+        <p class="note" data-i18n="hypNote">Air extérieur 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, part convective 70 %. Feu au sol, au centre, panache non adossé. Cp d'exemple inspirés de l'EN 1991-1-4 (§ 7.2.2 tableau 7.1 pour h/d ≤ 0,25 ; § 7.2.3 tableau 7.2) : à remplacer par les valeurs du projet.</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-sim">
+      <h2 id="h-sim" class="sr" data-i18n="simulation">Simulation</h2>
+      <div class="toolbar">
+        <button type="button" id="play" class="primary" data-i18n="play">Lecture</button>
+        <button type="button" id="reset" data-i18n="reset">Réinitialiser</button>
+        <span class="note" id="clock" aria-live="off"></span>
+        <div class="spd">
+          <label for="speed" data-i18n="speed">Vitesse de simulation</label>
+          <select id="speed">
+            <option value="10">×10</option>
+            <option value="30" selected>×30</option>
+            <option value="60">×60</option>
+            <option value="120">×120</option>
+          </select>
+        </div>
+      </div>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite" style="margin-top:12px">
+        <div class="tag" id="vTag"></div>
+        <div class="times">
+          <span>ASET <b id="vAset"></b></span>
+          <span>RSET <b id="vRset"></b></span>
+        </div>
+        <div class="note" id="vText"></div>
+        <div class="note" id="vBern"></div>
+      </div>
+      <div class="warn" id="reverse" hidden data-i18n="reverse">Refoulement par un exutoire : l'air extérieur entre par le toit et brasse la fumée.</div>
+      <div class="warn" id="ratioWarn" hidden></div>
+      <div class="info" id="pathInfo" hidden></div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-sec">
+        <h2 id="h-sec" data-i18n="section">Coupe du volume</h2>
+        <svg id="room" viewBox="0 0 660 400" role="img" aria-labelledby="roomDesc"><desc id="roomDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--smoke)" data-i18n="lgSmoke">couche chaude</span>
+          <span style="color:var(--air)" data-i18n="lgAir">air / débits</span>
+          <span style="color:var(--person)" data-i18n="lgPerson">hauteur des personnes</span>
+          <span style="color:var(--wind)" data-i18n="lgWind">vent</span>
+          <span style="color:var(--water)" data-i18n="lgWater">sprinkleurs</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Hauteur libre de fumée en fonction du temps</h2>
+        <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--smoke)" data-i18n="lgModel">modèle complet</span>
+          <span style="color:var(--accent)" data-i18n="lgBern">Bernoulli seul (K = 0)</span>
+        </div>
+        <div class="readouts" id="readouts"></div>
+      </section>
+    </div>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Modèle, formules et limites</h2>
+      <p class="disclaimer" data-i18n="qnote2">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Deux zones</b> : une couche chaude homogène sous le plafond (masse M, température T) et de l'air frais à 20 °C en dessous. Pas de temps de 1 s, intégration explicite.</li>
+          <li><b>Panache (Heskestad, SFPE Handbook)</b>, Q<sub>c</sub> = 0,7·Q (kW), z = hauteur libre de fumée (m) : au-dessus de la flamme <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> (kg/s) ; dans la flamme (z ≤ L = 0,166·Qc^(2/5)) <code>ṁ = 0,032·Qc^(3/5)·z</code>.</li>
+          <li><b>Tirage de la couche</b> : <code>Δp_t = (ρ₀ − ρ)·g·d</code>, d = épaisseur de la couche, ρ = ρ₀·T₀/T.</li>
+          <li><b>Ouvertures (Bernoulli)</b> : chaque exutoire <code>ṁ = Cv·Av·√(2·ρ·Δp)</code>, chaque prise d'air <code>ṁ = Ci·Ai·√(2·ρ₀·Δp)</code>, débit signé (une ouverture peut s'inverser). Cv·Av est la surface utile aérodynamique Aa de l'EN 12101-2 (annexe B : détermination par essai, y compris avec vent latéral) ; Ci est un coefficient de décharge d'exemple (0,6 pour une ouverture à arêtes vives).</li>
+          <li><b>Pertes de charge intermédiaires</b> : entre les prises d'air et le foyer, l'air traverse un trajet (porte, couloir, grille) de coefficient K rapporté à la section A<sub>p</sub> : <code>Δp_trajet = K·ṁ_e·|ṁ_e| / (2·ρ₀·A_p²)</code>. Il s'ajoute en série aux pertes des ouvertures. Avec K = 0 on retrouve Bernoulli seul, qui suppose que tout le tirage est consommé aux ouvertures : hypothèse optimiste quand le tirage est faible (petit volume, couche mince ou peu chaude).</li>
+          <li><b>Vent</b> : pression sur chaque ouverture <code>p_w = Cp·½·ρ₀·v²</code> selon sa position (façade au vent, sous le vent, latérale, toiture). Les Cp d'exemple sont inspirés de l'EN 1991-1-4 (§ 7.2.2, tableau 7.1, zones D et E pour h/d ≤ 0,25 et zone C ; § 7.2.3, tableau 7.2, toitures plates zones H et I).</li>
+          <li><b>Équilibre</b> : la pression intérieure est trouvée par dichotomie pour que la somme des débits entrants égale la somme des débits sortants (conservation de la masse, quasi statique).</li>
+          <li><b>Sprinkleurs</b> : activation quand la couche atteint la température choisie ; ensuite la chaleur apportée à la couche est réduite du pourcentage choisi et, si coché, la puissance reste plafonnée à sa valeur à l'activation (hypothèse de feu contrôlé, à justifier ; CEN/TR 12101-5 traite des feux de dimensionnement en présence de sprinkleurs).</li>
+          <li><b>Bilan de la couche</b> : <code>dM/dt = ṁ_panache − ṁ_sortie</code> ; <code>dV/dt = ṁ_p/ρ₀ + Q_net/(cp·ρ₀·T₀) − ṁ_s·T/(ρ₀·T₀)</code>, Q_net = Qc·(1 − pertes aux parois)·(1 − part retirée par les sprinkleurs) ; T = ρ₀·T₀·V/M.</li>
+        </ul>
+        <p><b>Repères</b> : la méthode belge de dimensionnement des grands volumes à un niveau est la NBN S 21-208-1 ; ce simulateur ne la remplace pas et ne vérifie pas ses exigences.</p>
+        <p><b>Limites</b> : couche homogène (pas de stratification, pas de jet sous plafond : l'activation réelle des sprinkleurs est plus précoce que celle calculée sur la couche) ; pas de « plug-holing » sous l'exutoire ; pas d'entraînement de la fumée vers le bas par les gouttes (« smoke logging ») ; l'air refoulé par un exutoire est supposé entièrement mélangé à la couche (prudent) ; toutes les prises d'air sont supposées au niveau du sol et sous la couche ; un seul trajet commun de pertes ; rayonnement, visibilité et toxicité non calculés. Ordres de grandeur et tendances, pas de valeurs de conception.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Twee zones</b>: een homogene warme laag onder het plafond (massa M, temperatuur T) en verse lucht van 20 °C daaronder. Tijdstap 1 s, expliciete integratie.</li>
+          <li><b>Pluim (Heskestad, SFPE Handbook)</b>, Q<sub>c</sub> = 0,7·Q (kW), z = rookvrije hoogte (m): boven de vlam <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> (kg/s); in de vlam (z ≤ L = 0,166·Qc^(2/5)) <code>ṁ = 0,032·Qc^(3/5)·z</code>.</li>
+          <li><b>Thermische trek van de rooklaag</b>: <code>Δp_t = (ρ₀ − ρ)·g·d</code>, d = dikte van de rooklaag, ρ = ρ₀·T₀/T.</li>
+          <li><b>Openingen (Bernoulli)</b>: elk rookluik <code>ṁ = Cv·Av·√(2·ρ·Δp)</code>, elke luchttoevoer <code>ṁ = Ci·Ai·√(2·ρ₀·Δp)</code>, debiet met teken (een opening kan omkeren). Cv·Av is de aerodynamisch nuttige oppervlakte Aa van EN 12101-2 (bijlage B: bepaling door beproeving, ook met zijwind); Ci is een voorbeeldwaarde van de afvoercoëfficiënt (0,6 voor een scherpkantige opening).</li>
+          <li><b>Tussenliggende drukverliezen</b>: tussen de luchttoevoer en de brandhaard stroomt de lucht door een traject (deur, gang, rooster) met verliescoëfficiënt K, betrokken op doorsnede A<sub>p</sub>: <code>Δp_traject = K·ṁ_t·|ṁ_t| / (2·ρ₀·A_p²)</code>. Het staat in serie met de verliezen aan de openingen. Met K = 0 krijgt men Bernoulli alleen, dat veronderstelt dat de volledige trek aan de openingen verbruikt wordt: een optimistische aanname wanneer de trek klein is (klein volume, dunne of weinig warme rooklaag).</li>
+          <li><b>Wind</b>: druk op elke opening <code>p_w = Cp·½·ρ₀·v²</code> volgens haar ligging (gevel aan windzijde, lijzijde, zijgevel, dak). De voorbeeldwaarden van Cp zijn geïnspireerd op EN 1991-1-4 (§ 7.2.2, tabel 7.1, zones D en E voor h/d ≤ 0,25 en zone C; § 7.2.3, tabel 7.2, platte daken zones H en I).</li>
+          <li><b>Evenwicht</b>: de binnendruk wordt door bisectie bepaald zodat de som van de inkomende debieten gelijk is aan de som van de uitgaande (massabehoud, quasi-statisch).</li>
+          <li><b>Sprinklers</b>: activering wanneer de rooklaag de gekozen temperatuur bereikt; daarna wordt de warmte die de laag ontvangt met het gekozen percentage verminderd en blijft het vermogen, indien aangevinkt, begrensd op de waarde bij activering (aanname van een beheerste brand, te verantwoorden; CEN/TR 12101-5 behandelt ontwerpbranden met sprinklers).</li>
+          <li><b>Balans van de rooklaag</b>: <code>dM/dt = ṁ_pluim − ṁ_uit</code>; <code>dV/dt = ṁ_p/ρ₀ + Q_net/(cp·ρ₀·T₀) − ṁ_u·T/(ρ₀·T₀)</code>, Q_net = Qc·(1 − wandverliezen)·(1 − aandeel afgevoerd door sprinklers); T = ρ₀·T₀·V/M.</li>
+        </ul>
+        <p><b>Referentie</b>: de Belgische dimensioneringsmethode voor grote ruimten met één bouwlaag is NBN S 21-208-1; deze simulator vervangt ze niet en controleert haar eisen niet.</p>
+        <p><b>Beperkingen</b>: homogene rooklaag (geen stratificatie, geen plafondstroming: in werkelijkheid activeren sprinklers vroeger dan berekend op de laag); geen « plug-holing » onder het rookluik; geen neerslaan van de rook door de druppels (« smoke logging »); lucht die via een rookluik binnenstroomt wordt volledig met de laag gemengd verondersteld (voorzichtig); alle luchttoevoeren op vloerniveau en onder de rooklaag; één gemeenschappelijk verliestraject; straling, zichtbaarheid en toxiciteit niet berekend. Grootteordes en tendensen, geen ontwerpwaarden.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- i18n ---------- */
+var I18N = {
+ fr:{
+  title:"Désenfumage naturel : exutoires, prises d'air, vent et sprinkleurs", subtitle:"Simulation pédagogique à deux zones avec pertes de charge du trajet de l'air",
+  qnote:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  qnote2:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios préréglés (exemples)", scGood:"Bien dimensionné", scSmall:"Prise d'air trop petite", scWind:"Vent défavorable", scTiny:"Petit volume : Bernoulli optimiste",
+  fireWind:"Feu et vent", lQ:"Puissance du feu", lGrowth:"Croissance du feu", gNone:"Constante (feu établi)", gSlow:"t² lente (α = 0,0029 kW/s²)", gMedium:"t² moyenne (α = 0,0117 kW/s²)", gFast:"t² rapide (α = 0,0469 kW/s²)",
+  hGrowth:"En t², la puissance croît puis plafonne à la valeur choisie.",
+  lV:"Vitesse du vent (référence)", hV:"Le vent vient de la gauche du schéma. Pression sur chaque ouverture : Cp·½ρ₀v² selon sa position.",
+  openings:"Ouvertures", exTitle:"Exutoires (en partie haute)", inTitle:"Prises d'air (en partie basse)", exAdd:"+ Ajouter un exutoire", inAdd:"+ Ajouter une prise d'air",
+  opArea:"Surface (m²)", opCv:"Cv", opCi:"Ci", opPos:"Position", opDel:"Supprimer", exN:"Exutoire {n}", inN:"Prise d'air {n}",
+  exSum:"Σ Av = {a} m² ; surface utile Σ Cv·Av = {e} m²", inSum:"Σ Ai = {a} m² ; Σ Ci·Ai = {e} m²",
+  pathTitle:"Trajet de l'air jusqu'au foyer", lK:"Coefficient de perte du trajet K", hK:"0 = Bernoulli pur (seules les ouvertures freinent). Exemples d'ordre de grandeur : porte ouverte ≈ 1 à 2, porte + couloir + coude ≈ 4 à 8, grille + gaine ≈ 10 et plus.",
+  lAp:"Section de passage du trajet", hAp:"Section la plus étroite sur laquelle K est rapporté (porte, couloir, gaine).",
+  sprTitle:"Sprinkleurs", lSpr:"Volume sprinklé", lSprT:"Activation : couche à (°C)", lSprEta:"Chaleur retirée à la couche (%)", lSprCap:"Feu plafonné à l'activation (feu contrôlé)",
+  hSpr:"La couche refroidie tire moins : l'exutoire extrait moins de fumée, mais le feu ne croît plus. Valeurs d'exemple, à justifier au cas par cas.",
+  hyp:"Hypothèses (modifiables)", lA:"Surface au sol (m²)", lH:"Hauteur du volume (m)", lHp:"Hauteur des personnes (m)", lRset:"RSET, temps d'évacuation (min)", lDur:"Durée simulée (min)", lChi:"Pertes aux parois (% du convectif)",
+  cpTitle:"Coefficients de pression du vent Cp (exemples)", pWind:"Façade au vent", pLee:"Façade sous le vent", pSide:"Façade latérale", pRoof:"Toiture plate (dépression)", pRoofUp:"Toiture, zone en surpression",
+  hypNote:"Air extérieur 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, part convective 70 %. Feu au sol, au centre, panache non adossé. Cp d'exemple inspirés de l'EN 1991-1-4 (§ 7.2.2 tableau 7.1 pour h/d ≤ 0,25 ; § 7.2.3 tableau 7.2) : à remplacer par les valeurs du projet.",
+  simulation:"Simulation", play:"Lecture", pause:"Pause", reset:"Réinitialiser", speed:"Vitesse de simulation",
+  reverse:"Refoulement par un exutoire : l'air extérieur entre par le toit et brasse la fumée.",
+  ratioWarn:"Surface utile des prises d'air (Σ Ci·Ai = {i} m²) inférieure à celle des exutoires (Σ Cv·Av = {e} m²) : l'amenée d'air limite l'extraction.",
+  pathInfo:"Le trajet de l'air consomme {p} Pa, soit {f} % du tirage de la couche ({s} Pa) à cet instant.",
+  section:"Coupe du volume", lgSmoke:"couche chaude", lgAir:"air / débits", lgPerson:"hauteur des personnes", lgWind:"vent", lgWater:"sprinkleurs",
+  lgModel:"modèle complet", lgBern:"Bernoulli seul (K = 0)",
+  chartTitle:"Hauteur libre de fumée en fonction du temps", model:"Modèle, formules et limites",
+  ok:"VERT : ASET ≥ RSET", bad:"ROUGE : ASET < RSET",
+  okText:"La fumée reste au-dessus de la hauteur des personnes pendant toute l'évacuation.",
+  badText:"La fumée atteint la hauteur des personnes avant la fin de l'évacuation.",
+  bern:"Sans les pertes du trajet (Bernoulli seul), on trouverait ASET = {a} : {v}.", bernOpt:"résultat optimiste", bernSame:"même verdict",
+  notReached:"non atteint en {d} min", time:"Temps", min:"min",
+  rQ:"Puissance du feu", rZ:"Hauteur libre de fumée", rT:"Température de la couche", rP:"Débit du panache", rOut:"Extraction (exutoires)", rIn:"Air entrant (prises d'air)", rStack:"Tirage de la couche", rWind:"Pression dynamique ½ρ₀v²", rPath:"Perte du trajet", rRatio:"Σ Ci·Ai / Σ Cv·Av", rSpr:"Sprinkleurs",
+  sprOff:"absents", sprWait:"non activés", sprOn:"activés à {t}",
+  axT:"temps (min)", axZ:"hauteur libre (m)", persons:"personnes", sprinklers:"sprinkleurs",
+  exutoire:"exutoire", inlet:"prise d'air", wind:"vent", fire:"feu", path:"trajet",
+  pos_roof:"toiture (dépression)", pos_roofUp:"toiture (surpression)", pos_wind:"façade au vent", pos_lee:"façade sous le vent", pos_side:"façade latérale",
+  roomDesc:"Coupe du volume à t = {t} : couche de fumée jusqu'à {z} m du sol, extraction {o} m³/s, air entrant {i} m³/s.",
+  chartDesc:"Courbe de la hauteur libre de fumée ; personnes à {hp} m ; RSET {r} ; ASET {a} ; Bernoulli seul {b}."
+ },
+ nl:{
+  title:"Natuurlijke rook- en warmteafvoer: rookluiken, luchttoevoer, wind en sprinklers", subtitle:"Didactische tweezonesimulatie met drukverliezen op het traject van de lucht",
+  qnote:"Didactisch hulpmiddel / hulp bij controleberekening: het resultaat komt niet in een verslag zonder validatie van de tool (Q-6.2.9).",
+  qnote2:"Didactisch hulpmiddel / hulp bij controleberekening: het resultaat komt niet in een verslag zonder validatie van de tool (Q-6.2.9).",
+  scenarios:"Vooraf ingestelde scenario's (voorbeelden)", scGood:"Goed gedimensioneerd", scSmall:"Luchttoevoer te klein", scWind:"Ongunstige wind", scTiny:"Klein volume: Bernoulli optimistisch",
+  fireWind:"Brand en wind", lQ:"Brandvermogen", lGrowth:"Brandgroei", gNone:"Constant (volledig ontwikkeld)", gSlow:"t² traag (α = 0,0029 kW/s²)", gMedium:"t² gemiddeld (α = 0,0117 kW/s²)", gFast:"t² snel (α = 0,0469 kW/s²)",
+  hGrowth:"Bij t² groeit het vermogen en blijft het daarna constant op de gekozen waarde.",
+  lV:"Windsnelheid (referentie)", hV:"De wind komt van links op het schema. Druk op elke opening: Cp·½ρ₀v² volgens haar ligging.",
+  openings:"Openingen", exTitle:"Rookluiken (bovenaan)", inTitle:"Luchttoevoer (onderaan)", exAdd:"+ Rookluik toevoegen", inAdd:"+ Luchttoevoer toevoegen",
+  opArea:"Oppervlakte (m²)", opCv:"Cv", opCi:"Ci", opPos:"Ligging", opDel:"Verwijderen", exN:"Rookluik {n}", inN:"Luchttoevoer {n}",
+  exSum:"Σ Av = {a} m²; nuttige oppervlakte Σ Cv·Av = {e} m²", inSum:"Σ Ai = {a} m²; Σ Ci·Ai = {e} m²",
+  pathTitle:"Traject van de lucht tot de brandhaard", lK:"Verliescoëfficiënt van het traject K", hK:"0 = enkel Bernoulli (alleen de openingen remmen). Voorbeelden van grootteorde: open deur ≈ 1 à 2, deur + gang + bocht ≈ 4 à 8, rooster + kanaal ≈ 10 en meer.",
+  lAp:"Doorstroomsectie van het traject", hAp:"Kleinste doorsnede waarop K betrokken is (deur, gang, kanaal).",
+  sprTitle:"Sprinklers", lSpr:"Gesprinklerde ruimte", lSprT:"Activering: rooklaag op (°C)", lSprEta:"Warmte onttrokken aan de laag (%)", lSprCap:"Vermogen begrensd bij activering (beheerste brand)",
+  hSpr:"Een afgekoelde rooklaag trekt minder: het rookluik voert minder rook af, maar de brand groeit niet meer. Voorbeeldwaarden, geval per geval te verantwoorden.",
+  hyp:"Aannames (aanpasbaar)", lA:"Vloeroppervlakte (m²)", lH:"Hoogte van de ruimte (m)", lHp:"Hoogte van de personen (m)", lRset:"RSET, evacuatietijd (min)", lDur:"Gesimuleerde duur (min)", lChi:"Wandverliezen (% van convectief)",
+  cpTitle:"Winddrukcoëfficiënten Cp (voorbeelden)", pWind:"Gevel aan windzijde", pLee:"Gevel aan lijzijde", pSide:"Zijgevel", pRoof:"Plat dak (onderdruk)", pRoofUp:"Dak, zone met overdruk",
+  hypNote:"Buitenlucht 20 °C, ρ₀ = 1,2 kg/m³, cp = 1,0 kJ/kg·K, convectief aandeel 70 %. Brand op de vloer, in het midden, vrije pluim. Voorbeeldwaarden van Cp geïnspireerd op EN 1991-1-4 (§ 7.2.2 tabel 7.1 voor h/d ≤ 0,25; § 7.2.3 tabel 7.2): te vervangen door de projectwaarden.",
+  simulation:"Simulatie", play:"Afspelen", pause:"Pauze", reset:"Opnieuw", speed:"Simulatiesnelheid",
+  reverse:"Terugstroming door een rookluik: buitenlucht komt via het dak binnen en mengt de rook.",
+  ratioWarn:"Nuttige oppervlakte van de luchttoevoer (Σ Ci·Ai = {i} m²) kleiner dan die van de rookluiken (Σ Cv·Av = {e} m²): de luchttoevoer beperkt de afvoer.",
+  pathInfo:"Het traject van de lucht verbruikt {p} Pa, d.i. {f} % van de thermische trek van de rooklaag ({s} Pa) op dit ogenblik.",
+  section:"Doorsnede van de ruimte", lgSmoke:"warme laag", lgAir:"lucht / debieten", lgPerson:"hoogte van de personen", lgWind:"wind", lgWater:"sprinklers",
+  lgModel:"volledig model", lgBern:"enkel Bernoulli (K = 0)",
+  chartTitle:"Rookvrije hoogte in functie van de tijd", model:"Model, formules en beperkingen",
+  ok:"GROEN: ASET ≥ RSET", bad:"ROOD: ASET < RSET",
+  okText:"De rook blijft boven de hoogte van de personen tijdens de volledige evacuatie.",
+  badText:"De rook bereikt de hoogte van de personen voor het einde van de evacuatie.",
+  bern:"Zonder de verliezen van het traject (enkel Bernoulli) zou men ASET = {a} vinden: {v}.", bernOpt:"optimistisch resultaat", bernSame:"zelfde besluit",
+  notReached:"niet bereikt binnen {d} min", time:"Tijd", min:"min",
+  rQ:"Brandvermogen", rZ:"Rookvrije hoogte", rT:"Temperatuur van de rooklaag", rP:"Debiet van de pluim", rOut:"Afvoer (rookluiken)", rIn:"Toevoerlucht (luchttoevoer)", rStack:"Thermische trek van de rooklaag", rWind:"Stuwdruk ½ρ₀v²", rPath:"Verlies van het traject", rRatio:"Σ Ci·Ai / Σ Cv·Av", rSpr:"Sprinklers",
+  sprOff:"afwezig", sprWait:"niet geactiveerd", sprOn:"geactiveerd op {t}",
+  axT:"tijd (min)", axZ:"rookvrije hoogte (m)", persons:"personen", sprinklers:"sprinklers",
+  exutoire:"rookluik", inlet:"luchttoevoer", wind:"wind", fire:"brand", path:"traject",
+  pos_roof:"dak (onderdruk)", pos_roofUp:"dak (overdruk)", pos_wind:"gevel aan windzijde", pos_lee:"gevel aan lijzijde", pos_side:"zijgevel",
+  roomDesc:"Doorsnede op t = {t}: rooklaag tot {z} m boven de vloer, afvoer {o} m³/s, toevoerlucht {i} m³/s.",
+  chartDesc:"Curve van de rookvrije hoogte; personen op {hp} m; RSET {r}; ASET {a}; enkel Bernoulli {b}."
+ }
+};
+var LS_KEY="seco-outils-lang";
+var lang = "fr", qsLang=null;
+try { qsLang = new URLSearchParams(location.search).get("lang"); } catch(e){}
+if (qsLang==="nl"||qsLang==="fr") lang = qsLang;
+else {
+  var st=null; try { st = localStorage.getItem(LS_KEY); } catch(e){}
+  if (st==="nl"||st==="fr") lang=st;
+  else if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl";
+}
+function t(k, vars){ var s = (I18N[lang][k]!==undefined)?I18N[lang][k]:k; if(vars){ for(var p in vars) s = s.split("{"+p+"}").join(vars[p]); } return s; }
+function fmt(x, n){ if (Math.abs(x) < 0.5*Math.pow(10,-n)) x=0; return x.toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+function fmtTime(s){ var m=Math.floor(s/60), r=Math.round(s-60*m); if(r===60){m++;r=0;} return m+" min "+(r<10?"0":"")+r+" s"; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
+
+/* ---------- physics ---------- */
+var G=9.81, RHO0=1.2, T0=293.15, CP=1.0, CHI_C=0.7;
+var ALPHA={none:0, slow:0.00293, medium:0.01172, fast:0.0469};
+var EX_POS=["roof","roofUp","wind","lee","side"], IN_POS=["wind","lee","side"];
+
+function plume(Qc, z){
+  if (Qc<=0 || z<=0) return 0;
+  var L = 0.166*Math.pow(Qc,0.4);
+  if (z > L) return 0.071*Math.cbrt(Qc)*Math.pow(z,5/3) + 0.0018*Qc;
+  return 0.032*Math.pow(Qc,0.6)*z;
+}
+function sgnSqrt(x){ return x>=0 ? Math.sqrt(x) : -Math.sqrt(-x); }
+
+/* Openings network. y = inside pressure (Pa) just behind the inlets, floor level, relative to outside.
+   x = y - dp_path = inside pressure near the fire, floor level. Exhaust pressure difference = stack + x - p_w. */
+function vents(p, rs, d, K){
+  var stack = (RHO0-rs)*G*d;
+  var q = 0.5*RHO0*p.v*p.v;
+  var kp = (K>0 && p.Ap>0) ? K/(2*RHO0*p.Ap*p.Ap) : 0;
+  function f(y){
+    var mi=0, mis=[], mo=0, mos=[], i, o;
+    for (i=0;i<p.ins.length;i++){ o=p.ins[i]; var m=o.C*o.A*sgnSqrt(2*RHO0*(p.cp[o.pos]*q - y)); mis.push(m); mi+=m; }
+    var dpp = kp*mi*Math.abs(mi), x = y - dpp;
+    for (i=0;i<p.exs.length;i++){ o=p.exs[i]; var dpo=stack + x - p.cp[o.pos]*q; var mm=o.C*o.A*sgnSqrt(2*(dpo>0?rs:RHO0)*dpo); mos.push(mm); mo+=mm; }
+    return {mi:mi, mo:mo, mis:mis, mos:mos, x:x, y:y, dpp:dpp};
+  }
+  var lo=-3000, hi=3000, r;
+  for (var k=0;k<80;k++){ var y=(lo+hi)/2; r=f(y); if (r.mi-r.mo>0) lo=y; else hi=y; }
+  r=f((lo+hi)/2); r.stack=stack; r.q=q;
+  return r;
+}
+
+function simulate(p, Kover){
+  var K = (Kover===undefined)? p.K : Kover;
+  var dur = Math.max(p.dur*60, Math.ceil(p.rset*60)+120);
+  var A=p.A, H=p.H, Vmax=A*H;
+  var alpha = ALPHA[p.growth]||0;
+  var M=1e-6, V=1e-6/RHO0, T=T0, aset=null, out=[], tAct=null, Qcap=null;
+  for (var s=0;s<=dur;s++){
+    var Q = alpha>0 ? Math.min(p.Q, alpha*s*s) : p.Q;
+    if (tAct!==null && p.sprCap) Q = Math.min(Q, Qcap);
+    var Qc = CHI_C*Q;
+    var d = Math.min(V/A, H), zi = H-d;
+    var rs = RHO0*T0/T;
+    var mp = plume(Qc, zi);
+    var vr = vents(p, rs, d, K);
+    var moPos=0, mBack=0; for (var j=0;j<vr.mos.length;j++){ if (vr.mos[j]>0) moPos+=vr.mos[j]; else mBack-=vr.mos[j]; }
+    var mo = moPos;
+    if (M<1e-3){ mo=0; mBack=0; } else mo=Math.min(mo, M+mp);
+    out.push({t:s, zi:zi, T:T, Q:Q, mp:mp, mo:vr.mo, mi:vr.mi, mos:vr.mos, mis:vr.mis, moEff:mo, rs:rs, stack:vr.stack, q:vr.q, dpp:vr.dpp, spr:tAct!==null});
+    if (aset===null && zi<=p.hp+1e-9) aset=s;
+    var Qn = Qc*(1-p.chiw/100)*(tAct!==null ? (1-p.sprEta/100) : 1);
+    M += mp - mo + mBack;
+    V += (mp + mBack)/RHO0 + Qn/(CP*RHO0*T0) - mo*T/(RHO0*T0);
+    if (M<1e-6) M=1e-6;
+    if (V<1e-6/RHO0) V=1e-6/RHO0;
+    if (V>Vmax){ M -= (V-Vmax)*(M/V); V=Vmax; }
+    T = Math.min(Math.max(T0, RHO0*T0*V/M), 1473);
+    if (M<=1e-3) T=T0;
+    if (p.spr && tAct===null && (T-273.15)>=p.sprT){ tAct=s+1; Qcap=Q; }
+  }
+  return {rows:out, aset:aset, dur:dur, tAct:tAct};
+}
+
+/* ---------- state ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var ids = ["Q","growth","v","K","Ap","spr","sprT","sprEta","sprCap","A","H","hp","rset","dur","chiw","cpWind","cpLee","cpSide","cpRoof","cpRoofUp"];
+var BASE = {Q:2.5,growth:"none",v:0,K:0,Ap:6,spr:false,sprT:68,sprEta:50,sprCap:true,A:1000,H:6,hp:2,rset:8,dur:20,chiw:30,cpWind:0.7,cpLee:-0.3,cpSide:-0.5,cpRoof:-0.7,cpRoofUp:0.2};
+function mk(o){ var r={}, k; for(k in BASE) r[k]=BASE[k]; for(k in o) r[k]=o[k]; return r; }
+var SCEN = {
+  good:  mk({exs:[{A:2,C:0.6,pos:"roof"},{A:2,C:0.6,pos:"roof"}], ins:[{A:6,C:0.6,pos:"wind"}]}),
+  small: mk({exs:[{A:2,C:0.6,pos:"roof"},{A:2,C:0.6,pos:"roof"}], ins:[{A:1,C:0.6,pos:"wind"}]}),
+  wind:  mk({v:6, exs:[{A:2,C:0.6,pos:"wind"},{A:2,C:0.6,pos:"wind"}], ins:[{A:6,C:0.6,pos:"lee"}]}),
+  tiny:  mk({Q:0.5, A:150, H:3.5, hp:1.8, rset:3, dur:10, K:8, Ap:0.9, exs:[{A:2,C:0.6,pos:"roof"}], ins:[{A:2.5,C:0.6,pos:"wind"}]})
+};
+var exs=[], ins=[];
+var sim=null, simB=null, cur=0, playing=false, lastTs=null, params=null;
+
+function num(v, lo, hi){ v=parseFloat(String(v).replace(",",".")); if(!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function val(id, lo, hi){ return num($(id).value, lo, hi); }
+function readParams(){
+  var p = {Q:val("Q",0.1,10)*1000, growth:$("growth").value, v:val("v",0,15), K:val("K",0,20), Ap:val("Ap",0.2,20),
+    spr:$("spr").checked, sprT:val("sprT",40,200), sprEta:val("sprEta",0,90), sprCap:$("sprCap").checked,
+    A:val("A",20,20000), H:val("H",2.5,30), hp:val("hp",1,5), rset:val("rset",0.5,60), dur:val("dur",5,60), chiw:val("chiw",0,80),
+    cp:{wind:val("cpWind",-2,1.5), lee:val("cpLee",-2,1.5), side:val("cpSide",-2,1.5), roof:val("cpRoof",-2,1.5), roofUp:val("cpRoofUp",-2,1.5)}};
+  p.exs = exs.map(function(o){ return {A:num(o.A,0,100), C:num(o.C,0.1,1), pos:o.pos}; });
+  p.ins = ins.map(function(o){ return {A:num(o.A,0,100), C:num(o.C,0.1,1), pos:o.pos}; });
+  return p;
+}
+function sumEff(list){ var a=0,e=0; list.forEach(function(o){ a+=o.A; e+=o.A*o.C; }); return {a:a,e:e}; }
+function recompute(keepTime){
+  params = readParams();
+  if (params.hp >= params.H) params.hp = params.H-0.5;
+  sim = simulate(params);
+  simB = params.K>0 ? simulate(params, 0) : null;
+  if (!keepTime) cur=0;
+  cur = Math.min(cur, sim.dur);
+  updateOutputs(); drawChart(); render();
+}
+function updateOutputs(){
+  $("o-Q").textContent = fmt(params.Q/1000,1)+" MW";
+  $("o-v").textContent = fmt(params.v,1)+" m/s";
+  $("o-K").textContent = fmt(params.K,1);
+  $("o-Ap").textContent = fmt(params.Ap,1)+" m²";
+  var se=sumEff(params.exs), si=sumEff(params.ins);
+  $("exSum").textContent = t("exSum",{a:fmt(se.a,1), e:fmt(se.e,2)});
+  $("inSum").textContent = t("inSum",{a:fmt(si.a,1), e:fmt(si.e,2)});
+  var rw=$("ratioWarn"); rw.hidden = !(si.e < se.e-1e-9);
+  if (!rw.hidden) rw.textContent = t("ratioWarn",{i:fmt(si.e,2), e:fmt(se.e,2)});
+  ["sprT","sprEta","sprCap"].forEach(function(id){ $(id).disabled = !params.spr; });
+  $("exAdd").disabled = exs.length>=4; $("inAdd").disabled = ins.length>=4;
+}
+function markScenario(key){
+  document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scen===key?"true":"false"); });
+}
+function applyScenario(key){
+  var s=SCEN[key];
+  ids.forEach(function(k){ var e=$(k); if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; });
+  exs = s.exs.map(function(o){ return {A:o.A,C:o.C,pos:o.pos}; });
+  ins = s.ins.map(function(o){ return {A:o.A,C:o.C,pos:o.pos}; });
+  buildOps();
+  markScenario(key); setPlaying(false); recompute(false);
+}
+
+/* ---------- openings editor ---------- */
+function buildOps(){ buildList("exList", exs, EX_POS, "ex"); buildList("inList", ins, IN_POS, "in"); }
+function buildList(cid, list, posList, kind){
+  var c=$(cid); c.innerHTML="";
+  list.forEach(function(o, i){
+    var name = t(kind==="ex"?"exN":"inN",{n:i+1}), pre=kind+i;
+    var row=document.createElement("div"); row.className="op"; row.setAttribute("role","group"); row.setAttribute("aria-label",name);
+    row.innerHTML =
+      '<div><label for="'+pre+'a">'+esc(t("opArea"))+'</label><input type="number" id="'+pre+'a" min="0" max="100" step="0.1" value="'+o.A+'" aria-label="'+esc(name+" : "+t("opArea"))+'"></div>'+
+      '<div><label for="'+pre+'c">'+esc(t(kind==="ex"?"opCv":"opCi"))+'</label><input type="number" id="'+pre+'c" min="0.1" max="1" step="0.05" value="'+o.C+'" aria-label="'+esc(name+" : "+t(kind==="ex"?"opCv":"opCi"))+'"></div>'+
+      '<div class="pos"><label for="'+pre+'p">'+esc(t("opPos"))+'</label><select id="'+pre+'p" aria-label="'+esc(name+" : "+t("opPos"))+'">'+
+        posList.map(function(ps){ return '<option value="'+ps+'"'+(ps===o.pos?" selected":"")+'>'+esc(t("pos_"+ps))+'</option>'; }).join("")+'</select></div>'+
+      '<button type="button" aria-label="'+esc(t("opDel")+" : "+name)+'" title="'+esc(t("opDel"))+'">×</button>';
+    var ia=row.querySelector("#"+pre+"a"), ic=row.querySelector("#"+pre+"c"), ip=row.querySelector("#"+pre+"p"), bd=row.querySelector("button");
+    ia.addEventListener("input", function(){ o.A=ia.value; changed(); });
+    ic.addEventListener("input", function(){ o.C=ic.value; changed(); });
+    ip.addEventListener("change", function(){ o.pos=ip.value; changed(); });
+    bd.disabled = (kind==="ex" && list.length<=1);
+    bd.addEventListener("click", function(){ list.splice(i,1); buildOps(); changed(); var f=$(kind==="ex"?"exAdd":"inAdd"); if(f) f.focus(); });
+    c.appendChild(row);
+  });
+}
+function changed(){ markScenario(null); recompute(true); }
+
+/* ---------- SVG helpers ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for(var a in attrs) e.setAttribute(a, attrs[a]); if(text!==undefined) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ var d=svg.querySelector("desc"); while(svg.lastChild && svg.lastChild!==d) svg.removeChild(svg.lastChild); while(svg.firstChild && svg.firstChild!==d) svg.removeChild(svg.firstChild); }
+function arrow(g, x1,y1,x2,y2, w, color, cls){
+  var dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, hl=Math.max(10, w*2.2), hw=Math.max(7,w*1.6);
+  var bx=x2-ux*hl, by=y2-uy*hl;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,stroke:color,"stroke-width":w,"stroke-linecap":"butt","class":cls||""},g);
+  el("polygon",{points:[x2,y2, bx-uy*hw,by+ux*hw, bx+uy*hw,by-ux*hw].join(" "),fill:color},g);
+}
+function cssC(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+
+/* ---------- room section ---------- */
+function groups(list, flows, posList){
+  var g={}; posList.forEach(function(ps){ g[ps]={A:0,m:0,n:0}; });
+  list.forEach(function(o,i){ g[o.pos].A+=o.A; g[o.pos].m+=flows[i]||0; g[o.pos].n++; });
+  return g;
+}
+function render(){
+  var r = sim.rows[Math.min(sim.rows.length-1, Math.floor(cur))];
+  var p = params, svg=$("room"), C=cssC();
+  clearSvg(svg);
+  var X0=110, X1=560, Y0=70, Y1=350, sc=(Y1-Y0)/p.H;
+  el("line",{x1:20,y1:Y1,x2:640,y2:Y1,stroke:C("--wall"),"stroke-width":2},svg);
+  el("rect",{x:X0,y:Y0,width:X1-X0,height:Y1-Y0,fill:C("--room")},svg);
+  var zy = Y1 - r.zi*sc, heat = Math.min(1, (r.T-T0)/400);
+  if (zy>Y0+0.5){
+    el("rect",{x:X0,y:Y0,width:X1-X0,height:zy-Y0,fill:C("--smoke"),"fill-opacity":(0.35+0.45*heat).toFixed(2)},svg);
+    el("line",{x1:X0,y1:zy,x2:X1,y2:zy,stroke:C("--smoke"),"stroke-width":2},svg);
+  }
+  var fx=(X0+X1)/2+20, qn=Math.min(1,r.Q/6000);
+  if (r.zi>0.05){ var topW = 20+ r.zi*sc*0.35; el("polygon",{points:[fx-6,Y1-4, fx+6,Y1-4, fx+topW/2,zy, fx-topW/2,zy].join(" "),fill:C("--smoke"),"fill-opacity":"0.28"},svg); }
+  var fh = 10+30*Math.max(qn,0.15);
+  el("path",{d:"M"+(fx-14)+" "+Y1+" Q"+(fx-10)+" "+(Y1-fh*0.6)+" "+fx+" "+(Y1-fh)+" Q"+(fx+10)+" "+(Y1-fh*0.6)+" "+(fx+14)+" "+Y1+" Z",fill:C("--fire")},svg);
+  el("text",{x:fx,y:Y1+18,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("fire")+" "+fmt(r.Q/1000,2)+" MW");
+  // persons
+  var hy = Y1 - p.hp*sc;
+  el("line",{x1:X0,y1:hy,x2:X1,y2:hy,stroke:C("--person"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("text",{x:X1-6,y:hy-6,"text-anchor":"end","font-size":15,fill:C("--person")},svg,t("persons")+" "+fmt(p.hp,1)+" m");
+  var px=X0+175, ph=Math.min(1.8, p.hp)*sc;
+  el("circle",{cx:px,cy:Y1-ph+ph*0.09,r:ph*0.09,fill:C("--person")},svg);
+  el("rect",{x:px-ph*0.09,y:Y1-ph+ph*0.19,width:ph*0.18,height:ph*0.44,rx:3,fill:C("--person")},svg);
+  el("rect",{x:px-ph*0.08,y:Y1-ph*0.38,width:ph*0.07,height:ph*0.38,fill:C("--person")},svg);
+  el("rect",{x:px+ph*0.01,y:Y1-ph*0.38,width:ph*0.07,height:ph*0.38,fill:C("--person")},svg);
+  // walls
+  el("polyline",{points:[X0,Y1, X0,Y0, X1,Y0, X1,Y1].join(" "),fill:"none",stroke:C("--wall"),"stroke-width":5},svg);
+  var ge = groups(p.exs, r.mos, EX_POS), gi = groups(p.ins, r.mis, IN_POS);
+  function wFor(q){ return Math.min(16, 2+Math.abs(q)*0.9); }
+  function gap(x1,y1,x2,y2){ el("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:C("--bg"),"stroke-width":7},svg); }
+  function exQ(m){ return m>0 ? m/r.rs : m/RHO0; }
+  function inQ(m){ return m/RHO0; }
+  var totO=0, totI=0;
+  // roof exhausts
+  var roofSlots={roof:300, roofUp:450};
+  ["roof","roofUp"].forEach(function(ps){
+    var g=ge[ps]; if (!g.n) return;
+    var vX=roofSlots[ps], vW=Math.max(8, Math.min(110, Math.sqrt(g.A)*32));
+    gap(vX-vW/2,Y0,vX+vW/2,Y0);
+    el("line",{x1:vX-vW/2,y1:Y0,x2:vX-vW/2-9,y2:Y0-20,stroke:C("--wall"),"stroke-width":3},svg);
+    el("line",{x1:vX+vW/2,y1:Y0,x2:vX+vW/2+9,y2:Y0-20,stroke:C("--wall"),"stroke-width":3},svg);
+    el("text",{x:vX,y:Y0-44,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,t("exutoire")+" "+fmt(g.A,1)+" m² (Cp "+fmt(p.cp[ps],1)+")");
+    var qo=exQ(g.m); totO+=qo;
+    if (Math.abs(qo)>0.05){
+      var w=wFor(qo), col=qo>0?C("--smoke"):C("--air"), len=14+Math.min(16,Math.abs(qo)*1.5);
+      if (qo>0) arrow(svg, vX,Y0+26, vX,Y0-len, w, col, "flow"); else arrow(svg, vX,Y0-len, vX,Y0+26, w, col, "flow");
+      el("text",{x:vX+vW/2+12,y:Y0-6,"font-size":14,"font-weight":700,fill:col},svg,fmt(Math.abs(qo),1)+" m³/s "+(qo>0?"↑":"↓"));
+    }
+  });
+  // facade openings
+  function facade(g, isEx, ps, label){
+    if (!g.n) return 0;
+    var hpx = Math.max(6, Math.min(90, (g.A/8)*90));
+    var y1 = isEx ? Y0+6 : Y1-hpx, y2 = isEx ? Y0+6+hpx : Y1, ym=(y1+y2)/2;
+    var q = isEx ? exQ(g.m) : inQ(g.m);
+    var col = (isEx ? q>0 : q<0) ? C("--smoke") : C("--air");
+    var lab = label+" "+fmt(g.A,1)+" m²";
+    if (ps==="side"){
+      var bx = isEx ? X0+250 : X0+250;
+      el("rect",{x:bx-30,y:y1,width:60,height:y2-y1,fill:"none",stroke:C("--wall"),"stroke-width":2,"stroke-dasharray":"4 3"},svg);
+      el("text",{x:bx,y:isEx?y2+14:y1-6,"text-anchor":"middle","font-size":12,fill:C("--muted")},svg,lab+" ("+t("pos_side")+")");
+      if (Math.abs(q)>0.05) el("text",{x:bx,y:ym+5,"text-anchor":"middle","font-size":13,"font-weight":700,fill:col},svg,fmt(Math.abs(q),1)+" m³/s "+((isEx?q>0:q<0)?"⊙":"⊗"));
+      return q;
+    }
+    var left = ps==="wind", xw = left?X0:X1;
+    gap(xw,y1,xw,y2);
+    var lx = left ? X0-8 : X1+8, anc = left?"end":"start";
+    el("text",{x:lx,y:isEx?y2+16:y1-24,"text-anchor":anc,"font-size":13,fill:C("--muted")},svg,isEx?t("exutoire"):t("inlet"));
+    el("text",{x:lx,y:isEx?y2+31:y1-9,"text-anchor":anc,"font-size":13,fill:C("--muted")},svg,fmt(g.A,1)+" m²");
+    if (Math.abs(q)>0.05){
+      var w=wFor(q), inward = isEx ? q<0 : q>0, out=left?-1:1;
+      var xo = xw+out*62, xi = xw-out*40;
+      if (inward) arrow(svg, xo,ym, xi,ym, w, col, "flow"); else arrow(svg, xi,ym, xo,ym, w, col, "flow");
+      el("text",{x:left?X0+46:X1-46,y:ym-10,"text-anchor":left?"start":"end","font-size":14,"font-weight":700,fill:col},svg,fmt(Math.abs(q),1)+" m³/s");
+    }
+    return q;
+  }
+  ["wind","lee","side"].forEach(function(ps){ totO += facade(ge[ps], true, ps, t("exutoire")); totI += facade(gi[ps], false, ps, t("inlet")); });
+  // intermediate path losses
+  if (p.K>0){
+    var gx=X0+122, gy=Y1-62;
+    for (var k=0;k<6;k++) el("line",{x1:gx+k*7,y1:gy,x2:gx+k*7-5,y2:Y1-4,stroke:C("--wall"),"stroke-width":2.5},svg);
+    el("text",{x:X0,y:Y1+38,"text-anchor":"start","font-size":14,fill:C("--muted")},svg,t("path")+" (///) : K = "+fmt(p.K,1)+" ; Aₚ = "+fmt(p.Ap,1)+" m² ; Δp = "+fmt(r.dpp,1)+" Pa");
+  }
+  // sprinklers
+  if (p.spr){
+    for (var sx=X0+40; sx<X1-20; sx+=90){
+      el("polygon",{points:[sx-6,Y0+3, sx+6,Y0+3, sx,Y0+12].join(" "),fill:C("--water")},svg);
+      if (r.spr) for (var dd=-1; dd<=1; dd++) el("line",{x1:sx,y1:Y0+14,x2:sx+dd*14,y2:Y0+44,stroke:C("--water"),"stroke-width":2,"stroke-dasharray":"3 5","class":"flow"},svg);
+    }
+  }
+  // wind
+  if (p.v>0){
+    var nW = Math.max(1, Math.min(5, Math.round(p.v/3))), wc=C("--wind");
+    for (var kk=0;kk<nW;kk++){ var yy=34+kk*7; arrow(svg, 14+(kk%2)*10,yy, 96+(kk%2)*10,yy, 2, wc); }
+    el("text",{x:14,y:20,"font-size":14,fill:wc},svg,t("wind")+" "+fmt(p.v,1)+" m/s →");
+  }
+  el("text",{x:X1+10,y:Y0+60,"font-size":14,fill:C("--muted")},svg,"H = "+fmt(p.H,1)+" m");
+  el("text",{x:fx+30,y:Math.min(Y1-26,Math.max(Y0+16,zy+18)),"text-anchor":"start","font-size":15,"font-weight":700,fill:C("--ink")},svg,"z = "+fmt(r.zi,2)+" m");
+  $("roomDesc").textContent = t("roomDesc",{t:fmtTime(r.t), z:fmt(r.zi,2), o:fmt(totO,1), i:fmt(totI,1)});
+  var rev=false; for (var j=0;j<r.mos.length;j++) if (r.mos[j]<-0.05) rev=true;
+  $("reverse").hidden = !rev;
+  var pi=$("pathInfo"); pi.hidden = !(p.K>0 && r.stack>0.05);
+  if (!pi.hidden) pi.textContent = t("pathInfo",{p:fmt(r.dpp,1), f:fmt(100*r.dpp/r.stack,0), s:fmt(r.stack,1)});
+  var se=sumEff(p.exs), si=sumEff(p.ins);
+  var sprS = !p.spr ? t("sprOff") : (sim.tAct!==null && r.t>=sim.tAct ? t("sprOn",{t:fmtTime(sim.tAct)}) : t("sprWait"));
+  var ro=[
+    [t("time"), fmtTime(r.t)], [t("rQ"), fmt(r.Q/1000,2)+" MW"], [t("rZ"), fmt(r.zi,2)+" m"], [t("rT"), fmt(r.T-273.15,0)+" °C"],
+    [t("rP"), fmt(r.mp/r.rs,1)+" m³/s ("+fmt(r.mp,1)+" kg/s)"], [t("rOut"), fmt(totO,1)+" m³/s"], [t("rIn"), fmt(totI,1)+" m³/s"],
+    [t("rStack"), fmt(r.stack,1)+" Pa"], [t("rWind"), fmt(r.q,1)+" Pa"], [t("rPath"), fmt(r.dpp,1)+" Pa"],
+    [t("rRatio"), se.e>0? fmt(si.e/se.e,2) : "–"], [t("rSpr"), sprS]
+  ];
+  $("readouts").innerHTML = ro.map(function(x){ return '<div class="ro"><div class="k">'+esc(x[0])+'</div><div class="v">'+esc(x[1])+'</div></div>'; }).join("");
+  $("clock").textContent = fmtTime(r.t)+" / "+fmtTime(sim.dur);
+  drawCursor(r);
+  renderVerdict();
+}
+
+/* ---------- chart ---------- */
+var CH={x0:62,x1:545,y0:24,y1:276};
+function cx(s){ return CH.x0 + (s/sim.dur)*(CH.x1-CH.x0); }
+function cy(z){ return CH.y1 - (z/params.H)*(CH.y1-CH.y0); }
+function asetTxt(a){ return a===null ? t("notReached",{d:fmt(sim.dur/60,0)}) : fmt(a/60,1)+" min"; }
+function drawChart(){
+  var svg=$("chart"); clearSvg(svg);
+  var C=cssC(), p=params, durMin=sim.dur/60;
+  var stepM = durMin<=12?1:(durMin<=30?5:10);
+  for (var m=0;m<=durMin+1e-9;m+=stepM){
+    el("line",{x1:cx(m*60),y1:CH.y0,x2:cx(m*60),y2:CH.y1,stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:cx(m*60),y:CH.y1+16,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,String(m));
+  }
+  var stepZ = p.H<=8?1:(p.H<=16?2:5);
+  for (var z=0;z<=p.H+1e-9;z+=stepZ){
+    el("line",{x1:CH.x0,y1:cy(z),x2:CH.x1,y2:cy(z),stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:CH.x0-6,y:cy(z)+4,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,String(z));
+  }
+  el("text",{x:(CH.x0+CH.x1)/2,y:CH.y1+34,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("axT"));
+  el("text",{x:14,y:(CH.y0+CH.y1)/2,"text-anchor":"middle","font-size":15,fill:C("--muted"),transform:"rotate(-90 14 "+((CH.y0+CH.y1)/2)+")"},svg,t("axZ"));
+  el("line",{x1:CH.x0,y1:cy(p.hp),x2:CH.x1,y2:cy(p.hp),stroke:C("--person"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("text",{x:CH.x1-4,y:cy(p.hp)+16,"text-anchor":"end","font-size":14,fill:C("--person")},svg,t("persons")+" "+fmt(p.hp,1)+" m");
+  var rs=p.rset*60;
+  el("line",{x1:cx(rs),y1:CH.y0,x2:cx(rs),y2:CH.y1,stroke:C("--ink"),"stroke-width":2,"stroke-dasharray":"3 4"},svg);
+  el("text",{x:cx(rs)+4,y:CH.y0+12,"font-size":14,"font-weight":700,fill:C("--ink")},svg,"RSET "+fmt(p.rset,1)+" min");
+  if (sim.tAct!==null){
+    el("line",{x1:cx(sim.tAct),y1:CH.y0,x2:cx(sim.tAct),y2:CH.y1,stroke:C("--water"),"stroke-width":2,"stroke-dasharray":"2 3"},svg);
+    el("text",{x:cx(sim.tAct)+4,y:CH.y1-8,"font-size":13,fill:C("--water")},svg,t("sprinklers"));
+  }
+  if (simB){
+    var pb=[]; for (var b=0;b<simB.rows.length;b+=5) pb.push(cx(simB.rows[b].t).toFixed(1)+","+cy(simB.rows[b].zi).toFixed(1));
+    el("polyline",{points:pb.join(" "),fill:"none",stroke:C("--accent"),"stroke-width":2.5,"stroke-dasharray":"7 5"},svg);
+  }
+  var pts=[]; for (var i=0;i<sim.rows.length;i+=5) pts.push(cx(sim.rows[i].t).toFixed(1)+","+cy(sim.rows[i].zi).toFixed(1));
+  el("polyline",{points:pts.join(" "),fill:"none",stroke:C("--smoke"),"stroke-opacity":"0.3","stroke-width":2},svg);
+  if (sim.aset!==null){
+    var col = sim.aset < rs ? C("--bad") : C("--ok");
+    el("line",{x1:cx(sim.aset),y1:CH.y0,x2:cx(sim.aset),y2:CH.y1,stroke:col,"stroke-width":2},svg);
+    el("circle",{cx:cx(sim.aset),cy:cy(p.hp),r:5,fill:col},svg);
+    var near=Math.abs(cx(sim.aset)-cx(rs))<90 && sim.aset<rs;
+    el("text",{x:near?cx(sim.aset)-4:cx(sim.aset)+4,y:CH.y0+30,"text-anchor":near?"end":"start","font-size":14,"font-weight":700,fill:col},svg,"ASET "+fmt(sim.aset/60,1)+" min");
+  }
+  el("polyline",{id:"liveCurve",points:"",fill:"none",stroke:C("--smoke"),"stroke-width":3},svg);
+  el("circle",{id:"liveDot",r:5,fill:C("--smoke"),cx:CH.x0,cy:CH.y0},svg);
+  $("chartDesc").textContent = t("chartDesc",{hp:fmt(p.hp,1), r:fmt(p.rset,1)+" min", a:asetTxt(sim.aset), b: simB? asetTxt(simB.aset) : "–"});
+}
+function drawCursor(r){
+  var lc=$("liveCurve"), dot=$("liveDot"); if(!lc) return;
+  var pts=[], n=Math.floor(cur);
+  for (var i=0;i<=n;i+=3) pts.push(cx(sim.rows[i].t).toFixed(1)+","+cy(sim.rows[i].zi).toFixed(1));
+  pts.push(cx(r.t).toFixed(1)+","+cy(r.zi).toFixed(1));
+  lc.setAttribute("points", pts.join(" "));
+  dot.setAttribute("cx", cx(r.t)); dot.setAttribute("cy", cy(r.zi));
+}
+function isOk(s){ return s.aset===null || s.aset>=params.rset*60; }
+function renderVerdict(){
+  var ok = isOk(sim);
+  $("verdict").className="verdict "+(ok?"ok":"bad");
+  $("vTag").textContent = ok?t("ok"):t("bad");
+  $("vAset").textContent = asetTxt(sim.aset);
+  $("vRset").textContent = fmt(params.rset,1)+" min";
+  $("vText").textContent = ok?t("okText"):t("badText");
+  var vb=$("vBern");
+  if (simB){ var okB=isOk(simB); vb.hidden=false; vb.textContent=t("bern",{a:asetTxt(simB.aset), v:(okB && !ok)?t("bernOpt"):t("bernSame")}); }
+  else { vb.hidden=true; vb.textContent=""; }
+}
+
+/* ---------- playback ---------- */
+function setPlaying(on){ playing=on; lastTs=null; $("play").textContent = on?t("pause"):t("play"); if (on) requestAnimationFrame(tick); }
+function tick(ts){
+  if (!playing) return;
+  if (lastTs!==null){ cur += (ts-lastTs)/1000*parseFloat($("speed").value); }
+  lastTs=ts;
+  if (cur>=sim.dur){ cur=sim.dur; render(); setPlaying(false); return; }
+  render(); requestAnimationFrame(tick);
+}
+
+/* ---------- language ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.dataset.i18n); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.dataset.lang!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"); $("lang-nl").setAttribute("aria-pressed", lang==="nl");
+  document.title = lang==="nl" ? "Natuurlijke rookafvoer" : "Désenfumage naturel";
+  $("play").textContent = playing?t("pause"):t("play");
+  buildOps();
+  if (sim){ updateOutputs(); drawChart(); render(); }
+}
+function setLang(l){ lang=l; try{ localStorage.setItem(LS_KEY, l); }catch(e){} applyLang(); }
+
+/* ---------- wiring ---------- */
+$("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+$("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.dataset.scen); }); });
+ids.forEach(function(id){ var e=$(id); e.addEventListener((e.tagName==="SELECT"||e.type==="checkbox")?"change":"input", changed); });
+$("exAdd").addEventListener("click", function(){ if (exs.length<4){ exs.push({A:2,C:0.6,pos:"roof"}); buildOps(); changed(); } });
+$("inAdd").addEventListener("click", function(){ if (ins.length<4){ ins.push({A:2,C:0.6,pos:"wind"}); buildOps(); changed(); } });
+$("play").addEventListener("click", function(){ if (!playing && cur>=sim.dur) cur=0; setPlaying(!playing); });
+$("reset").addEventListener("click", function(){ setPlaying(false); cur=0; render(); });
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ drawChart(); render(); }); } catch(e){}
+
+/* test hook (read-only) */
+window.__desenfumage = { simulate:simulate, vents:vents, scenarios:SCEN, get sim(){ return sim; }, get simB(){ return simB; }, get params(){ return params; },
+  seek:function(s){ cur=Math.max(0,Math.min(sim.dur,s)); render(); } };
+
+applyLang();
+applyScenario("good");
+})();
+</script>
+</body>
+</html>

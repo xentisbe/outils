@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Section et protection</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5;
+  --room:#fbfbfc; --wall:#3c434d; --person:#7a3db8; --focus:#f2a900;
+  --cur:#d9480f; --phase:#8a4b16; --neutral:#1f63b8; --pe:#2f8f3a; --earth:#8a6d3b; --cu:#c27a3a; --ins:#9aa3ae;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+    --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+    --cur:#ff7a3d; --phase:#d9965a; --neutral:#6aa8f0; --pe:#6cd07a; --earth:#c9a86a; --cu:#e0a060; --ins:#5c646e;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+  --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+  --cur:#ff7a3d; --phase:#d9965a; --neutral:#6aa8f0; --pe:#6cd07a; --earth:#c9a86a; --cu:#e0a060; --ins:#5c646e;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:320px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}}
+.banner{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:10px;border:2px solid var(--bad);background:var(--bad-bg);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel h3{font-size:.92rem;margin:14px 0 8px;color:var(--muted)}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:38px}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
+select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:36px}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em;font-size:1.05rem}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.checks li{padding-left:26px;position:relative;font-variant-numeric:tabular-nums}
+.checks li::before{position:absolute;left:0;top:0;font-weight:800}
+.checks li.ok::before{content:"\2713";color:var(--ok)}
+.checks li.bad::before{content:"\2717";color:var(--bad)}
+.checks li.info::before{content:"i";color:var(--accent);left:6px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.disclaimer{font-weight:700;color:var(--bad)}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion: reduce){.flow{animation:none}}
+#schema text{font-size:17px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Section, protection et chute de tension</h1>
+    <p class="sub" data-i18n="subtitle">IB ≤ In &lt; Iz et chute de tension pour une canalisation BT</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+
+<main>
+  <p class="banner" role="note" data-i18n="qnote">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios préréglés</h2>
+      <div class="scen">
+        <button type="button" data-scen="good" data-i18n="scGood">Prises 2,5 mm², disjoncteur 16 A, 25 m</button>
+        <button type="button" data-scen="small" data-i18n="scSmall">1,5 mm² sous conduit, groupé, disjoncteur 20 A</button>
+        <button type="button" data-scen="long" data-i18n="scLong">Triphasé 50 A, 16 mm², 220 m : chute de tension</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Paramètres</h2>
+      <div class="field">
+        <label for="IB"><span data-i18n="lIB">Courant d'emploi IB</span><output for="IB" id="o-IB"></output></label>
+        <input type="range" id="IB" min="1" max="250" step="0.5" value="14">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="prot" data-i18n="lProt">Protection</label>
+          <select id="prot">
+            <option value="mcb" data-i18n="pMcb">Disjoncteur</option>
+            <option value="gG" data-i18n="pGG">Fusible gG</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="In" data-i18n="lIn">Calibre In (A)</label>
+          <select id="In"></select>
+        </div>
+      </div>
+      <h3 data-i18n="hCable">Canalisation</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="S" data-i18n="lS">S (mm²)</label>
+          <select id="S"></select>
+        </div>
+        <div class="field">
+          <label for="mat" data-i18n="lMat">Matériau</label>
+          <select id="mat">
+            <option value="cu" data-i18n="mCu">Cuivre</option>
+            <option value="al" data-i18n="mAl">Aluminium</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="ins" data-i18n="lIns">Isolant</label>
+          <select id="ins">
+            <option value="pvc">PVC (70 °C)</option>
+            <option value="xlpe">XLPE / EPR (90 °C)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="nc" data-i18n="lNc">Cond. chargés</label>
+          <select id="nc">
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pose" data-i18n="lPose">Mode de pose (simplifié)</label>
+        <select id="pose">
+          <option value="A1" data-i18n="poA1">Conduit dans paroi isolante</option>
+          <option value="B1" data-i18n="poB1">Conduit ou goulotte sur paroi</option>
+          <option value="C" data-i18n="poC">Câble fixé sur paroi (référence)</option>
+          <option value="E" data-i18n="poE">Câble à l'air libre, chemin de câbles perforé</option>
+          <option value="D" data-i18n="poD">Câble enterré sous fourreau</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ta"><span data-i18n="lTa">Température ambiante (ou du sol)</span><output for="ta" id="o-ta"></output></label>
+        <input type="range" id="ta" min="10" max="60" step="1" value="30">
+      </div>
+      <div class="field">
+        <label for="kg" data-i18n="lKg">Groupement (facteur d'exemple)</label>
+        <select id="kg">
+          <option value="1" data-i18n="g1">Seul : 1,00</option>
+          <option value="0.8" data-i18n="g2">2 circuits jointifs : 0,80</option>
+          <option value="0.7" data-i18n="g3">3 circuits jointifs : 0,70</option>
+          <option value="0.6" data-i18n="g5">4 à 5 circuits jointifs : 0,60</option>
+          <option value="0.5" data-i18n="g9">6 à 9 circuits jointifs : 0,50</option>
+        </select>
+      </div>
+      <h3 data-i18n="hDrop">Chute de tension</h3>
+      <div class="field">
+        <label for="L"><span data-i18n="lL">Longueur L</span><output for="L" id="o-L"></output></label>
+        <input type="range" id="L" min="1" max="400" step="1" value="25">
+      </div>
+      <div class="field">
+        <label for="cos"><span>cos φ</span><output for="cos" id="o-cos"></output></label>
+        <input type="range" id="cos" min="0.5" max="1" step="0.01" value="0.95">
+      </div>
+      <div class="field">
+        <label for="sys" data-i18n="lSys">Réseau</label>
+        <select id="sys">
+          <option value="mono" data-i18n="sMono">Monophasé 230 V</option>
+          <option value="tri" data-i18n="sTri">Triphasé 400 V (équilibré)</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="dUmax" data-i18n="ldU">Chute de tension admise (%), exemple</label><input type="number" id="dUmax" min="1" max="10" step="0.5" value="5"></div>
+          <div><label for="za" data-i18n="lza">Iz réf. : coefficient a (A)</label><input type="number" id="za" min="5" max="30" step="0.1" value="15.1"></div>
+          <div><label for="zb" data-i18n="lzb">Iz réf. : exposant b</label><input type="number" id="zb" min="0.5" max="0.8" step="0.005" value="0.625"></div>
+          <div><label for="kx" data-i18n="lkx">Facteur XLPE / PVC</label><input type="number" id="kx" min="1" max="1.5" step="0.01" value="1.25"></div>
+          <div><label for="kal" data-i18n="lkal">Facteur aluminium / cuivre</label><input type="number" id="kal" min="0.6" max="1" step="0.01" value="0.78"></div>
+          <div><label for="k3" data-i18n="lk3">Facteur 3 conducteurs chargés</label><input type="number" id="k3" min="0.7" max="1" step="0.01" value="0.88"></div>
+          <div><label for="rhoCu" data-i18n="lRhoCu">ρ cuivre à chaud (Ω·mm²/m)</label><input type="number" id="rhoCu" min="0.01" max="0.05" step="0.0005" value="0.0225"></div>
+          <div><label for="rhoAl" data-i18n="lRhoAl">ρ aluminium à chaud (Ω·mm²/m)</label><input type="number" id="rhoAl" min="0.02" max="0.08" step="0.0005" value="0.036"></div>
+          <div><label for="lam" data-i18n="lLam">Réactance linéique λ (mΩ/m)</label><input type="number" id="lam" min="0" max="0.2" step="0.01" value="0.08"></div>
+        </div>
+        <p class="note" data-i18n="hypNote">Toutes ces valeurs sont des exemples d'ordre de grandeur, pas des valeurs de la norme : pour un contre-calcul, remplacer Iz par la valeur du tableau applicable ou du fabricant. Facteurs de pose d'exemple : conduit dans paroi isolante 0,72 ; conduit sur paroi 0,89 ; fixé sur paroi 1,00 ; air libre 1,08 ; enterré 0,95.</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" class="sr" data-i18n="result">Résultat</h2>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <ul class="checks" id="vChecks"></ul>
+      </div>
+      <div class="readouts" id="readouts"></div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-sch">
+        <h2 id="h-sch" data-i18n="schema">Canalisation et échelle des courants</h2>
+        <svg id="schema" viewBox="0 0 660 340" role="img" aria-labelledby="schDesc"><desc id="schDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--accent)">IB</span>
+          <span style="color:var(--ink)">In</span>
+          <span style="color:var(--ok)">Iz</span>
+          <span style="color:var(--cur)" data-i18n="lgFlow">courant d'emploi</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Chute de tension en fonction de la longueur</h2>
+        <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+      </section>
+    </div>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Formules, hypothèses et références</h2>
+      <p class="disclaimer" data-i18n="disclaimer">Aide au contre-calcul : vérifier les clauses sur le texte en vigueur du RGIE avant tout usage en rapport.</p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Protection contre les surcharges</b> (RGIE Livre 1, 4.4.3.2) : <code>IB ≤ In &lt; Iz</code>, l'inégalité In &lt; Iz étant stricte.</li>
+          <li><b>Fusibles gG</b> (vérification complémentaire, principe de HD 60364-4-43, 433.1) : <code>I2 ≤ 1,45·Iz</code> avec I2 = courant conventionnel de fusion, pris ici à 1,6·In (In ≥ 16 A) ou 1,9·In (In &lt; 16 A). Pour un disjoncteur, I2 = 1,45·In et la condition découle de In &lt; Iz.</li>
+          <li><b>Iz (modèle simplifié d'exemple)</b> : <code>Iz = a·S^b · k_pose · k_isolant · k_matériau · k_3c · kθ · k_groupement</code>. a et b reproduisent l'ordre de grandeur d'un câble cuivre PVC, 2 conducteurs chargés, fixé sur paroi, à 30 °C. Ce n'est pas un tableau de la norme : ordre de grandeur seulement.</li>
+          <li><b>Correction de température</b> (loi physique d'échauffement) : <code>kθ = √((θmax − θa)/(θmax − θréf))</code>, θmax = 70 °C (PVC) ou 90 °C (XLPE), θréf = 30 °C (air) ou 20 °C (sol, pose enterrée).</li>
+          <li><b>Chute de tension</b> : <code>ΔU = b·IB·L·(ρ·cos φ/S + λ·sin φ)</code>, b = 2 en monophasé (référence 230 V), b = √3 en triphasé équilibré (référence 400 V) ; <code>ΔU % = 100·ΔU/U</code>. ρ à chaud = 1,25 × ρ à 20 °C. La limite admise (5 % par défaut) est une valeur d'exemple : appliquer la limite du texte applicable selon l'origine de l'alimentation et le type de circuit.</li>
+        </ul>
+        <p><b>Limites</b> : la protection contre les courts-circuits (contrainte thermique k²S²) n'est pas vérifiée ici ; les facteurs de pose, de groupement et de matériau sont des exemples ; harmoniques et neutre chargé ignorés. Les numéros de clause du RGIE Livre 1 sont à confirmer sur le texte en vigueur lors de la validation de l'outil.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Bescherming tegen overbelasting</b> (AREI Boek 1, 4.4.3.2): <code>IB ≤ In &lt; Iz</code>, waarbij de ongelijkheid In &lt; Iz strikt is.</li>
+          <li><b>gG-smeltveiligheden</b> (bijkomende controle, principe van HD 60364-4-43, 433.1): <code>I2 ≤ 1,45·Iz</code> met I2 = conventionele smeltstroom, hier 1,6·In (In ≥ 16 A) of 1,9·In (In &lt; 16 A). Voor een automaat is I2 = 1,45·In en volgt de voorwaarde uit In &lt; Iz.</li>
+          <li><b>Iz (vereenvoudigd voorbeeldmodel)</b>: <code>Iz = a·S^b · k_legging · k_isolatie · k_materiaal · k_3g · kθ · k_groepering</code>. a en b geven de grootteorde van een koperen PVC-kabel, 2 belaste geleiders, op een wand bevestigd, bij 30 °C. Dit is geen tabel uit de norm: enkel grootteorde.</li>
+          <li><b>Temperatuurcorrectie</b> (fysische opwarmingswet): <code>kθ = √((θmax − θa)/(θmax − θref))</code>, θmax = 70 °C (PVC) of 90 °C (XLPE), θref = 30 °C (lucht) of 20 °C (grond, ingegraven).</li>
+          <li><b>Spanningsval</b>: <code>ΔU = b·IB·L·(ρ·cos φ/S + λ·sin φ)</code>, b = 2 eenfasig (referentie 230 V), b = √3 driefasig evenwichtig (referentie 400 V); <code>ΔU % = 100·ΔU/U</code>. ρ warm = 1,25 × ρ bij 20 °C. De toegelaten grens (standaard 5 %) is een voorbeeldwaarde: de grens van de toepasselijke tekst gebruiken volgens de oorsprong van de voeding en het type kring.</li>
+        </ul>
+        <p><b>Beperkingen</b>: de bescherming tegen kortsluiting (thermische belasting k²S²) wordt hier niet gecontroleerd; legging-, groepering- en materiaalfactoren zijn voorbeelden; harmonischen en belaste nulgeleider genegeerd. De clausulenummers van AREI Boek 1 moeten bij de validatie van het hulpmiddel op de geldende tekst worden bevestigd.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+var I18N = {
+ fr:{
+  title:"Section, protection et chute de tension", subtitle:"IB ≤ In < Iz et chute de tension pour une canalisation BT",
+  qnote:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios préréglés", scGood:"Prises 2,5 mm², disjoncteur 16 A, 25 m", scSmall:"1,5 mm² sous conduit, groupé, disjoncteur 20 A", scLong:"Triphasé 50 A, 16 mm², 220 m : chute de tension",
+  controls:"Paramètres", lIB:"Courant d'emploi IB", lProt:"Protection", pMcb:"Disjoncteur", pGG:"Fusible gG", lIn:"Calibre In (A)",
+  hCable:"Canalisation", lS:"S (mm²)", lMat:"Matériau", mCu:"Cuivre", mAl:"Aluminium", lIns:"Isolant", lNc:"Cond. chargés",
+  lPose:"Mode de pose (simplifié)", poA1:"Conduit dans paroi isolante", poB1:"Conduit ou goulotte sur paroi", poC:"Câble fixé sur paroi (référence)", poE:"Câble à l'air libre, chemin de câbles perforé", poD:"Câble enterré sous fourreau",
+  lTa:"Température ambiante (ou du sol)", lKg:"Groupement (facteur d'exemple)", g1:"Seul : 1,00", g2:"2 circuits jointifs : 0,80", g3:"3 circuits jointifs : 0,70", g5:"4 à 5 circuits jointifs : 0,60", g9:"6 à 9 circuits jointifs : 0,50",
+  hDrop:"Chute de tension", lL:"Longueur L", lSys:"Réseau", sMono:"Monophasé 230 V", sTri:"Triphasé 400 V (équilibré)",
+  hyp:"Hypothèses (modifiables)", ldU:"Chute de tension admise (%), exemple", lza:"Iz réf. : coefficient a (A)", lzb:"Iz réf. : exposant b", lkx:"Facteur XLPE / PVC", lkal:"Facteur aluminium / cuivre", lk3:"Facteur 3 conducteurs chargés", lRhoCu:"ρ cuivre à chaud (Ω·mm²/m)", lRhoAl:"ρ aluminium à chaud (Ω·mm²/m)", lLam:"Réactance linéique λ (mΩ/m)",
+  hypNote:"Toutes ces valeurs sont des exemples d'ordre de grandeur, pas des valeurs de la norme : pour un contre-calcul, remplacer Iz par la valeur du tableau applicable ou du fabricant. Facteurs de pose d'exemple : conduit dans paroi isolante 0,72 ; conduit sur paroi 0,89 ; fixé sur paroi 1,00 ; air libre 1,08 ; enterré 0,95.",
+  result:"Résultat", schema:"Canalisation et échelle des courants", chartTitle:"Chute de tension en fonction de la longueur", lgFlow:"courant d'emploi",
+  model:"Formules, hypothèses et références", disclaimer:"Aide au contre-calcul : vérifier les clauses sur le texte en vigueur du RGIE avant tout usage en rapport.",
+  ok:"VERT : canalisation cohérente selon les critères calculés", bad:"ROUGE : au moins un critère n'est pas satisfait",
+  ck1:"IB = {ib} A {op} In = {in} A", ck2:"In = {in} A {op} Iz ≈ {iz} A (inégalité stricte)", ck3:"Fusible : I2 = {i2} A {op} 1,45·Iz = {liz} A",
+  ck3i:"Disjoncteur : I2 = 1,45·In, condition I2 ≤ 1,45·Iz couverte par In < Iz", ck4:"Chute de tension {du} % {op} {lim} %",
+  rIz:"Iz estimé", rIz0:"Iz de référence (a·S^b)", rK:"Facteur global", rKt:"kθ (température)", rUse:"Taux de charge IB/Iz", rDU:"Chute de tension", rDUV:"Chute de tension (V)", rLmax:"Longueur max. pour la chute admise",
+  prot:"protection", load:"charge", cut:"coupe transversale", axL:"longueur (m)", axDU:"chute de tension (%)", limit:"limite",
+  schDesc:"Canalisation {s} mm² ; IB {ib} A, In {in} A, Iz {iz} A ; chute de tension {du} % sur {l} m.",
+  chartDesc:"Chute de tension croissante avec la longueur ; limite {lim} % ; point actuel {l} m, {du} %."
+ },
+ nl:{
+  title:"Sectie, beveiliging en spanningsval", subtitle:"IB ≤ In < Iz en spanningsval voor een LS-leiding",
+  qnote:"Didactisch hulpmiddel / hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).",
+  scenarios:"Vooraf ingestelde scenario's", scGood:"Stopcontacten 2,5 mm², automaat 16 A, 25 m", scSmall:"1,5 mm² in buis, gegroepeerd, automaat 20 A", scLong:"Driefasig 50 A, 16 mm², 220 m: spanningsval",
+  controls:"Parameters", lIB:"Bedrijfsstroom IB", lProt:"Beveiliging", pMcb:"Automaat", pGG:"Smeltveiligheid gG", lIn:"Kaliber In (A)",
+  hCable:"Leiding", lS:"S (mm²)", lMat:"Materiaal", mCu:"Koper", mAl:"Aluminium", lIns:"Isolatie", lNc:"Belaste geleiders",
+  lPose:"Plaatsingswijze (vereenvoudigd)", poA1:"Buis in isolerende wand", poB1:"Buis of goot op wand", poC:"Kabel op wand bevestigd (referentie)", poE:"Kabel in vrije lucht, geperforeerde kabelgoot", poD:"Ingegraven kabel in buis",
+  lTa:"Omgevingstemperatuur (of van de grond)", lKg:"Groepering (voorbeeldfactor)", g1:"Alleen: 1,00", g2:"2 kringen tegen elkaar: 0,80", g3:"3 kringen tegen elkaar: 0,70", g5:"4 tot 5 kringen tegen elkaar: 0,60", g9:"6 tot 9 kringen tegen elkaar: 0,50",
+  hDrop:"Spanningsval", lL:"Lengte L", lSys:"Net", sMono:"Eenfasig 230 V", sTri:"Driefasig 400 V (evenwichtig)",
+  hyp:"Aannames (aanpasbaar)", ldU:"Toegelaten spanningsval (%), voorbeeld", lza:"Iz ref.: coëfficiënt a (A)", lzb:"Iz ref.: exponent b", lkx:"Factor XLPE / PVC", lkal:"Factor aluminium / koper", lk3:"Factor 3 belaste geleiders", lRhoCu:"ρ koper warm (Ω·mm²/m)", lRhoAl:"ρ aluminium warm (Ω·mm²/m)", lLam:"Lineaire reactantie λ (mΩ/m)",
+  hypNote:"Al deze waarden zijn voorbeelden van grootteorde, geen waarden uit de norm: voor een tegenberekening Iz vervangen door de waarde uit de toepasselijke tabel of van de fabrikant. Voorbeeldfactoren voor plaatsing: buis in isolerende wand 0,72; buis op wand 0,89; op wand bevestigd 1,00; vrije lucht 1,08; ingegraven 0,95.",
+  result:"Resultaat", schema:"Leiding en stroomschaal", chartTitle:"Spanningsval in functie van de lengte", lgFlow:"bedrijfsstroom",
+  model:"Formules, aannames en referenties", disclaimer:"Hulp bij tegenberekening: de clausules nakijken in de geldende tekst van het AREI vóór gebruik in een verslag.",
+  ok:"GROEN: leiding coherent volgens de berekende criteria", bad:"ROOD: minstens één criterium is niet voldaan",
+  ck1:"IB = {ib} A {op} In = {in} A", ck2:"In = {in} A {op} Iz ≈ {iz} A (strikte ongelijkheid)", ck3:"Smeltveiligheid: I2 = {i2} A {op} 1,45·Iz = {liz} A",
+  ck3i:"Automaat: I2 = 1,45·In, voorwaarde I2 ≤ 1,45·Iz gedekt door In < Iz", ck4:"Spanningsval {du} % {op} {lim} %",
+  rIz:"Geschatte Iz", rIz0:"Referentie-Iz (a·S^b)", rK:"Globale factor", rKt:"kθ (temperatuur)", rUse:"Belastingsgraad IB/Iz", rDU:"Spanningsval", rDUV:"Spanningsval (V)", rLmax:"Max. lengte voor toegelaten val",
+  prot:"beveiliging", load:"verbruiker", cut:"dwarsdoorsnede", axL:"lengte (m)", axDU:"spanningsval (%)", limit:"grens",
+  schDesc:"Leiding {s} mm²; IB {ib} A, In {in} A, Iz {iz} A; spanningsval {du} % over {l} m.",
+  chartDesc:"Spanningsval stijgend met de lengte; grens {lim} %; huidig punt {l} m, {du} %."
+ }
+};
+var LANG_KEY="seco-elec-lang", lang="fr";
+try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+try { var st = localStorage.getItem(LANG_KEY); if (st==="nl"||st==="fr") lang = st; } catch(e){}
+try { var qs = new URLSearchParams(location.search).get("lang"); if (qs==="nl"||qs==="fr") lang = qs; } catch(e){}
+function t(k, vars){ var s = (I18N[lang][k]!==undefined)?I18N[lang][k]:k; if(vars){ for(var p in vars) s = s.split("{"+p+"}").join(vars[p]); } return s; }
+function fmt(x, n){ return Number(x).toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+function fS(s){ return fmt(s, s<10&&s%1?1:0); }
+
+var SECTIONS=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+var RATINGS=[6,10,13,16,20,25,32,40,50,63,80,100,125,160,200,250];
+var KPOSE={A1:0.72, B1:0.89, C:1.0, E:1.08, D:0.95};
+
+/* ---------- calcul ---------- */
+function compute(p){
+  var Iz0 = p.za*Math.pow(p.S, p.zb);
+  var thMax = p.ins==="xlpe"?90:70, thRef = p.pose==="D"?20:30;
+  var kt = p.ta>=thMax ? 0 : Math.sqrt((thMax-p.ta)/(thMax-thRef));
+  var k = KPOSE[p.pose] * (p.ins==="xlpe"?p.kx:1) * (p.mat==="al"?p.kal:1) * (p.nc===3?p.k3:1) * kt * p.kg;
+  var Iz = Iz0*k;
+  var rho = p.mat==="al"?p.rhoAl:p.rhoCu, lam=p.lam/1000;
+  var sin = Math.sqrt(Math.max(0,1-p.cos*p.cos));
+  var b = p.sys==="tri"?Math.sqrt(3):2, U = p.sys==="tri"?400:230;
+  var perM = b*p.IB*(rho*p.cos/p.S + lam*sin);
+  var dU = perM*p.L, dUp = 100*dU/U;
+  var Lmax = perM>0 ? p.dUmax*U/100/perM : Infinity;
+  var I2 = p.prot==="gG" ? (p.In>=16?1.6:1.9)*p.In : 1.45*p.In;
+  var checks=[];
+  checks.push({ok:p.IB<=p.In, key:"ck1", v:{ib:fmt(p.IB,1), "in":p.In, op:p.IB<=p.In?"≤":">"}});
+  checks.push({ok:p.In<Iz, key:"ck2", v:{"in":p.In, iz:fmt(Iz,1), op:p.In<Iz?"<":"≥"}});
+  if (p.prot==="gG") checks.push({ok:I2<=1.45*Iz, key:"ck3", v:{i2:fmt(I2,1), liz:fmt(1.45*Iz,1), op:I2<=1.45*Iz?"≤":">"}});
+  else checks.push({info:true, key:"ck3i", v:{}});
+  checks.push({ok:dUp<=p.dUmax, key:"ck4", v:{du:fmt(dUp,2), lim:fmt(p.dUmax,1), op:dUp<=p.dUmax?"≤":">"}});
+  var ok = checks.every(function(c){ return c.info || c.ok; });
+  return {Iz0:Iz0, kt:kt, k:k, Iz:Iz, I2:I2, dU:dU, dUp:dUp, U:U, perM:perM, Lmax:Lmax, checks:checks, ok:ok};
+}
+
+/* ---------- état ---------- */
+var $ = function(id){ return document.getElementById(id); };
+function fillSelect(id, list){ $(id).innerHTML = list.map(function(v){ return '<option value="'+v+'">'+String(v).replace(".", ",")+'</option>'; }).join(""); }
+fillSelect("In", RATINGS); fillSelect("S", SECTIONS);
+var ids = ["IB","prot","In","S","mat","ins","nc","pose","ta","kg","L","cos","sys","dUmax","za","zb","kx","kal","k3","rhoCu","rhoAl","lam"];
+var BASE = {dUmax:5, za:15.1, zb:0.625, kx:1.25, kal:0.78, k3:0.88, rhoCu:0.0225, rhoAl:0.036, lam:0.08};
+function sc(o){ var r={}; for (var k in BASE) r[k]=BASE[k]; for (var j in o) r[j]=o[j]; return r; }
+var SCEN = {
+  good:  sc({IB:14, prot:"mcb", In:16, S:2.5, mat:"cu", ins:"pvc", nc:"2", pose:"C", ta:30, kg:"1", L:25, cos:0.95, sys:"mono"}),
+  small: sc({IB:18, prot:"mcb", In:20, S:1.5, mat:"cu", ins:"pvc", nc:"2", pose:"B1", ta:30, kg:"0.7", L:20, cos:0.95, sys:"mono"}),
+  long:  sc({IB:50, prot:"gG", In:63, S:16, mat:"cu", ins:"xlpe", nc:"3", pose:"E", ta:30, kg:"1", L:220, cos:0.85, sys:"tri"})
+};
+var params=null, res=null;
+function num(id, lo, hi){ var v=parseFloat($(id).value); if(!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function readParams(){
+  return {IB:num("IB",1,250), prot:$("prot").value, In:parseFloat($("In").value), S:parseFloat($("S").value), mat:$("mat").value, ins:$("ins").value,
+    nc:parseInt($("nc").value,10), pose:$("pose").value, ta:num("ta",10,60), kg:parseFloat($("kg").value), L:num("L",1,400), cos:num("cos",0.5,1), sys:$("sys").value,
+    dUmax:num("dUmax",1,10), za:num("za",5,30), zb:num("zb",0.5,0.8), kx:num("kx",1,1.5), kal:num("kal",0.6,1), k3:num("k3",0.7,1),
+    rhoCu:num("rhoCu",0.01,0.05), rhoAl:num("rhoAl",0.02,0.08), lam:num("lam",0,0.2)};
+}
+function recompute(){
+  params = readParams(); res = compute(params);
+  $("o-IB").textContent = fmt(params.IB,1)+" A";
+  $("o-ta").textContent = fmt(params.ta,0)+" °C";
+  $("o-L").textContent = fmt(params.L,0)+" m";
+  $("o-cos").textContent = fmt(params.cos,2);
+  renderVerdict(); drawSchema(); drawChart();
+}
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scen===key?"true":"false"); }); }
+function applyScenario(key){ var s=SCEN[key]; for (var k in s) $(k).value=s[k]; markScenario(key); recompute(); }
+function renderVerdict(){
+  $("verdict").className = "verdict "+(res.ok?"ok":"bad");
+  $("vTag").textContent = res.ok?t("ok"):t("bad");
+  $("vChecks").innerHTML = res.checks.map(function(c){ return '<li class="'+(c.info?"info":(c.ok?"ok":"bad"))+'">'+t(c.key,c.v)+'</li>'; }).join("");
+  var ro=[
+    [t("rIz"), fmt(res.Iz,1)+" A"], [t("rIz0"), fmt(res.Iz0,1)+" A"], [t("rK"), fmt(res.k,3)], [t("rKt"), fmt(res.kt,3)],
+    [t("rUse"), fmt(100*params.IB/res.Iz,0)+" %"], [t("rDU"), fmt(res.dUp,2)+" %"], [t("rDUV"), fmt(res.dU,1)+" V"], [t("rLmax"), isFinite(res.Lmax)?fmt(res.Lmax,0)+" m":"∞"]
+  ];
+  $("readouts").innerHTML = ro.map(function(x){ return '<div class="ro"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
+}
+
+/* ---------- SVG ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for(var a in attrs) e.setAttribute(a, attrs[a]); if(text!==undefined) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ Array.prototype.slice.call(svg.childNodes).forEach(function(n){ if(n.nodeName.toLowerCase()!=="desc") svg.removeChild(n); }); }
+function colors(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+function arrow(g, x1,y1,x2,y2, w, color, cls){
+  var dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, hl=Math.max(10, w*2.2), hw=Math.max(7,w*1.6);
+  var bx=x2-ux*hl, by=y2-uy*hl;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,stroke:color,"stroke-width":w,"class":cls||""},g);
+  el("polygon",{points:[x2,y2, bx-uy*hw,by+ux*hw, bx+uy*hw,by-ux*hw].join(" "),fill:color},g);
+}
+function mix(a, b, f){ // hex colours
+  function h(c){ c=c.replace("#",""); return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]; }
+  try { var x=h(a), y=h(b); return "rgb("+[0,1,2].map(function(i){ return Math.round(x[i]+(y[i]-x[i])*f); }).join(",")+")"; } catch(e){ return a; }
+}
+
+function drawSchema(){
+  var svg=$("schema"), C=colors(); clearSvg(svg);
+  // ligne : protection -> câble -> charge
+  var Y=70;
+  el("rect",{x:20,y:Y-28,width:90,height:56,rx:6,fill:C("--panel"),stroke:C("--wall"),"stroke-width":3},svg);
+  el("text",{x:65,y:Y+6,"text-anchor":"middle","font-size":16,"font-weight":700,fill:C("--ink")},svg,(params.prot==="gG"?"gG ":"")+params.In+" A");
+  el("text",{x:65,y:Y-36,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,t("prot"));
+  var load=Math.min(1.4, params.IB/res.Iz);
+  var cabCol = mix(C("--ok"), C("--bad"), Math.min(1, Math.max(0, (load-0.6)/0.4)));
+  var cw = 6+Math.sqrt(params.S)*2.2;
+  el("line",{x1:110,y1:Y,x2:540,y2:Y,stroke:cabCol,"stroke-width":cw,"stroke-linecap":"round","stroke-opacity":"0.55"},svg);
+  var nA = Math.max(1, Math.min(4, Math.round(params.IB/20)+1));
+  for (var i=0;i<nA;i++){ var x0=140+i*(380/nA); arrow(svg, x0, Y, x0+60, Y, 3, C("--cur"), "flow"); }
+  el("rect",{x:540,y:Y-28,width:100,height:56,rx:6,fill:C("--panel"),stroke:C("--wall"),"stroke-width":3},svg);
+  el("text",{x:590,y:Y+6,"text-anchor":"middle","font-size":15,fill:C("--ink")},svg,t("load"));
+  el("text",{x:325,y:Y-cw/2-10,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--ink")},svg,"L = "+fmt(params.L,0)+" m · ΔU = "+fmt(res.dUp,2)+" %");
+  el("text",{x:325,y:Y+cw/2+20,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,"IB = "+fmt(params.IB,1)+" A");
+  // coupe transversale
+  var cx0=120, cy0=215, R=40+Math.sqrt(params.S)*2.6;
+  R=Math.min(R, 70);
+  el("text",{x:cx0,y:cy0-R-12,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,t("cut"));
+  el("circle",{cx:cx0,cy:cy0,r:R,fill:C("--ins"),"fill-opacity":"0.35",stroke:C("--wall"),"stroke-width":2},svg);
+  var n = params.nc+1, rc = R*0.36, ring = R*0.48;
+  var cols=[C("--phase"),C("--neutral"),C("--wall"),C("--pe")];
+  if (params.nc===2) cols=[C("--phase"),C("--neutral"),C("--pe")];
+  for (var j=0;j<n;j++){
+    var a = -Math.PI/2 + j*2*Math.PI/n, x=cx0+ring*Math.cos(a), y=cy0+ring*Math.sin(a);
+    el("circle",{cx:x,cy:y,r:rc,fill:cols[j],"fill-opacity":"0.9"},svg);
+    var isPE = j===n-1;
+    el("circle",{cx:x,cy:y,r:rc*0.62,fill:isPE?C("--ins"):(params.mat==="al"?"#b8bec6":C("--cu")),"fill-opacity":isPE?"0.6":"1"},svg);
+  }
+  el("text",{x:cx0,y:cy0+R+22,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--ink")},svg,fS(params.S)+" mm² "+(params.mat==="al"?"Al":"Cu")+" · "+(params.ins==="xlpe"?"XLPE":"PVC"));
+  // échelle des courants
+  var X0=280, X1=625, YS=215;
+  var mx = Math.max(params.IB, params.In, res.Iz, params.prot==="gG"?res.I2/1.45:0)*1.25;
+  function sx(v){ return X0+(v/mx)*(X1-X0); }
+  el("rect",{x:X0,y:YS-10,width:sx(res.Iz)-X0,height:20,fill:C("--ok-bg"),stroke:C("--ok"),"stroke-width":1},svg);
+  el("rect",{x:sx(res.Iz),y:YS-10,width:X1-sx(res.Iz),height:20,fill:C("--bad-bg"),stroke:C("--bad"),"stroke-width":1},svg);
+  el("line",{x1:X0,y1:YS+10,x2:X1,y2:YS+10,stroke:C("--muted"),"stroke-width":1},svg);
+  var step = mx>200?50:(mx>80?20:(mx>30?10:5));
+  for (var v=0; v<=mx; v+=step){ el("line",{x1:sx(v),y1:YS+10,x2:sx(v),y2:YS+16,stroke:C("--muted")},svg); el("text",{x:sx(v),y:YS+30,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,String(v)); }
+  function mark(v, label, col, up, row){
+    el("line",{x1:sx(v),y1:YS-22,x2:sx(v),y2:YS+12,stroke:col,"stroke-width":3},svg);
+    var yy = up ? YS-30-row*18 : YS+52+row*18;
+    el("text",{x:sx(v),y:yy,"text-anchor":"middle","font-size":14,"font-weight":700,fill:col},svg,label);
+  }
+  mark(params.IB, "IB "+fmt(params.IB,1), C("--accent"), true, 0);
+  mark(params.In, "In "+params.In, C("--ink"), true, Math.abs(sx(params.In)-sx(params.IB))<60?1:0);
+  mark(res.Iz, "Iz "+fmt(res.Iz,1), C("--ok"), false, 0);
+  el("text",{x:X1,y:YS+30,"text-anchor":"start","font-size":14,fill:C("--muted")},svg," A");
+  var okRow = res.checks[0].ok && res.checks[1].ok;
+  el("text",{x:(X0+X1)/2,y:YS+92,"text-anchor":"middle","font-size":16,"font-weight":800,fill:okRow?C("--ok"):C("--bad")},svg,"IB "+(res.checks[0].ok?"≤":">")+" In "+(res.checks[1].ok?"<":"≥")+" Iz");
+  $("schDesc").textContent = t("schDesc",{s:fS(params.S), ib:fmt(params.IB,1), "in":params.In, iz:fmt(res.Iz,1), du:fmt(res.dUp,2), l:fmt(params.L,0)});
+}
+
+var CH={x0:62,x1:545,y0:24,y1:276};
+function drawChart(){
+  var svg=$("chart"), C=colors(); clearSvg(svg);
+  var xMax=Math.min(400, Math.max(20, Math.ceil(Math.max(params.L, isFinite(res.Lmax)?res.Lmax:0)*1.3/20)*20)), yMax=Math.max(10, Math.ceil(Math.max(params.dUmax*1.6, res.dUp*1.15)/2)*2);
+  yMax=Math.min(yMax, 30);
+  function cx(l){ return CH.x0+(l/xMax)*(CH.x1-CH.x0); }
+  function cy(u){ return CH.y1-(Math.min(u,yMax)/yMax)*(CH.y1-CH.y0); }
+  el("rect",{x:CH.x0,y:CH.y0,width:CH.x1-CH.x0,height:cy(params.dUmax)-CH.y0,fill:C("--bad-bg")},svg);
+  el("rect",{x:CH.x0,y:cy(params.dUmax),width:CH.x1-CH.x0,height:CH.y1-cy(params.dUmax),fill:C("--ok-bg")},svg);
+  var stL = xMax<=60?10:(xMax<=200?20:50); for (var l=0;l<=xMax;l+=stL){ el("line",{x1:cx(l),y1:CH.y0,x2:cx(l),y2:CH.y1,stroke:C("--line")},svg); el("text",{x:cx(l),y:CH.y1+16,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,String(l)); }
+  var st = yMax<=10?1:(yMax<=20?2:5);
+  for (var u=0;u<=yMax+1e-9;u+=st){ el("line",{x1:CH.x0,y1:cy(u),x2:CH.x1,y2:cy(u),stroke:C("--line")},svg); el("text",{x:CH.x0-6,y:cy(u)+4,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,String(u)); }
+  el("text",{x:(CH.x0+CH.x1)/2,y:CH.y1+36,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("axL"));
+  el("text",{x:14,y:(CH.y0+CH.y1)/2,"text-anchor":"middle","font-size":15,fill:C("--muted"),transform:"rotate(-90 14 "+((CH.y0+CH.y1)/2)+")"},svg,t("axDU"));
+  el("line",{x1:CH.x0,y1:cy(params.dUmax),x2:CH.x1,y2:cy(params.dUmax),stroke:C("--bad"),"stroke-width":2},svg);
+  el("text",{x:CH.x1-4,y:cy(params.dUmax)-6,"text-anchor":"end","font-size":14,"font-weight":700,fill:C("--bad")},svg,t("limit")+" "+fmt(params.dUmax,1)+" %");
+  var pPerc = 100*res.perM/res.U;
+  var lEnd = Math.min(xMax, pPerc>0 ? yMax/pPerc : xMax);
+  el("line",{x1:cx(0),y1:cy(0),x2:cx(lEnd),y2:cy(lEnd*pPerc),stroke:C("--cur"),"stroke-width":3},svg);
+  if (isFinite(res.Lmax) && res.Lmax<=xMax){
+    el("line",{x1:cx(res.Lmax),y1:CH.y0,x2:cx(res.Lmax),y2:CH.y1,stroke:C("--ink"),"stroke-width":2,"stroke-dasharray":"3 4"},svg);
+    var nr = cx(res.Lmax)>CH.x1-110;
+    el("text",{x:nr?cx(res.Lmax)-4:cx(res.Lmax)+4,y:CH.y0+14,"text-anchor":nr?"end":"start","font-size":14,"font-weight":700,fill:C("--ink")},svg,"Lmax "+fmt(res.Lmax,0)+" m");
+  }
+  var col = res.dUp<=params.dUmax?C("--ok"):C("--bad");
+  el("circle",{cx:cx(params.L),cy:cy(res.dUp),r:7,fill:col,stroke:C("--panel"),"stroke-width":2},svg);
+  var right = cx(params.L)>CH.x1-100;
+  el("text",{x:cx(params.L)+(right?-10:10),y:Math.max(CH.y0+30,cy(res.dUp)-10),"text-anchor":right?"end":"start","font-size":14,"font-weight":700,fill:col},svg,fmt(res.dUp,2)+" %"+(res.dUp>yMax?" ↑":""));
+  $("chartDesc").textContent = t("chartDesc",{lim:fmt(params.dUmax,1), l:fmt(params.L,0), du:fmt(res.dUp,2)});
+}
+
+/* ---------- langue ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.dataset.i18n); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.dataset.lang!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"); $("lang-nl").setAttribute("aria-pressed", lang==="nl");
+  document.title = lang==="nl" ? "Sectie en beveiliging" : "Section et protection";
+  if (params) recompute();
+}
+function setLang(l){ lang=l; try{ localStorage.setItem(LANG_KEY, l); }catch(e){} applyLang(); }
+
+$("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+$("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.dataset.scen); }); });
+ids.forEach(function(id){ var e=$(id); e.addEventListener((e.tagName==="SELECT")?"change":"input", function(){ markScenario(null); recompute(); }); });
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recompute); } catch(e){}
+
+window.__elec = { compute:compute, scenarios:SCEN, applyScenario:applyScenario, get res(){ return res; }, get params(){ return params; } };
+
+applyLang();
+applyScenario("good");
+})();
+</script>
+</body>
+</html>

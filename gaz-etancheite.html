@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Étanchéité gaz : débit de fuite équivalent</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --smoke:#5b4a3f; --air:#1f7ab8; --fire:#d9480f; --wind:#6b7380;
+  --gas:#b86e00; --water:#1f7ab8; --glow:#d9a400; --pipe:#7a828c;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5; --warn:#9a5b00; --warn-bg:#fff3dc;
+  --room:#fbfbfc; --wall:#3c434d; --person:#7a3db8;
+  --focus:#f2a900;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
+    --gas:#f2b84b; --water:#5fb4ef; --glow:#ffd84d; --pipe:#9aa3ae;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+    --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
+  --gas:#f2b84b; --water:#5fb4ef; --glow:#ffd84d; --pipe:#9aa3ae;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+  --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.banner{margin:0;padding:8px 20px;background:var(--bad-bg);border-bottom:1px solid var(--line);font-size:.9rem;font-weight:700;color:var(--ink);border-left:5px solid var(--bad)}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:340px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}header,.banner{padding-left:16px;padding-right:16px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel h3{font-size:.92rem;margin:12px 0 6px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:40px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field[hidden],.hyp>div[hidden],[data-show][hidden]{display:none}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
+select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.field input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;margin:0 0 10px;font-weight:600}
+.check input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent);margin:0}
+.rowgrid{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:6px 8px;align-items:end;margin-bottom:8px}
+.rowgrid label{font-size:.82rem;font-weight:600;display:block}
+.rowgrid input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input,.hyp select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+details summary{cursor:pointer;font-weight:700;min-height:28px}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px;margin-top:12px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)} .verdict.warn .tag{color:var(--warn)}
+.verdict .big{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.verdict ul{margin:2px 0 0;padding-left:20px;font-size:.9rem}
+.verdict ul:empty{display:none}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.warn{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--warn-bg);color:var(--ink);border-left:4px solid var(--warn);font-size:.9rem}
+.warn[hidden]{display:none}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code,.calc code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.disclaimer{font-weight:700;color:var(--bad)}
+.tablewrap{overflow-x:auto}
+table.calc{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+table.calc th,table.calc td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.calc th{color:var(--muted);font-weight:600;width:42%}
+table.calc td.ok{color:var(--ok);font-weight:700} table.calc td.bad{color:var(--bad);font-weight:700}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.bubble{animation:rise 1.6s ease-in infinite}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-26px);opacity:0}}
+@media (prefers-reduced-motion: reduce){.flow,.pulse,.bubble{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Étanchéité gaz : débit de fuite équivalent</h1>
+    <p class="sub" data-i18n="subtitle">Volume de l'installation, chute de pression lue et verdict selon les critères du référentiel</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+<p class="banner" role="note" data-i18n="banner">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+
+<main>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios d'exemple</h2>
+      <div class="scen">
+        <button type="button" data-scen="newOk" data-i18n="scNewOk">Installation neuve, essai concluant</button>
+        <button type="button" data-scen="serviceSmall" data-i18n="scServiceSmall">En service : petite fuite au manomètre</button>
+        <button type="button" data-scen="serviceBig" data-i18n="scServiceBig">En service : débitmètre au-delà du repère d'urgence</button>
+      </div>
+      <p class="note" data-i18n="scenNote">Valeurs d'exemple.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Paramètres</h2>
+      <div class="field">
+        <label for="ctx" data-i18n="lCtx">Situation</label>
+        <select id="ctx">
+          <option value="neuf" data-i18n="ctxNew">Installation neuve ou extension (air ou azote)</option>
+          <option value="service" data-i18n="ctxService">Installation en service (pression de service)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="method" data-i18n="lMethod">Méthode</label>
+        <select id="method">
+          <option value="mano" data-i18n="mMano">Manomètre (chute de pression)</option>
+          <option value="debit" data-i18n="mDebit">Débitmètre de fuite (l/h lus)</option>
+        </select>
+      </div>
+      <h3 data-i18n="hPipes">Tuyauteries (contenance)</h3>
+      <div class="rowgrid">
+        <div><label for="p1t" data-i18n="lSeg1">Tronçon 1</label><select id="p1t"></select></div>
+        <div><label for="p1l" data-i18n="lLen">Longueur (m)</label><input type="number" id="p1l" min="0" max="500" step="0.5"></div>
+        <div><label for="p2t" data-i18n="lSeg2">Tronçon 2</label><select id="p2t"></select></div>
+        <div><label for="p2l" data-i18n="lLen2">Longueur (m)</label><input type="number" id="p2l" min="0" max="500" step="0.5"></div>
+        <div><label for="p3t" data-i18n="lSeg3">Tronçon 3</label><select id="p3t"></select></div>
+        <div><label for="p3l" data-i18n="lLen3">Longueur (m)</label><input type="number" id="p3l" min="0" max="500" step="0.5"></div>
+      </div>
+      <div class="field" id="f-p">
+        <label for="p"><span data-i18n="lP">Pression d'essai</span><output for="p" id="o-p"></output></label>
+        <input type="range" id="p" min="10" max="200" step="1">
+        <div class="hint" data-i18n="hP">Neuf : 150 mbar. En service : pression de service (gaz naturel BP ≈ 21 mbar, propane 37 mbar).</div>
+      </div>
+      <div class="field" id="f-dp">
+        <label for="dp"><span data-i18n="lDp">Chute de pression lue</span><output for="dp" id="o-dp"></output></label>
+        <input type="range" id="dp" min="-3" max="15" step="0.1">
+        <div class="hint" data-i18n="hDp">Pression après stabilisation moins pression en fin d'observation. Négatif = la pression monte.</div>
+      </div>
+      <div class="field" id="f-qlu">
+        <label for="qlu"><span data-i18n="lQlu">Débit de fuite lu au débitmètre</span><output for="qlu" id="o-qlu"></output></label>
+        <input type="range" id="qlu" min="0" max="30" step="0.1">
+      </div>
+      <div class="field">
+        <label for="tobs"><span data-i18n="lTobs">Durée d'observation</span><output for="tobs" id="o-tobs"></output></label>
+        <input type="range" id="tobs" min="5" max="60" step="1">
+      </div>
+      <label class="check"><input type="checkbox" id="trend"><span data-i18n="lTrend">La pression baisse encore d'une lecture à l'autre</span></label>
+      <label class="check"><input type="checkbox" id="bubble"><span data-i18n="lBubble">Bulle au badigeonnage</span></label>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="vadd" data-i18n="lVadd">Volume additionnel : compteur, appareils (l)</label><input type="number" id="vadd" min="0" max="500" step="0.5"></div>
+          <div><label for="tstab" data-i18n="lTstab">Stabilisation avant lecture (min)</label><input type="number" id="tstab" min="0" max="60" step="1"></div>
+          <div><label for="exa" data-i18n="lExa">Exactitude déclarée du manomètre (mbar)</label><input type="number" id="exa" min="0.05" max="10" step="0.05"></div>
+          <div><label for="resd" data-i18n="lResd">Résolution du débitmètre de fuite (l/h)</label><input type="number" id="resd" min="0.01" max="5" step="0.01"></div>
+          <div><label for="dT" data-i18n="lDT">Variation de température pendant l'observation (°C)</label><input type="number" id="dT" min="-10" max="10" step="0.1"></div>
+          <div><label for="patm" data-i18n="lPatm">Pression atmosphérique (mbar)</label><input type="number" id="patm" min="900" max="1100" step="1"></div>
+        </div>
+        <p class="note" data-i18n="hypNote"></p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" class="sr" data-i18n="result">Résultat</h2>
+      <div class="toolbar">
+        <button type="button" id="play" class="primary">Lecture</button>
+        <button type="button" id="reset" data-i18n="reset">Réinitialiser</button>
+        <span class="note" id="clock" aria-live="off"></span>
+      </div>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <div class="big" id="vMain"></div>
+        <div class="note" id="vText"></div>
+        <ul id="vList"></ul>
+      </div>
+      <div class="warn" id="warn" hidden></div>
+      <div class="readouts" id="readouts"></div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-schema">
+        <h2 id="h-schema" data-i18n="schemaTitle">Schéma</h2>
+        <svg id="schema" viewBox="0 0 660 380" role="img" aria-labelledby="schemaDesc"><desc id="schemaDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--pipe)" data-i18n="lgPipe">tuyauterie (épaisseur selon le diamètre)</span>
+          <span style="color:var(--gas)" data-i18n="lgGas">fuite</span>
+          <span style="color:var(--bad)" data-i18n="lgValve">robinet de sectionnement fermé</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Graphique</h2>
+        <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--accent)" data-i18n="clMeas">pression lue</span>
+          <span style="color:var(--ok)" data-i18n="clTol">seuil de détection</span>
+          <span style="color:var(--bad)" data-i18n="clUrg">repère d'urgence (en service)</span>
+          <span style="color:var(--fire)" data-i18n="clTherm">effet de la température seule</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="h-calc">
+      <h2 id="h-calc" data-i18n="calcTitle">Détail du calcul</h2>
+      <div class="tablewrap"><table class="calc" id="calc"></table></div>
+    </section>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Modèle, formules et limites</h2>
+      <p class="disclaimer" data-i18n="banner"></p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Volume intérieur</b> : <code>V = Σ L × contenance + V_add</code>. Contenances par mètre calculées sur les diamètres intérieurs usuels (tableau de la fiche I-0502), par exemple cuivre 22 × 1 : 0,31 l/m ; acier DN 25 : 0,58 l/m.</li>
+          <li><b>Débit de fuite équivalent</b> (loi de Boyle-Mariotte, température constante) : une chute Δp en t minutes correspond à un volume de gaz ramené à la pression atmosphérique <code>ΔV = V × Δp / p_atm</code> ; <code>Q = ΔV / t</code> (l/h). Volume perdu en 10 min : <code>Q / 6</code>.</li>
+          <li><b>Seuil de détection au manomètre</b> : exactitude déclarée de l'instrument, plafonnée à 3 % de la pression d'essai (critère de l'organisme, P-0505 ; 4,5 mbar à 150 mbar). Plus petite fuite détectable : <code>Q_min = V × seuil / p_atm / t</code>.</li>
+          <li><b>Verdict</b>. Une bulle au badigeonnage : non étanche, quelle que soit la chute. Sinon, aucune fuite détectée (chute ≤ seuil, pression stabilisée, durées respectées) : étanche ; aucune norme n'admet de débit de fuite (NBN D 51-003, 4.7 et 4.7.1 ; NBN D 51-006, 11.1.3 ; AR du 28/06/1971, art. 48 en service). Chute au-delà du seuil ou baisse continue : non étanche, fuite à rechercher.</li>
+          <li><b>Durées</b> (I-0502, P-0505) : stabilisation ≥ 10 min ; observation ≥ 10 min, ≥ 20 min si V &gt; 50 l. Pression qui monte, ou effet de température supérieur au seuil : essai non concluant, à reprendre.</li>
+          <li><b>Repère d'urgence</b> (installation existante en service seulement) : 1 l en 10 min (≈ 6 l/h), critère des gestionnaires de réseau (dossier technique CERGA, commentaire du 4.7.1). Jusqu'à ce repère, l'installation peut rester en service, l'exploitant est informé par écrit ; au-delà, mise hors service par le responsable et gestionnaire de réseau prévenu (R-0501, P-0506). La conclusion reste non conforme dans les deux cas. Installation neuve : aucune perte admise.</li>
+          <li><b>Débitmètre de fuite</b> (en service) : fuite détectée si le débit lu dépasse la résolution de l'appareil, notée au rapport (P-0505).</li>
+          <li><b>Effet de la température</b> : <code>Δp_T = (p_atm + p) × ΔT / 293 K</code> ; environ 4 mbar par °C à 150 mbar (I-0502).</li>
+        </ul>
+        <p><b>Limites</b> : décroissance supposée linéaire et isotherme ; débit d'une fuite à l'air (essai neuf à 150 mbar) non converti en débit de gaz à la pression de service ; volume des appareils et du compteur inconnu sans notice (à saisir) ; la méthode au compteur G4 ou G6 (index immobile en 10 min, I-0503) n'est pas calculée ici. L'organisme contrôle l'étanchéité : l'outil ne traite ni la combustion ni le CO.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Inwendig volume</b>: <code>V = Σ L × inhoud + V_add</code>. Inhoud per meter berekend op de gebruikelijke binnendiameters (tabel van fiche I-0502), bijvoorbeeld koper 22 × 1: 0,31 l/m; staal DN 25: 0,58 l/m.</li>
+          <li><b>Equivalent lekdebiet</b> (wet van Boyle-Mariotte, constante temperatuur): een drukval Δp in t minuten komt overeen met een gasvolume herleid tot atmosferische druk <code>ΔV = V × Δp / p_atm</code>; <code>Q = ΔV / t</code> (l/h). Verloren volume in 10 min: <code>Q / 6</code>.</li>
+          <li><b>Detectiedrempel van de manometer</b>: opgegeven nauwkeurigheid van het toestel, begrensd op 3 % van de proefdruk (criterium van de instelling, P-0505; 4,5 mbar bij 150 mbar). Kleinste detecteerbare lek: <code>Q_min = V × drempel / p_atm / t</code>.</li>
+          <li><b>Besluit</b>. Een bel bij het afzepen: niet dicht, ongeacht de drukval. Anders, geen lek gedetecteerd (drukval ≤ drempel, druk gestabiliseerd, duur gerespecteerd): dicht; geen enkele norm laat een lekdebiet toe (NBN D 51-003, 4.7 en 4.7.1; NBN D 51-006, 11.1.3; KB van 28/06/1971, art. 48 in dienst). Drukval boven de drempel of blijvende daling: niet dicht, lek opsporen.</li>
+          <li><b>Duur</b> (I-0502, P-0505): stabilisatie ≥ 10 min; observatie ≥ 10 min, ≥ 20 min als V &gt; 50 l. Stijgende druk, of temperatuureffect groter dan de drempel: proef niet sluitend, overdoen.</li>
+          <li><b>Noodcriterium</b> (enkel bestaande installatie in dienst): 1 l in 10 min (≈ 6 l/h), criterium van de netbeheerders (technisch dossier CERGA, commentaar bij 4.7.1). Tot dit criterium mag de installatie in dienst blijven en wordt de exploitant schriftelijk verwittigd; daarboven buitendienststelling door de verantwoordelijke en netbeheerder verwittigd (R-0501, P-0506). Het besluit blijft in beide gevallen niet conform. Nieuwe installatie: geen enkel verlies toegelaten.</li>
+          <li><b>Lekdebietmeter</b> (in dienst): lek gedetecteerd als het afgelezen debiet de resolutie van het toestel overschrijdt; de resolutie komt in het verslag (P-0505).</li>
+          <li><b>Temperatuureffect</b>: <code>Δp_T = (p_atm + p) × ΔT / 293 K</code>; ongeveer 4 mbar per °C bij 150 mbar (I-0502).</li>
+        </ul>
+        <p><b>Beperkingen</b>: lineaire en isotherme drukdaling verondersteld; lekdebiet met lucht (nieuwe installatie op 150 mbar) niet omgerekend naar een gasdebiet op werkdruk; volume van toestellen en meter onbekend zonder handleiding (in te geven); de methode met de gasmeter G4 of G6 (index onbeweeglijk gedurende 10 min, I-0503) wordt hier niet berekend. De instelling controleert de dichtheid: de tool behandelt noch de verbranding noch CO.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- shared core (same in every SECO tool) ---------- */
+var LANG_KEY = "seco-outils-lang";
+var CORE_I18N = {
+ fr:{
+  banner:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios d'exemple", scenNote:"Valeurs d'exemple : remplacez-les par les valeurs relevées sur place.",
+  controls:"Paramètres", hyp:"Hypothèses (modifiables)", model:"Modèle, formules et limites",
+  play:"Lecture", pause:"Pause", reset:"Réinitialiser", result:"Résultat", calcTitle:"Détail du calcul (contre-calcul)",
+  langGroup:"Langue"
+ },
+ nl:{
+  banner:"Didactisch hulpmiddel / hulp bij de tegenberekening: het resultaat komt niet in een verslag zonder validatie van de tool (Q-6.2.9).",
+  scenarios:"Voorbeeldscenario's", scenNote:"Voorbeeldwaarden: vervang ze door de ter plaatse vastgestelde waarden.",
+  controls:"Parameters", hyp:"Aannames (aanpasbaar)", model:"Model, formules en beperkingen",
+  play:"Afspelen", pause:"Pauze", reset:"Opnieuw", result:"Resultaat", calcTitle:"Detail van de berekening (tegenberekening)",
+  langGroup:"Taal"
+ }
+};
+var R = null, P = null;
+var lang = "fr";
+(function(){
+  var q = null; try { q = new URLSearchParams(location.search).get("lang"); } catch(e){}
+  if (q==="nl"||q==="fr") { lang=q; return; }
+  var st = null; try { st = localStorage.getItem(LANG_KEY); } catch(e){}
+  if (st==="nl"||st==="fr") { lang=st; return; }
+  try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+})();
+function t(k, vars){
+  var s = (TOOL_I18N[lang] && TOOL_I18N[lang][k]!==undefined) ? TOOL_I18N[lang][k] : (CORE_I18N[lang][k]!==undefined ? CORE_I18N[lang][k] : k);
+  if (vars){ for (var p in vars) s = s.split("{"+p+"}").join(vars[p]); }
+  return s;
+}
+function fmt(x, n){ if (x===null || x===undefined || !isFinite(x)) return "—"; return x.toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+var $ = function(id){ return document.getElementById(id); };
+var NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for (var a in attrs) e.setAttribute(a, attrs[a]); if (text!==undefined) e.textContent=text; if (parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ var d=svg.querySelector("desc"); var kids=[].slice.call(svg.childNodes); kids.forEach(function(k){ if (k!==d) svg.removeChild(k); }); }
+function palette(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+function arrow(g, x1,y1,x2,y2, w, color, cls){
+  var dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, hl=Math.max(10, w*2.2), hw=Math.max(7,w*1.6);
+  var bx=x2-ux*hl, by=y2-uy*hl;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,stroke:color,"stroke-width":w,"class":cls||""},g);
+  el("polygon",{points:[x2,y2, bx-uy*hw,by+ux*hw, bx+uy*hw,by-ux*hw].join(" "),fill:color},g);
+}
+function num(id, lo, hi){ var v=parseFloat($(id).value); if (!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function sel(id){ return $(id).value; }
+function chk(id){ return !!$(id).checked; }
+function setOut(id, s){ var o=$("o-"+id); if (o) o.textContent=s; }
+function show(id, on){ var e=$(id); if (e) e.hidden=!on; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function setVerdict(state, tag, main, text, items){
+  var v=$("verdict"); v.className="verdict "+state;
+  $("vTag").textContent=tag; $("vMain").textContent=main||""; $("vText").textContent=text||"";
+  $("vList").innerHTML=(items||[]).map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("");
+}
+function setWarn(list){ var w=$("warn"); if (!list || !list.length){ w.hidden=true; w.innerHTML=""; return; } w.hidden=false; w.innerHTML=list.map(esc).join("<br>"); }
+function setReadouts(rows){ $("readouts").innerHTML=rows.map(function(x){ return '<div class="ro"><div class="k">'+esc(x[0])+'</div><div class="v">'+esc(x[1])+'</div></div>'; }).join(""); }
+/* rows: [label, value, state?] ; value may contain <code> built by the tool from numbers only */
+function setCalc(rows){ $("calc").innerHTML="<tbody>"+rows.map(function(r){ return "<tr><th scope=\"row\">"+esc(r[0])+"</th><td"+(r[2]?' class="'+r[2]+'"':"")+">"+r[1]+"</td></tr>"; }).join("")+"</tbody>"; }
+function niceStep(range, target){ if (!(range>0)) return 1; var raw=range/target, p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)), f=raw/p; return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p; }
+function decimalsFor(step){ return step>=1?0:Math.min(3,Math.ceil(-Math.log(step)/Math.LN10-1e-9)); }
+/* o: {x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep?,ystep?,noX?} */
+function axes(svg, o, C){
+  var X=function(v){ return o.x0+(v-o.xmin)/(o.xmax-o.xmin)*(o.x1-o.x0); };
+  var Y=function(v){ return o.y1-(v-o.ymin)/(o.ymax-o.ymin)*(o.y1-o.y0); };
+  var xs=o.xstep||niceStep(o.xmax-o.xmin,6), ys=o.ystep||niceStep(o.ymax-o.ymin,5);
+  var xd=decimalsFor(xs), yd=decimalsFor(ys), v;
+  if (!o.noX){ for (v=Math.ceil(o.xmin/xs-1e-9)*xs; v<=o.xmax+1e-9; v+=xs){
+    el("line",{x1:X(v),y1:o.y0,x2:X(v),y2:o.y1,stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:X(v),y:o.y1+16,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,fmt(Math.abs(v)<1e-9?0:v,xd)); } }
+  if (!o.noY) for (v=Math.ceil(o.ymin/ys-1e-9)*ys; v<=o.ymax+1e-9; v+=ys){
+    el("line",{x1:o.x0,y1:Y(v),x2:o.x1,y2:Y(v),stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:o.x0-6,y:Y(v)+4,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,fmt(Math.abs(v)<1e-9?0:v,yd)); }
+  el("line",{x1:o.x0,y1:o.y1,x2:o.x1,y2:o.y1,stroke:C("--muted"),"stroke-width":1.2},svg);
+  el("line",{x1:o.x0,y1:o.y0,x2:o.x0,y2:o.y1,stroke:C("--muted"),"stroke-width":1.2},svg);
+  if (o.xlab) el("text",{x:(o.x0+o.x1)/2,y:o.y1+34,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,o.xlab);
+  if (o.ylab) el("text",{x:14,y:(o.y0+o.y1)/2,"text-anchor":"middle","font-size":14,fill:C("--muted"),transform:"rotate(-90 14 "+((o.y0+o.y1)/2)+")"},svg,o.ylab);
+  return {X:X,Y:Y};
+}
+/* ---------- animation player ---------- */
+var anim = {pos:1, playing:false, last:null};
+var reduceMotion = false; try { reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
+function setPlaying(on){
+  anim.playing=on; anim.last=null;
+  var b=$("play"); if (b) b.textContent=on?t("pause"):t("play");
+  if (on){ if (reduceMotion){ anim.pos=1; frame(1); setPlaying(false); return; } requestAnimationFrame(tick); }
+}
+function tick(ts){
+  if (!anim.playing) return;
+  if (anim.last!==null) anim.pos += (ts-anim.last)/1000/ANIM_SECONDS;
+  anim.last=ts;
+  if (anim.pos>=1){ anim.pos=1; frame(1); setPlaying(false); return; }
+  frame(anim.pos); requestAnimationFrame(tick);
+}
+/* ---------- scenarios, language, wiring ---------- */
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-scen")===key?"true":"false"); }); }
+function applyScenario(key){
+  var s=SCEN[key];
+  for (var k in s){ var e=$(k); if (!e) continue; if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; }
+  markScenario(key); setPlaying(false); anim.pos=1; update();
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(e){ e.setAttribute("aria-label", t(e.getAttribute("data-i18n-aria"))); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.getAttribute("data-lang")!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"?"true":"false"); $("lang-nl").setAttribute("aria-pressed", lang==="nl"?"true":"false");
+  document.title=t("title");
+  var b=$("play"); if (b) b.textContent=anim.playing?t("pause"):t("play");
+  update();
+}
+function setLang(l){ lang=l; try { localStorage.setItem(LANG_KEY, l); } catch(e){} applyLang(); }
+function start(){
+  $("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+  $("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+  document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.getAttribute("data-scen")); }); });
+  document.querySelectorAll("main input, main select").forEach(function(e){
+    var ev = (e.tagName==="SELECT" || e.type==="checkbox") ? "change" : "input";
+    e.addEventListener(ev, function(){ markScenario(null); update(); });
+  });
+  var pb=$("play"); if (pb) pb.addEventListener("click", function(){ if (!anim.playing && anim.pos>=1) anim.pos=0; setPlaying(!anim.playing); });
+  var rb=$("reset"); if (rb) rb.addEventListener("click", function(){ setPlaying(false); anim.pos=0; frame(0); });
+  try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ update(); }); } catch(e){}
+  window.__outil = { get result(){ return R; }, get params(){ return P; }, scenarios:SCEN, apply:applyScenario, setLang:setLang, compute:compute };
+  /* first paint: scenario values, then language (applyLang calls update) */
+  var s=SCEN[DEFAULT_SCEN]; for (var k in s){ var e=$(k); if (!e) continue; if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; }
+  markScenario(DEFAULT_SCEN);
+  applyLang();
+}
+
+/* ---------- tool ---------- */
+var ANIM_SECONDS = 6;
+var DEFAULT_SCEN = "newOk";
+/* [id, family, label, inner diameter mm, litres per metre] (fiche I-0502) */
+var PIPES = [
+ ["cu15","cu","15 × 1",13,0.13],["cu22","cu","22 × 1",20,0.31],["cu28","cu","28 × 1",26,0.53],
+ ["st10","st","DN 10 (3/8\")",12.5,0.12],["st15","st","DN 15 (1/2\")",16.0,0.20],["st20","st","DN 20 (3/4\")",21.6,0.37],
+ ["st25","st","DN 25 (1\")",27.2,0.58],["st32","st","DN 32 (5/4\")",35.9,1.01],["st40","st","DN 40 (6/4\")",41.8,1.37],
+ ["sw50","sw","DN 50 (2\")",54.5,2.33],["sw65","sw","DN 65",70.3,3.88],["sw80","sw","DN 80",82.5,5.35],
+ ["sw100","sw","DN 100",107.1,9.01],["sw125","sw","DN 125",131.7,13.62],["sw150","sw","DN 150",159.3,19.93]
+];
+function pipe(id){ for (var i=0;i<PIPES.length;i++) if (PIPES[i][0]===id) return PIPES[i]; return null; }
+var TOOL_I18N = {
+ fr:{
+  title:"Étanchéité gaz : débit de fuite équivalent", subtitle:"Volume de l'installation, chute de pression lue et verdict selon les critères du référentiel",
+  scNewOk:"Installation neuve, essai concluant", scServiceSmall:"En service : petite fuite au manomètre", scServiceBig:"En service : débitmètre au-delà du repère d'urgence",
+  lCtx:"Situation", ctxNew:"Installation neuve ou extension (air ou azote)", ctxService:"Installation en service (pression de service)",
+  lMethod:"Méthode", mMano:"Manomètre (chute de pression)", mDebit:"Débitmètre de fuite (l/h lus)",
+  hPipes:"Tuyauteries (contenance)", lSeg1:"Tronçon 1", lSeg2:"Tronçon 2", lSeg3:"Tronçon 3", lLen:"Longueur (m)", lLen2:"Longueur (m)", lLen3:"Longueur (m)",
+  none:"(aucun)", fam_cu:"Cuivre", fam_st:"Acier fileté", fam_sw:"Acier soudé",
+  lP:"Pression d'essai", hP:"Neuf : 150 mbar. En service : pression de service (gaz naturel BP ≈ 21 mbar, propane 37 mbar).",
+  lDp:"Chute de pression lue", hDp:"Pression après stabilisation moins pression en fin d'observation. Négatif = la pression monte.",
+  lQlu:"Débit de fuite lu au débitmètre", lTobs:"Durée d'observation", lTrend:"La pression baisse encore d'une lecture à l'autre", lBubble:"Bulle au badigeonnage",
+  lVadd:"Volume additionnel : compteur, appareils (l)", lTstab:"Stabilisation avant lecture (min)", lExa:"Exactitude déclarée du manomètre (mbar)",
+  lResd:"Résolution du débitmètre de fuite (l/h)", lDT:"Variation de température pendant l'observation (°C)", lPatm:"Pression atmosphérique (mbar)",
+  hypNote:"Valeurs d'exemple : exactitude et résolution se lisent dans la notice et le certificat de l'instrument. Le volume additionnel n'est compté que si l'élément est inclus dans l'essai.",
+  schemaTitle:"Installation éprouvée", chartTitle:"Pression pendant l'observation",
+  lgPipe:"tuyauterie (épaisseur selon le diamètre)", lgGas:"fuite", lgValve:"robinet de sectionnement fermé",
+  clMeas:"pression lue", clTol:"seuil de détection", clUrg:"repère d'urgence (en service)", clTherm:"effet de la température seule",
+  meter:"compteur", valve:"sectionnement", tee:"té d'essai", boiler:"chaudière", cooker:"cuisinière", app:"appareil",
+  srcNew:"air ou azote", srcService:"gaz, pression de service", volume:"V ≈ {v} l",
+  tagOk:"VERT : aucune fuite détectée", tagBad:"ROUGE : non étanche", tagWarn:"ORANGE : essai non concluant",
+  mainOk:"Chute {dp} mbar ≤ seuil {lim} mbar", mainBad:"Débit de fuite équivalent ≈ {q} l/h ({q10} l en 10 min)", mainBubble:"Bulle au badigeonnage", mainWarn:"Essai à reprendre",
+  mainDebOk:"Débit lu {q} l/h ≤ résolution {r} l/h", mainDebBad:"Débit de fuite lu {q} l/h ({q10} l en 10 min)",
+  okText:"Installation étanche dans la résolution de l'instrument (NBN D 51-003, 4.7.1). Toujours écrire les valeurs brutes au rapport.",
+  okTextService:"Installation étanche à la pression de service dans la résolution de l'instrument (AR du 28/06/1971, art. 48).",
+  badText:"Toute fuite est une infraction ; conclusion non conforme (P-0506).",
+  rBubble:"Une bulle suffit : le manomètre ne rattrape pas un badigeonnage positif (P-0505).",
+  rDrop:"Chute de {dp} mbar au-delà du seuil de {lim} mbar.", rTrend:"Baisse continue d'une lecture à l'autre : c'est une fuite, pas une dérive (P-0505).",
+  rNew:"Installation neuve : aucune perte admise ; nouvel essai complet après réparation, en nouvelle visite.",
+  rStay:"Repère d'urgence respecté (≤ 1 l en 10 min) : l'installation peut rester en service, exploitant informé par écrit (R-0501).",
+  rOff:"Au-delà de 1 l en 10 min : mise hors service par le responsable, gestionnaire de réseau prévenu ; l'inspecteur ne manœuvre pas le compteur (R-0501).",
+  rDebit:"Débit lu {q} l/h au-delà de la résolution {r} l/h.",
+  wRise:"La pression monte : effet thermique, essai non concluant (P-0505).", wTherm:"Effet de la température ({x} mbar) supérieur au seuil de détection ({lim} mbar) : abriter, prolonger ou reprendre l'essai (I-0502).",
+  wStab:"Stabilisation de {s} min : 10 min au moins avant de noter la pression de départ (I-0502).", wObs:"Observation de {o} min : {req} min au moins exigées (V = {v} l).",
+  wP:"Pression d'essai {p} mbar : l'essai neuf se fait à 150 mbar (NBN D 51-003, 4.7.1 ; propane 140 à 150 mbar, NBN D 51-006, 11.1.3).",
+  wVol:"Volume nul : saisir les tuyauteries.", wDebNew:"Le débitmètre de fuite s'utilise à la pression de service, sur une installation en service : méthode au manomètre retenue.",
+  wNoCO:"En gaz, l'organisme ne mesure pas le CO : seule l'étanchéité est traitée.",
+  roV:"Volume intérieur", roLim:"Seuil de détection", roQ:"Débit de fuite équivalent", roQ10:"Volume perdu en 10 min", roQmin:"Plus petite fuite détectable", roUrg:"Repère d'urgence ↔ chute", roT:"Effet de la température", roObs:"Observation exigée",
+  cVol:"Volume {lab}", cVadd:"Volume additionnel", cVtot:"Volume total V", cLim:"Seuil de détection", cQ:"Débit de fuite équivalent Q", cQ10:"Volume perdu en 10 min", cQmin:"Plus petite fuite détectable", cUrg:"Repère d'urgence (1 l en 10 min)", cT:"Effet de la température", cObs:"Durée d'observation exigée",
+  urgOff:"sans objet (installation neuve : aucune perte admise)",
+  axT:"temps d'observation (min)", axP:"pression (mbar)", axQ:"débit (l/h)", offScale:"repère d'urgence hors échelle : chute de {x} mbar en {t} min",
+  barMeas:"débit lu", barRes:"résolution", barUrg:"repère d'urgence 6 l/h",
+  clock:"t = {t} / {T} min",
+  schemaDesc:"Installation de {v} l éprouvée à {p} mbar ; pression affichée {pt} mbar à t = {t} min.", chartDesc:"Pression de {p0} à {p1} mbar en {t} min ; seuil de détection {lim} mbar."
+ },
+ nl:{
+  title:"Gasdichtheid: equivalent lekdebiet", subtitle:"Volume van de installatie, afgelezen drukval en besluit volgens de criteria van het referentiekader",
+  scNewOk:"Nieuwe installatie, sluitende proef", scServiceSmall:"In dienst: klein lek met de manometer", scServiceBig:"In dienst: lekdebietmeter boven het noodcriterium",
+  lCtx:"Situatie", ctxNew:"Nieuwe installatie of uitbreiding (lucht of stikstof)", ctxService:"Installatie in dienst (werkdruk)",
+  lMethod:"Methode", mMano:"Manometer (drukval)", mDebit:"Lekdebietmeter (afgelezen l/h)",
+  hPipes:"Leidingen (inhoud)", lSeg1:"Leidingdeel 1", lSeg2:"Leidingdeel 2", lSeg3:"Leidingdeel 3", lLen:"Lengte (m)", lLen2:"Lengte (m)", lLen3:"Lengte (m)",
+  none:"(geen)", fam_cu:"Koper", fam_st:"Staal, schroefdraad", fam_sw:"Staal, gelast",
+  lP:"Proefdruk", hP:"Nieuw: 150 mbar. In dienst: werkdruk (aardgas LD ≈ 21 mbar, propaan 37 mbar).",
+  lDp:"Afgelezen drukval", hDp:"Druk na stabilisatie min druk aan het einde van de observatie. Negatief = de druk stijgt.",
+  lQlu:"Afgelezen lekdebiet (lekdebietmeter)", lTobs:"Observatieduur", lTrend:"De druk daalt nog van lezing tot lezing", lBubble:"Bel bij het afzepen",
+  lVadd:"Bijkomend volume: meter, toestellen (l)", lTstab:"Stabilisatie voor de lezing (min)", lExa:"Opgegeven nauwkeurigheid van de manometer (mbar)",
+  lResd:"Resolutie van de lekdebietmeter (l/h)", lDT:"Temperatuurverandering tijdens de observatie (°C)", lPatm:"Atmosferische druk (mbar)",
+  hypNote:"Voorbeeldwaarden: nauwkeurigheid en resolutie staan in de handleiding en het certificaat van het toestel. Het bijkomend volume telt enkel mee als het onderdeel in de proef zit.",
+  schemaTitle:"Beproefde installatie", chartTitle:"Druk tijdens de observatie",
+  lgPipe:"leiding (dikte volgens diameter)", lgGas:"lek", lgValve:"afsluitkraan gesloten",
+  clMeas:"afgelezen druk", clTol:"detectiedrempel", clUrg:"noodcriterium (in dienst)", clTherm:"enkel temperatuureffect",
+  meter:"meter", valve:"afsluiter", tee:"afgedopt T-stuk", boiler:"ketel", cooker:"fornuis", app:"toestel",
+  srcNew:"lucht of stikstof", srcService:"gas, werkdruk", volume:"V ≈ {v} l",
+  tagOk:"GROEN: geen lek gedetecteerd", tagBad:"ROOD: niet dicht", tagWarn:"ORANJE: proef niet sluitend",
+  mainOk:"Drukval {dp} mbar ≤ drempel {lim} mbar", mainBad:"Equivalent lekdebiet ≈ {q} l/h ({q10} l in 10 min)", mainBubble:"Bel bij het afzepen", mainWarn:"Proef overdoen",
+  mainDebOk:"Afgelezen debiet {q} l/h ≤ resolutie {r} l/h", mainDebBad:"Afgelezen lekdebiet {q} l/h ({q10} l in 10 min)",
+  okText:"Installatie dicht binnen de resolutie van het toestel (NBN D 51-003, 4.7.1). Altijd de ruwe waarden in het verslag noteren.",
+  okTextService:"Installatie dicht op werkdruk binnen de resolutie van het toestel (KB van 28/06/1971, art. 48).",
+  badText:"Elk lek is een inbreuk; besluit niet conform (P-0506).",
+  rBubble:"Eén bel volstaat: de manometer compenseert een positieve afzeeptest niet (P-0505).",
+  rDrop:"Drukval van {dp} mbar boven de drempel van {lim} mbar.", rTrend:"Blijvende daling van lezing tot lezing: dit is een lek, geen drift (P-0505).",
+  rNew:"Nieuwe installatie: geen enkel verlies toegelaten; volledige nieuwe proef na herstelling, bij een nieuw bezoek.",
+  rStay:"Noodcriterium gerespecteerd (≤ 1 l in 10 min): de installatie mag in dienst blijven, exploitant schriftelijk verwittigd (R-0501).",
+  rOff:"Boven 1 l in 10 min: buitendienststelling door de verantwoordelijke, netbeheerder verwittigd; de inspecteur bedient de meter niet (R-0501).",
+  rDebit:"Afgelezen debiet {q} l/h boven de resolutie {r} l/h.",
+  wRise:"De druk stijgt: temperatuureffect, proef niet sluitend (P-0505).", wTherm:"Temperatuureffect ({x} mbar) groter dan de detectiedrempel ({lim} mbar): afschermen, verlengen of de proef overdoen (I-0502).",
+  wStab:"Stabilisatie van {s} min: minstens 10 min voor de begindruk genoteerd wordt (I-0502).", wObs:"Observatie van {o} min: minstens {req} min vereist (V = {v} l).",
+  wP:"Proefdruk {p} mbar: een nieuwe installatie wordt op 150 mbar beproefd (NBN D 51-003, 4.7.1; propaan 140 tot 150 mbar, NBN D 51-006, 11.1.3).",
+  wVol:"Volume nul: geef de leidingen in.", wDebNew:"De lekdebietmeter wordt op werkdruk gebruikt, op een installatie in dienst: methode met manometer weerhouden.",
+  wNoCO:"Bij gas meet de instelling geen CO: enkel de dichtheid wordt behandeld.",
+  roV:"Inwendig volume", roLim:"Detectiedrempel", roQ:"Equivalent lekdebiet", roQ10:"Verloren volume in 10 min", roQmin:"Kleinste detecteerbare lek", roUrg:"Noodcriterium ↔ drukval", roT:"Temperatuureffect", roObs:"Vereiste observatie",
+  cVol:"Volume {lab}", cVadd:"Bijkomend volume", cVtot:"Totaal volume V", cLim:"Detectiedrempel", cQ:"Equivalent lekdebiet Q", cQ10:"Verloren volume in 10 min", cQmin:"Kleinste detecteerbare lek", cUrg:"Noodcriterium (1 l in 10 min)", cT:"Temperatuureffect", cObs:"Vereiste observatieduur",
+  urgOff:"niet van toepassing (nieuwe installatie: geen verlies toegelaten)",
+  axT:"observatietijd (min)", axP:"druk (mbar)", axQ:"debiet (l/h)", offScale:"noodcriterium buiten schaal: drukval van {x} mbar in {t} min",
+  barMeas:"afgelezen debiet", barRes:"resolutie", barUrg:"noodcriterium 6 l/h",
+  clock:"t = {t} / {T} min",
+  schemaDesc:"Installatie van {v} l beproefd op {p} mbar; aangegeven druk {pt} mbar op t = {t} min.", chartDesc:"Druk van {p0} naar {p1} mbar in {t} min; detectiedrempel {lim} mbar."
+ }
+};
+var SCEN = {
+ newOk:        {ctx:"neuf",    method:"mano",  p1t:"cu22", p1l:30, p2t:"st25", p2l:12, p3t:"none", p3l:0,  p:150, dp:0.3, qlu:0,   tobs:10, trend:false, bubble:false, vadd:0, tstab:10, exa:1, resd:0.1, dT:0, patm:1013},
+ serviceSmall: {ctx:"service", method:"mano",  p1t:"st20", p1l:18, p2t:"st15", p2l:10, p3t:"cu15", p3l:6, p:21,  dp:2.0, qlu:0,   tobs:10, trend:true,  bubble:false, vadd:0, tstab:10, exa:1, resd:0.1, dT:0, patm:1013},
+ serviceBig:   {ctx:"service", method:"debit", p1t:"st25", p1l:25, p2t:"st20", p2l:15, p3t:"none", p3l:0,  p:21,  dp:0,   qlu:9,   tobs:10, trend:false, bubble:false, vadd:0, tstab:10, exa:1, resd:0.1, dT:0, patm:1013}
+};
+/* fill pipe selects (values fixed, labels follow the language) */
+["p1t","p2t","p3t"].forEach(function(id){
+  var s=$(id), o=document.createElement("option"); o.value="none"; s.appendChild(o);
+  PIPES.forEach(function(pp){ var op=document.createElement("option"); op.value=pp[0]; s.appendChild(op); });
+});
+function labelPipes(){
+  ["p1t","p2t","p3t"].forEach(function(id){
+    [].forEach.call($(id).options, function(op){
+      if (op.value==="none"){ op.textContent=t("none"); return; }
+      var pp=pipe(op.value); op.textContent=fmt(pp[4],2)+" l/m · "+t("fam_"+pp[1])+" "+pp[2];
+    });
+  });
+}
+function readParams(){
+  var rows=[]; [1,2,3].forEach(function(i){ var pp=pipe(sel("p"+i+"t")); rows.push({pipe:pp, L:num("p"+i+"l",0,500)}); });
+  var p={ctx:sel("ctx"), method:sel("method"), rows:rows, p:num("p",10,200), dp:num("dp",-3,15), qlu:num("qlu",0,30), tobs:num("tobs",5,60),
+    trend:chk("trend"), bubble:chk("bubble"), vadd:num("vadd",0,500), tstab:num("tstab",0,60), exa:num("exa",0.05,10), resd:num("resd",0.01,5), dT:num("dT",-10,10), patm:num("patm",900,1100)};
+  if (p.ctx==="neuf") p.methodForced = (p.method==="debit");
+  if (p.ctx==="neuf") p.method="mano";
+  return p;
+}
+function compute(p){
+  var V=p.vadd, parts=[];
+  p.rows.forEach(function(r){ if (r.pipe && r.L>0){ V+=r.pipe[4]*r.L; parts.push(r); } });
+  var tH=p.tobs/60, lim=Math.min(p.exa, 0.03*p.p), dpT=(p.patm+p.p)*p.dT/293.15;
+  var mano = p.method==="mano";
+  var q = mano ? (V>0 ? V*Math.max(0,p.dp)/p.patm/tH : 0) : p.qlu;
+  var qmin = mano ? (V>0 ? V*lim/p.patm/tH : NaN) : p.resd;
+  var obsReq = V>50 ? 20 : 10;
+  var dpUrg = V>0 ? 6*tH*p.patm/V : Infinity;
+  var warns=[], reasons=[], state="ok", kind="ok";
+  if (p.methodForced) warns.push(t("wDebNew"));
+  if (mano && V<=0){ state="warn"; kind="vol"; reasons.push(t("wVol")); }
+  else if (p.bubble){ state="bad"; kind="bubble"; reasons.push(t("rBubble")); }
+  else if (mano && p.dp<0){ state="warn"; kind="rise"; reasons.push(t("wRise")); }
+  else if (mano && Math.abs(dpT)>lim){ state="warn"; kind="therm"; reasons.push(t("wTherm",{x:fmt(dpT,1),lim:fmt(lim,2)})); }
+  else if ((mano && p.tstab<10) || p.tobs<obsReq || (p.ctx==="neuf" && p.p<140)){
+    state="warn"; kind="dur";
+    if (mano && p.tstab<10) reasons.push(t("wStab",{s:fmt(p.tstab,0)}));
+    if (p.tobs<obsReq) reasons.push(t("wObs",{o:fmt(p.tobs,0),req:obsReq,v:fmt(V,1)}));
+    if (p.ctx==="neuf" && p.p<140) reasons.push(t("wP",{p:fmt(p.p,0)}));
+  }
+  else {
+    var leak = mano ? (p.dp>lim || p.trend) : (p.qlu>p.resd);
+    if (leak){
+      state="bad"; kind="leak";
+      if (mano){ if (p.dp>lim) reasons.push(t("rDrop",{dp:fmt(p.dp,1),lim:fmt(lim,2)})); if (p.trend) reasons.push(t("rTrend")); }
+      else reasons.push(t("rDebit",{q:fmt(p.qlu,1),r:fmt(p.resd,2)}));
+    }
+  }
+  if (state==="bad"){
+    if (p.ctx==="neuf") reasons.push(t("rNew"));
+    else if (kind!=="bubble" || q>0) reasons.push(q/6<=1 ? t("rStay") : t("rOff"));
+    else reasons.push(t("rStay"));
+  }
+  warns.push(t("wNoCO"));
+  return {V:V, parts:parts, lim:lim, dpT:dpT, q:q, q10:q/6, qmin:qmin, obsReq:obsReq, dpUrg:dpUrg, state:state, kind:kind, reasons:reasons, warns:warns, mano:mano};
+}
+function pAt(tm){ return P.p - (R.mano?P.dp:0)*tm/P.tobs; }
+function update(){
+  labelPipes();
+  P=readParams(); R=compute(P);
+  if (P.ctx==="neuf" && sel("method")==="debit") $("method").value="mano";
+  $("method").options[1].disabled = (P.ctx==="neuf");
+  show("f-dp", R.mano); show("f-qlu", !R.mano);
+  setOut("p", fmt(P.p,0)+" mbar"); setOut("dp", fmt(P.dp,1)+" mbar"); setOut("qlu", fmt(P.qlu,1)+" l/h"); setOut("tobs", fmt(P.tobs,0)+" min");
+  /* verdict */
+  var tag = R.state==="ok"?t("tagOk"):(R.state==="bad"?t("tagBad"):t("tagWarn")), main, text;
+  if (R.state==="ok"){ main = R.mano ? t("mainOk",{dp:fmt(P.dp,1),lim:fmt(R.lim,2)}) : t("mainDebOk",{q:fmt(P.qlu,1),r:fmt(P.resd,2)}); text = P.ctx==="neuf"?t("okText"):t("okTextService"); }
+  else if (R.state==="bad"){ main = R.kind==="bubble" && R.q<=0 ? t("mainBubble") : (R.mano ? t("mainBad",{q:fmt(R.q,R.q<1?3:1),q10:fmt(R.q10,R.q10<1?3:2)}) : t("mainDebBad",{q:fmt(R.q,1),q10:fmt(R.q10,2)})); text=t("badText"); }
+  else { main=t("mainWarn"); text=""; }
+  setVerdict(R.state, tag, main, text, R.reasons);
+  setWarn(R.warns);
+  var qd = function(x){ return fmt(x, x<0.1?3:(x<10?2:1)); };
+  setReadouts([
+    [t("roV"), fmt(R.V,1)+" l"],
+    [t("roLim"), R.mano ? fmt(R.lim,2)+" mbar" : fmt(P.resd,2)+" l/h"],
+    [t("roQ"), qd(R.q)+" l/h"],
+    [t("roQ10"), qd(R.q10)+" l"],
+    [t("roQmin"), qd(R.qmin)+" l/h"],
+    [t("roObs"), R.obsReq+" min"],
+    [t("roUrg"), P.ctx==="neuf" ? "—" : (R.mano ? fmt(R.dpUrg,1)+" mbar / "+fmt(P.tobs,0)+" min" : "6 l/h")],
+    [t("roT"), fmt(R.dpT,2)+" mbar"]
+  ]);
+  /* calculation detail */
+  var rows=[];
+  R.parts.forEach(function(r){ var lab=t("fam_"+r.pipe[1])+" "+r.pipe[2]; rows.push([t("cVol",{lab:lab}), "<code>"+fmt(r.L,1)+" m × "+fmt(r.pipe[4],2)+" l/m = "+fmt(r.L*r.pipe[4],2)+" l</code>"]); });
+  if (P.vadd>0) rows.push([t("cVadd"), "<code>"+fmt(P.vadd,1)+" l</code>"]);
+  rows.push([t("cVtot"), "<code>V = "+fmt(R.V,2)+" l</code>"]);
+  if (R.mano){
+    rows.push([t("cLim"), "<code>min("+fmt(P.exa,2)+" ; 3 % × "+fmt(P.p,0)+") = "+fmt(R.lim,2)+" mbar</code>"]);
+    rows.push([t("cQ"), "<code>"+fmt(R.V,2)+" × "+fmt(Math.max(0,P.dp),2)+" / "+fmt(P.patm,0)+" / ("+fmt(P.tobs,0)+"/60) = "+qd(R.q)+" l/h</code>", R.state==="bad"?"bad":""]);
+    rows.push([t("cQmin"), "<code>"+fmt(R.V,2)+" × "+fmt(R.lim,2)+" / "+fmt(P.patm,0)+" / ("+fmt(P.tobs,0)+"/60) = "+qd(R.qmin)+" l/h</code>"]);
+    rows.push([t("cT"), "<code>("+fmt(P.patm,0)+" + "+fmt(P.p,0)+") × "+fmt(P.dT,1)+" / 293,15 = "+fmt(R.dpT,2)+" mbar</code>", Math.abs(R.dpT)>R.lim?"bad":""]);
+  } else {
+    rows.push([t("cLim"), "<code>"+fmt(P.resd,2)+" l/h</code>"]);
+    rows.push([t("cQ"), "<code>"+fmt(P.qlu,2)+" l/h</code>", R.state==="bad"?"bad":""]);
+  }
+  rows.push([t("cQ10"), "<code>Q / 6 = "+qd(R.q10)+" l</code>"]);
+  rows.push([t("cObs"), "<code>"+R.obsReq+" min (V "+(R.V>50?"&gt;":"≤")+" 50 l)</code>", P.tobs<R.obsReq?"bad":""]);
+  rows.push([t("cUrg"), P.ctx==="neuf" ? esc(t("urgOff")) : (R.mano ? "<code>6 l/h × "+fmt(P.tobs,0)+"/60 × "+fmt(P.patm,0)+" / "+fmt(R.V,2)+" = "+fmt(R.dpUrg,1)+" mbar</code>" : "<code>6 l/h</code>"), (P.ctx!=="neuf" && R.q10>1)?"bad":""]);
+  setCalc(rows);
+  drawSchema(); drawChart(); frame(anim.pos);
+}
+function drawSchema(){
+  var svg=$("schema"), C=palette(); clearSvg(svg);
+  var Y=210, bad=R.state==="bad";
+  /* meter */
+  el("rect",{x:20,y:Y-55,width:70,height:80,rx:6,fill:C("--panel"),stroke:C("--wall"),"stroke-width":2},svg);
+  el("text",{x:55,y:Y-24,"text-anchor":"middle","font-size":14,"font-weight":700,fill:C("--ink")},svg,"G4");
+  el("text",{x:55,y:Y+46,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,t("meter"));
+  el("line",{x1:90,y1:Y,x2:220,y2:Y,stroke:C("--pipe"),"stroke-width":8},svg);
+  /* valve (closed) */
+  var vx=130; el("polygon",{points:[vx-14,Y-12, vx-14,Y+12, vx+14,Y-12, vx+14,Y+12].join(" "),fill:C("--bad")},svg);
+  el("line",{x1:vx,y1:Y,x2:vx,y2:Y-24,stroke:C("--bad"),"stroke-width":3},svg);
+  el("line",{x1:vx-10,y1:Y-24,x2:vx+10,y2:Y-24,stroke:C("--bad"),"stroke-width":4},svg);
+  el("text",{x:vx,y:Y+30,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,t("valve"));
+  /* tee + gauge */
+  var gx=190, gy=95;
+  el("line",{x1:gx,y1:Y,x2:gx,y2:gy+44,stroke:C("--pipe"),"stroke-width":6},svg);
+  el("circle",{cx:gx,cy:gy,r:44,fill:C("--panel"),stroke:C("--wall"),"stroke-width":3},svg);
+  for (var k=0;k<=8;k++){ var a=(-225+k*33.75)*Math.PI/180; el("line",{x1:gx+Math.cos(a)*36,y1:gy+Math.sin(a)*36,x2:gx+Math.cos(a)*42,y2:gy+Math.sin(a)*42,stroke:C("--muted"),"stroke-width":2},svg); }
+  el("line",{id:"needle",x1:gx,y1:gy,x2:gx,y2:gy-34,stroke:C("--accent"),"stroke-width":3,"stroke-linecap":"round"},svg);
+  el("circle",{cx:gx,cy:gy,r:4,fill:C("--accent")},svg);
+  el("rect",{x:gx+52,y:gy-16,width:104,height:30,rx:5,fill:C("--accent-soft"),stroke:C("--accent")},svg);
+  el("text",{id:"digit",x:gx+104,y:gy+5,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--ink")},svg,"");
+  el("text",{x:gx+8,y:Y+30,"text-anchor":"start","font-size":14,fill:C("--muted")},svg,t("tee"));
+  el("text",{x:gx+52,y:gy+34,"font-size":14,fill:C("--muted")},svg,P.ctx==="neuf"?t("srcNew"):t("srcService"));
+  /* segments */
+  function w(r){ return r.pipe ? Math.max(4, Math.min(16, r.pipe[3]/5)) : 3; }
+  function lab(r){ return r.pipe && r.L>0 ? fmt(r.L,0)+" m · "+(r.pipe[1]==="cu"?"Cu "+r.pipe[2]:r.pipe[2].replace(/ \(.*\)/,"")) : ""; }
+  var r1=P.rows[0], r2=P.rows[1], r3=P.rows[2], J=420;
+  function seg(points, r){ var on=r.pipe && r.L>0; el("polyline",{points:points.join(" "),fill:"none",stroke:C("--pipe"),"stroke-width":on?w(r):2,"stroke-dasharray":on?"":"5 5","stroke-linejoin":"round"},svg); }
+  seg([220,Y, J,Y], r1); seg([J,Y, 590,Y], r2); seg([J,Y, J,300, 560,300], r3);
+  el("text",{x:(220+J)/2,y:Y-14,"text-anchor":"middle","font-size":15,"font-weight":600,fill:C("--ink")},svg,lab(r1));
+  el("text",{x:(J+590)/2,y:Y-14,"text-anchor":"middle","font-size":15,"font-weight":600,fill:C("--ink")},svg,lab(r2));
+  el("text",{x:(J+560)/2,y:290,"text-anchor":"middle","font-size":15,"font-weight":600,fill:C("--ink")},svg,lab(r3));
+  function appl(x,y,txt){ el("rect",{x:x,y:y-26,width:58,height:52,rx:5,fill:C("--panel"),stroke:C("--wall"),"stroke-width":2},svg); el("text",{x:x+29,y:y+44,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,txt); }
+  if (r2.pipe && r2.L>0) appl(590,Y,t("boiler"));
+  if (r3.pipe && r3.L>0) appl(560,300,t("cooker"));
+  el("text",{x:300,y:352,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--ink")},svg,t("volume",{v:fmt(R.V,1)}));
+  /* leak */
+  if (bad){
+    var g=el("g",{},svg);
+    el("line",{x1:250,y1:Y,x2:J-8,y2:Y,stroke:C("--gas"),"stroke-width":3,"class":"flow"},g);
+    for (var b=0;b<4;b++){ el("circle",{cx:J-10+b*7,cy:Y-12,r:3+b%2*2,fill:"none",stroke:C("--gas"),"stroke-width":2,"class":"bubble",style:"animation-delay:"+(b*0.35)+"s"},g); }
+    el("circle",{cx:J,cy:Y,r:10,fill:"none",stroke:C("--gas"),"stroke-width":3,"class":"pulse"},g);
+  }
+}
+var CH={x0:66,x1:545,y0:22,y1:272}, chartMap=null;
+function drawChart(){
+  var svg=$("chart"), C=palette(); clearSvg(svg);
+  if (!R.mano){
+    var qmax=Math.max(8, P.qlu*1.25, P.resd*2);
+    var m=axes(svg,{x0:CH.x0,x1:CH.x1,y0:CH.y0,y1:CH.y1,xmin:0,xmax:1,ymin:0,ymax:qmax,ylab:t("axQ"),noX:true},C);
+    var bw=90, xs=[150,300,450], vals=[P.qlu,P.resd,6], cols=[R.state==="bad"?C("--bad"):C("--ok"),C("--ok"),C("--bad")], labs=[t("barMeas"),t("barRes"),t("barUrg")];
+    for (var i=0;i<3;i++){
+      if (i===2 && P.ctx==="neuf") continue;
+      el("rect",{x:xs[i]-bw/2,y:m.Y(vals[i]),width:bw,height:Math.max(1,CH.y1-m.Y(vals[i])),fill:cols[i],"fill-opacity":i===0?0.85:0.35},svg);
+      el("text",{x:xs[i],y:CH.y1+18,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,labs[i]);
+      el("text",{x:xs[i],y:m.Y(vals[i])-6,"text-anchor":"middle","font-size":14,"font-weight":700,fill:C("--ink")},svg,fmt(vals[i],vals[i]<1?2:1)+" l/h");
+    }
+    chartMap=null;
+    $("chartDesc").textContent=t("barMeas")+" "+fmt(P.qlu,1)+" l/h";
+    return;
+  }
+  var p0=P.p, p1=P.p-P.dp, tol=P.p-R.lim, th=P.p+R.dpT;
+  var span=Math.max(Math.abs(P.dp), R.lim, Math.abs(R.dpT), 0.5);
+  var showUrg = P.ctx!=="neuf" && isFinite(R.dpUrg) && R.dpUrg <= 4*span;
+  var lo=Math.min(p1,tol,th,showUrg?P.p-R.dpUrg:p1), hi=Math.max(p0,th,p1);
+  var pad=Math.max(0.15,(hi-lo)*0.12);
+  var m2=axes(svg,{x0:CH.x0,x1:CH.x1,y0:CH.y0,y1:CH.y1,xmin:0,xmax:P.tobs,ymin:lo-pad,ymax:hi+pad,xlab:t("axT"),ylab:t("axP")},C);
+  chartMap=m2;
+  el("rect",{x:CH.x0,y:m2.Y(hi+pad),width:CH.x1-CH.x0,height:Math.max(0,m2.Y(tol)-m2.Y(hi+pad)),fill:C("--ok"),"fill-opacity":0.08},svg);
+  el("line",{x1:CH.x0,y1:m2.Y(tol),x2:CH.x1,y2:m2.Y(tol),stroke:C("--ok"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("text",{x:CH.x1-4,y:m2.Y(tol)+15,"text-anchor":"end","font-size":13,fill:C("--ok")},svg,"−"+fmt(R.lim,2)+" mbar");
+  if (Math.abs(R.dpT)>1e-9) el("line",{x1:m2.X(0),y1:m2.Y(p0),x2:m2.X(P.tobs),y2:m2.Y(th),stroke:C("--fire"),"stroke-width":2,"stroke-dasharray":"3 4"},svg);
+  if (P.ctx!=="neuf" && isFinite(R.dpUrg)){
+    if (showUrg){ el("line",{x1:m2.X(0),y1:m2.Y(p0),x2:m2.X(P.tobs),y2:m2.Y(P.p-R.dpUrg),stroke:C("--bad"),"stroke-width":2,"stroke-dasharray":"8 4"},svg); }
+    else el("text",{x:CH.x0+8,y:CH.y1-8,"font-size":13,fill:C("--bad")},svg,t("offScale",{x:fmt(R.dpUrg,0),t:fmt(P.tobs,0)}));
+  }
+  el("line",{x1:m2.X(0),y1:m2.Y(p0),x2:m2.X(P.tobs),y2:m2.Y(p1),stroke:C("--accent"),"stroke-width":2,"stroke-opacity":0.35},svg);
+  el("polyline",{id:"live",points:"",fill:"none",stroke:C("--accent"),"stroke-width":3},svg);
+  el("circle",{id:"dot",r:5,fill:C("--accent"),cx:m2.X(0),cy:m2.Y(p0)},svg);
+  $("chartDesc").textContent=t("chartDesc",{p0:fmt(p0,1),p1:fmt(p1,1),t:fmt(P.tobs,0),lim:fmt(R.lim,2)});
+}
+function frame(pos){
+  var tm=pos*P.tobs, pt=pAt(tm);
+  var full = P.ctx==="neuf" ? 200 : Math.max(50, P.p*1.6);
+  var frac=Math.max(0,Math.min(1,pt/full)), a=(-225+frac*270)*Math.PI/180, gx=190, gy=95, n=$("needle");
+  if (n){ n.setAttribute("x2", gx+Math.cos(a)*34); n.setAttribute("y2", gy+Math.sin(a)*34); }
+  var d=$("digit"); if (d) d.textContent = R.mano ? fmt(pt,1)+" mbar" : fmt(P.qlu,1)+" l/h";
+  if (chartMap){
+    var lc=$("live"), dot=$("dot");
+    lc.setAttribute("points", chartMap.X(0)+","+chartMap.Y(P.p)+" "+chartMap.X(tm)+","+chartMap.Y(pt));
+    dot.setAttribute("cx", chartMap.X(tm)); dot.setAttribute("cy", chartMap.Y(pt));
+  }
+  $("clock").textContent=t("clock",{t:fmt(tm,1),T:fmt(P.tobs,0)});
+  $("schemaDesc").textContent=t("schemaDesc",{v:fmt(R.V,1),p:fmt(P.p,0),pt:fmt(pt,1),t:fmt(tm,1)});
+}
+start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Schéma IT : double défaut</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --l1:#8a4b0f; --l2:#1b1f24; --l3:#6b7380; --neu:#1f7ab8; --pe:#2f8a3c; --fault:#d9480f; --loop:#c0262d;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5;
+  --room:#fbfbfc; --wall:#3c434d; --tn:#7a3db8;
+  --focus:#f2a900;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --l1:#e0a060; --l2:#e9ecef; --l3:#9aa3ae; --neu:#5fb4ef; --pe:#5cc878; --fault:#ff7a3d; --loop:#ff6b6b;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+    --room:#191c20; --wall:#c3c9d1; --tn:#c39af0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --l1:#e0a060; --l2:#e9ecef; --l3:#9aa3ae; --neu:#5fb4ef; --pe:#5cc878; --fault:#ff7a3d; --loop:#ff6b6b;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+  --room:#191c20; --wall:#c3c9d1; --tn:#c39af0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:320px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.stack{display:grid;gap:16px;align-content:start}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:38px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+.field.check label{justify-content:flex-start;align-items:center;gap:8px}
+.field.check input{width:22px;height:22px;accent-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
+select,input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:36px}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)}
+.times{display:flex;gap:18px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.times b{font-size:1.25rem}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.warn{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--bad-bg);color:var(--ink);border-left:4px solid var(--bad);font-size:.9rem}
+.warn[hidden]{display:none}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.disclaimer{font-weight:700;color:var(--bad)}
+.banner{margin:0;padding:8px 12px;border-radius:8px;border:2px solid var(--bad);background:var(--bad-bg);font-weight:700;font-size:.9rem}
+.levers{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.levers th,.levers td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+.levers td.r{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:700;font-size:.8rem}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+.flow{stroke-dasharray:10 7;animation:dash 0.8s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-17}}
+.blink{animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+@media (prefers-reduced-motion: reduce){.flow,.blink{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tablewrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Schéma IT : le double défaut</h1>
+    <p class="sub" data-i18n="subtitle">Courant de double défaut, seuil magnétique et longueur maximale protégée (méthode conventionnelle)</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+
+<main>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios préréglés (exemples)</h2>
+      <div class="scen">
+        <button type="button" data-scen="motor" data-i18n="scMotor">Départ moteur 4 mm², 30 m : protégé</button>
+        <button type="button" data-scen="long" data-i18n="scLong">Même départ, longueur réelle 60 m</button>
+        <button type="button" data-scen="neutral" data-i18n="scNeutral">Neutre distribué, 2,5 mm², C16, 40 m</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Paramètres</h2>
+      <div class="field">
+        <label for="net" data-i18n="lNet">Réseau</label>
+        <select id="net">
+          <option value="400" data-i18n="net400">3 × 400 V (U0 = 230 V)</option>
+          <option value="230" data-i18n="net230">3 × 230 V sans neutre</option>
+        </select>
+      </div>
+      <div class="field check">
+        <label for="neutral"><input type="checkbox" id="neutral"><span data-i18n="lNeutral">Neutre distribué</span></label>
+        <div class="hint" data-i18n="hNeutral">En principe non distribué en IT (4.4.4.5). Distribué : le cas défavorable est un défaut sur le neutre d'un autre circuit.</div>
+      </div>
+      <div class="field">
+        <label for="mat" data-i18n="lMat">Matériau des conducteurs</label>
+        <select id="mat">
+          <option value="cu" data-i18n="matCu">Cuivre</option>
+          <option value="al" data-i18n="matAl">Aluminium</option>
+        </select>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="sph" data-i18n="lSph">Section phase (mm²)</label>
+          <select id="sph"></select>
+        </div>
+        <div class="field">
+          <label for="spe" data-i18n="lSpe">Section PE (mm²)</label>
+          <select id="spe"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="L"><span data-i18n="lL">Longueur du circuit</span><output for="L" id="o-L"></output></label>
+        <input type="range" id="L" min="1" max="400" step="1" value="30">
+        <div class="hint" data-i18n="hL">Longueur d'un circuit, depuis le tableau jusqu'à la masse en défaut.</div>
+      </div>
+      <div class="field">
+        <label for="prot" data-i18n="lProt">Protection</label>
+        <select id="prot">
+          <option value="B" data-i18n="pB">Disjoncteur courbe B (5 × In)</option>
+          <option value="C" data-i18n="pC">Disjoncteur courbe C (10 × In)</option>
+          <option value="D" data-i18n="pD">Disjoncteur courbe D (20 × In)</option>
+          <option value="adj" data-i18n="pAdj">Disjoncteur réglable (Im en A)</option>
+          <option value="fuse" data-i18n="pFuse">Fusible gG (Ia lu sur la courbe)</option>
+        </select>
+      </div>
+      <div class="row2">
+        <div class="field" id="f-In">
+          <label for="In" data-i18n="lIn">In (A)</label>
+          <input type="number" id="In" min="0.1" max="4000" step="0.1" value="25">
+        </div>
+        <div class="field" id="f-Im">
+          <label for="Im" data-i18n="lIm">Im réglé (A)</label>
+          <input type="number" id="Im" min="1" max="50000" step="1" value="327">
+        </div>
+        <div class="field" id="f-tol">
+          <label for="tol" data-i18n="lTol">Tolérance (%)</label>
+          <input type="number" id="tol" min="0" max="50" step="1" value="20">
+        </div>
+        <div class="field" id="f-Ia">
+          <label for="Iafuse" data-i18n="lIaFuse">Ia du fusible (A)</label>
+          <input type="number" id="Iafuse" min="1" max="50000" step="1" value="440">
+        </div>
+      </div>
+      <div class="field check">
+        <label for="rcd"><input type="checkbox" id="rcd"><span data-i18n="lRcd">Dispositif différentiel sur le départ</span></label>
+        <div class="hint" data-i18n="hRcd">Levier : la coupure ne dépend plus de la longueur (la boucle passe hors du tore par le PE).</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="k08" data-i18n="lK">Facteur de tension (méthode conventionnelle)</label><input type="number" id="k08" min="0.5" max="1" step="0.05" value="0.8"></div>
+          <div><label for="rhoCu" data-i18n="lRhoCu">ρ cuivre (Ω·mm²/m)</label><input type="number" id="rhoCu" min="0.015" max="0.03" step="0.0005" value="0.0225"></div>
+          <div><label for="rhoAl" data-i18n="lRhoAl">ρ aluminium (Ω·mm²/m)</label><input type="number" id="rhoAl" min="0.025" max="0.05" step="0.0005" value="0.036"></div>
+          <div><label for="noteIf" data-i18n="lNoteIf">If min annoncé par la note (A, facultatif)</label><input type="number" id="noteIf" min="0" max="100000" step="1" value=""></div>
+        </div>
+        <p class="note" data-i18n="hypNote">ρ = 1,25 × ρ à 20 °C (conducteur chaud au défaut). Au-delà de 120 mm², ρ est majoré (+15 % à 150, +20 % à 185, +25 % à partir de 240 mm²) pour tenir compte de la réactance. Les deux circuits en défaut ont la même section et la même longueur. Neutre distribué : section du neutre égale à celle des phases.</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" class="sr" data-i18n="result">Résultat</h2>
+      <p class="banner" data-i18n="qBanner">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite" style="margin-top:12px">
+        <div class="tag" id="vTag"></div>
+        <div class="times">
+          <span><span data-i18n="vId">Id double défaut</span> <b id="vId"></b></span>
+          <span><span data-i18n="vIa">Seuil Ia</span> <b id="vIa"></b></span>
+          <span><span data-i18n="vLmax">Lmax</span> <b id="vLmax"></b></span>
+        </div>
+        <div class="note" id="vText"></div>
+      </div>
+      <div class="warn" id="noteWarn" hidden></div>
+      <div class="warn" id="n230Warn" hidden data-i18n="n230">Réseau 3 × 230 V : pas de neutre à distribuer ; la case « neutre distribué » est ignorée.</div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-sch">
+        <h2 id="h-sch" data-i18n="schema">Le double défaut, pas à pas</h2>
+        <div class="toolbar" role="group" aria-labelledby="h-sch">
+          <button type="button" data-step="0" data-i18n="st0">Sans défaut</button>
+          <button type="button" data-step="1" data-i18n="st1">1er défaut</button>
+          <button type="button" data-step="2" data-i18n="st2">2e défaut</button>
+          <button type="button" id="play" class="primary" data-i18n="play">Lecture</button>
+        </div>
+        <svg id="sch" viewBox="0 0 660 440" role="img" aria-labelledby="schDesc" style="margin-top:10px"><desc id="schDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--l1)">L1</span>
+          <span style="color:var(--l2)">L2</span>
+          <span style="color:var(--l3)">L3</span>
+          <span style="color:var(--neu)">N</span>
+          <span style="color:var(--pe)">PE</span>
+          <span style="color:var(--loop)" data-i18n="lgLoop">boucle du double défaut</span>
+        </div>
+        <p class="note" id="stepText" aria-live="polite"></p>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Courant de défaut en fonction de la longueur</h2>
+        <svg id="chart" viewBox="0 0 560 340" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--accent)" data-i18n="lgIT">IT (ce cas)</span>
+          <span style="color:var(--tn)" data-i18n="lgTN">TN, même circuit</span>
+          <span style="color:var(--pe)" data-i18n="lgPE2">IT, PE de section double</span>
+          <span style="color:var(--bad)" data-i18n="lgIa">seuil Ia</span>
+        </div>
+        <div class="readouts" id="readouts"></div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="h-lev">
+      <h2 id="h-lev" data-i18n="levers">Leviers de correction</h2>
+      <div class="tablewrap"><table class="levers" id="levers"></table></div>
+      <p class="note" data-i18n="levNote">Matériel de classe II : plus de masse à relier, donc plus de double défaut sur ce récepteur ; rare pour un moteur. Le choix de la correction appartient au bureau d'études ; l'inspecteur constate.</p>
+    </section>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Modèle, formules et limites</h2>
+      <p class="disclaimer" data-i18n="disclaimer">Outil pédagogique, pas un outil de dimensionnement.</p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Exigence</b> (RGIE Livre 1, 4.2.3.4 d.3 a) : masses interconnectées par le PE, conditions du TN au deuxième défaut sur un autre conducteur actif. Neutre non distribué : <code>Ia ≤ U / (2·Zs)</code> ; neutre distribué : <code>Ia ≤ U0 / (2·Z's)</code>, en supposant les deux circuits en défaut d'impédances égales. Ia : courant qui assure la coupure dans le temps de la courbe de sécurité (tableau 2.4). Masses non interconnectées : conditions du TT (d.3 b). Règle équivalente : IEC 60364-4-41, 411.6.</li>
+          <li><b>Courant de double défaut (méthode conventionnelle)</b> : <code>Id = k·U' / (2·ρ·L·(1/S + 1/SPE))</code>, avec k = 0,8 (chute de tension en amont), U' = U (tension entre phases) sans neutre, U' = U0 avec neutre distribué (S = section du neutre), ρ = résistivité à chaud, L = longueur d'un circuit. Le facteur 2 traduit les deux circuits en série dans la boucle.</li>
+          <li><b>Longueur maximale</b> : <code>Lmax = k·U'·S / (2·ρ·(1 + m)·Ia)</code>, m = S / SPE.</li>
+          <li><b>Référence TN</b> (même circuit, 3 × 400 V + N) : <code>Id_TN = k·U0 / (ρ·L·(1/S + 1/SPE))</code>. Rapport IT/TN : <code>U / (2·U0) = √3/2 ≈ 0,86</code> sans neutre en 400 V ; <code>1/2</code> avec neutre distribué ; <code>230 / (2 × 230) = 0,5</code> en 3 × 230 V sans neutre. Ce sont les facteurs de correction du tableau des longueurs de la formation interne.</li>
+          <li><b>Seuil Ia</b> : courbes B, C, D = 5, 10, 20 × In (limites hautes des plages de l'EN 60898-1 ; certains disjoncteurs D déclenchent dès 10 à 14 × In, lire la documentation) ; disjoncteur réglable : Im × (1 + tolérance) ; fusible : courant de fusion au temps admis, lu sur la courbe du fabricant.</li>
+          <li><b>Tension de contact indicative</b> : <code>Uc ≈ Id·ρ·L / SPE</code> (chute dans le PE d'un circuit).</li>
+          <li><b>Pouvoir de coupure</b> : au double défaut, un seul pôle peut devoir couper sous la tension entre phases ; vérifier le pouvoir de coupure d'un pôle en IT (IEC 60947-2, annexe H) face au courant de double défaut. Non calculé ici.</li>
+        </ul>
+        <p><b>Limites</b> : réactance négligée jusqu'à 120 mm² (majoration forfaitaire de ρ au-delà) ; facteur 0,8 forfaitaire pour l'amont : il devient optimiste quand l'amont est long ou faible (tableau divisionnaire éloigné, groupe électrogène, onduleur) : la méthode des impédances du logiciel prime alors ; PE supposé dans le même câble ; deux circuits identiques (un circuit plus court du côté du deuxième défaut augmente Id) ; récepteurs derrière un variateur : la coupure côté réseau ne voit pas le défaut en aval, la protection relève du variateur et de sa documentation. Ordres de grandeur pour un contre-calcul, pas une note de calcul.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Eis</b> (AREI Boek 1, 4.2.3.4 d.3 a): massa's onderling verbonden via de PE, voorwaarden van het TN-stelsel bij de tweede fout op een andere actieve geleider. Niet-verdeelde nulgeleider: <code>Ia ≤ U / (2·Zs)</code>; verdeelde nulgeleider: <code>Ia ≤ U0 / (2·Z's)</code>, in de veronderstelling dat beide foutieve kringen gelijke impedanties hebben. Ia: stroom die de onderbreking verzekert binnen de tijd van de veiligheidscurve (tabel 2.4). Massa's niet onderling verbonden: voorwaarden van het TT-stelsel (d.3 b). Gelijkwaardige regel: IEC 60364-4-41, 411.6.</li>
+          <li><b>Stroom bij dubbele fout (conventionele methode)</b>: <code>Id = k·U' / (2·ρ·L·(1/S + 1/SPE))</code>, met k = 0,8 (spanningsval stroomopwaarts), U' = U (spanning tussen fasen) zonder nulgeleider, U' = U0 met verdeelde nulgeleider (S = doorsnede van de nulgeleider), ρ = resistiviteit in warme toestand, L = lengte van één kring. De factor 2 staat voor de twee kringen in serie in de lus.</li>
+          <li><b>Maximale lengte</b>: <code>Lmax = k·U'·S / (2·ρ·(1 + m)·Ia)</code>, m = S / SPE.</li>
+          <li><b>TN-referentie</b> (zelfde kring, 3 × 400 V + N): <code>Id_TN = k·U0 / (ρ·L·(1/S + 1/SPE))</code>. Verhouding IT/TN: <code>U / (2·U0) = √3/2 ≈ 0,86</code> zonder nulgeleider op 400 V; <code>1/2</code> met verdeelde nulgeleider; <code>230 / (2 × 230) = 0,5</code> op 3 × 230 V zonder nulgeleider. Dit zijn de correctiefactoren van de lengtetabel uit de interne opleiding.</li>
+          <li><b>Drempel Ia</b>: curves B, C, D = 5, 10, 20 × In (bovengrenzen van de bereiken van EN 60898-1; sommige D-automaten schakelen al af bij 10 tot 14 × In, lees de documentatie); instelbare automaat: Im × (1 + tolerantie); smeltveiligheid: smeltstroom bij de toegelaten tijd, af te lezen op de curve van de fabrikant.</li>
+          <li><b>Indicatieve aanrakingsspanning</b>: <code>Uc ≈ Id·ρ·L / SPE</code> (spanningsval in de PE van één kring).</li>
+          <li><b>Onderbrekingsvermogen</b>: bij een dubbele fout kan één enkele pool onder de spanning tussen fasen moeten onderbreken; controleer het onderbrekingsvermogen per pool in IT (IEC 60947-2, bijlage H) tegenover de stroom bij dubbele fout. Hier niet berekend.</li>
+        </ul>
+        <p><b>Beperkingen</b>: reactantie verwaarloosd tot 120 mm² (forfaitaire verhoging van ρ daarboven); forfaitaire factor 0,8 voor het stroomopwaartse deel: die wordt optimistisch als dat deel lang of zwak is (verafgelegen verdeelbord, generator, UPS): de impedantiemethode van de software primeert dan; PE verondersteld in dezelfde kabel; twee identieke kringen (een kortere kring aan de kant van de tweede fout verhoogt Id); verbruikers achter een frequentieregelaar: de beveiliging aan netzijde ziet de fout stroomafwaarts niet, de beveiliging hoort bij de regelaar en zijn documentatie. Grootteordes voor een controleberekening, geen rekennota.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- i18n ---------- */
+var I18N = {
+ fr:{
+  title:"Schéma IT : le double défaut", subtitle:"Courant de double défaut, seuil magnétique et longueur maximale protégée (méthode conventionnelle)",
+  scenarios:"Scénarios préréglés (exemples)", scMotor:"Départ moteur 4 mm², 30 m : protégé", scLong:"Même départ, longueur réelle 60 m", scNeutral:"Neutre distribué, 2,5 mm², C16, 40 m",
+  controls:"Paramètres", lNet:"Réseau", net400:"3 × 400 V (U0 = 230 V)", net230:"3 × 230 V sans neutre",
+  lNeutral:"Neutre distribué", hNeutral:"En principe non distribué en IT (4.4.4.5). Distribué : le cas défavorable est un défaut sur le neutre d'un autre circuit.",
+  lMat:"Matériau des conducteurs", matCu:"Cuivre", matAl:"Aluminium", lSph:"Section phase (mm²)", lSpe:"Section PE (mm²)",
+  lL:"Longueur du circuit", hL:"Longueur d'un circuit, depuis le tableau jusqu'à la masse en défaut.",
+  lProt:"Protection", pB:"Disjoncteur courbe B (5 × In)", pC:"Disjoncteur courbe C (10 × In)", pD:"Disjoncteur courbe D (20 × In)", pAdj:"Disjoncteur réglable (Im en A)", pFuse:"Fusible gG (Ia lu sur la courbe)",
+  lIn:"In (A)", lIm:"Im réglé (A)", lTol:"Tolérance (%)", lIaFuse:"Ia du fusible (A)",
+  lRcd:"Dispositif différentiel sur le départ", hRcd:"Levier : la coupure ne dépend plus de la longueur (la boucle passe hors du tore par le PE).",
+  hyp:"Hypothèses (modifiables)", lK:"Facteur de tension (méthode conventionnelle)", lRhoCu:"ρ cuivre (Ω·mm²/m)", lRhoAl:"ρ aluminium (Ω·mm²/m)", lNoteIf:"If min annoncé par la note (A, facultatif)",
+  hypNote:"ρ = 1,25 × ρ à 20 °C (conducteur chaud au défaut). Au-delà de 120 mm², ρ est majoré (+15 % à 150, +20 % à 185, +25 % à partir de 240 mm²) pour tenir compte de la réactance. Les deux circuits en défaut ont la même section et la même longueur. Neutre distribué : section du neutre égale à celle des phases.",
+  result:"Résultat", qBanner:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  vId:"Id double défaut", vIa:"Seuil Ia", vLmax:"Lmax",
+  ok:"VERT : Id ≥ Ia, le magnétique coupe au double défaut", bad:"ROUGE : Id < Ia, la coupure au double défaut n'est pas démontrée",
+  okRcd:"VERT : coupure assurée par le dispositif différentiel",
+  okText:"Longueur réelle {L} m ≤ longueur maximale {Lmax} m. Marge Id / Ia = {r}.",
+  badText:"Longueur réelle {L} m > longueur maximale {Lmax} m. Il manque {p} % de courant de défaut.",
+  rcdText:"Sans le différentiel : Id = {id} A pour Ia = {ia} A ({s}).",
+  noteLower:"La note annonce If min = {n} A, plus bas que la méthode conventionnelle ({c} A) : normal si l'amont est long ou faible ; c'est la valeur de la note, si ses données d'entrée sont justes, qui se compare au seuil : {v}.",
+  noteHigher:"La note annonce If min = {n} A, plus haut que la méthode conventionnelle ({c} A) : demander les données d'entrée (longueur, PE, source) avant de l'accepter.",
+  noteOk:"tient", noteNok:"ne tient pas",
+  n230:"Réseau 3 × 230 V : pas de neutre à distribuer ; la case « neutre distribué » est ignorée.",
+  schema:"Le double défaut, pas à pas", st0:"Sans défaut", st1:"1er défaut", st2:"2e défaut", play:"Lecture", pause:"Pause",
+  lgLoop:"boucle du double défaut",
+  step0:"Réseau isolé de la terre (ou relié par une impédance élevée). Le contrôleur permanent d'isolement (CPI) surveille l'isolement entre le réseau et la terre.",
+  step1:"Premier défaut L1 / masse 1 : le courant ne peut revenir que par les capacités du réseau et l'impédance éventuelle ; il reste faible, la masse ne prend pas une tension dangereuse si Id × RE ≤ UL. Rien ne coupe : le CPI signale, le défaut doit être recherché et éliminé sans retard (4.2.3.4 d.2).",
+  step2:"Deuxième défaut {c} / masse 2, sur un autre conducteur actif : la boucle passe par les deux circuits et le PE qui relie les masses. C'est un court-circuit sous {u} V, limité par deux longueurs de câble : Id = {id} A. Le magnétique doit couper (4.2.3.4 d.3).",
+  trip:"déclenche", noTrip:"ne déclenche pas", cpiAlarm:"ALARME", source:"source IT", imp:"Z", mass1:"masse 1", mass2:"masse 2", fault1:"1er défaut", fault2:"2e défaut", earth:"terre",
+  capa:"courant capacitif faible",
+  chartTitle:"Courant de défaut en fonction de la longueur", lgIT:"IT (ce cas)", lgTN:"TN, même circuit", lgPE2:"IT, PE de section double", lgIa:"seuil Ia",
+  axL:"longueur d'un circuit (m)", axI:"courant de défaut (A)",
+  rU:"Tension de la boucle", rRho:"ρ retenu", rM:"m = S / SPE", rIdTN:"Id en TN (même circuit)", rLmaxTN:"Lmax en TN", rRatio:"Rapport Lmax IT / TN", rUc:"Uc indicative (PE d'un circuit)", rMargin:"Marge Id / Ia", rRpe:"R du PE (un circuit)",
+  levers:"Leviers de correction", lvCase:"Levier", lvId:"Id", lvLmax:"Lmax", lvVerdict:"Verdict",
+  lvNow:"Situation actuelle", lvPE2:"PE de section supérieure ({s} mm²)", lvShort:"Raccourcir le circuit à {l} m", lvLowIm:"Seuil plus bas : Ia = {ia} A", lvRcd:"Dispositif différentiel sur le départ", lvRcdTxt:"indépendant de L", lvNoPE:"PE déjà au maximum (= section phase)",
+  levNote:"Matériel de classe II : plus de masse à relier, donc plus de double défaut sur ce récepteur ; rare pour un moteur. Le choix de la correction appartient au bureau d'études ; l'inspecteur constate.",
+  pass:"conforme", fail:"non démontré",
+  model:"Modèle, formules et limites", disclaimer:"Outil pédagogique, pas un outil de dimensionnement.",
+  schDesc:"Schéma IT : source isolée avec CPI, deux départs vers deux masses reliées par le PE. Étape : {s}.",
+  chartDesc:"Courant de double défaut en fonction de la longueur ; seuil Ia {ia} A ; longueur maximale {lmax} m ; longueur réelle {l} m."
+ },
+ nl:{
+  title:"IT-stelsel: de dubbele fout", subtitle:"Stroom bij dubbele fout, magnetische drempel en maximaal beveiligde lengte (conventionele methode)",
+  scenarios:"Vooraf ingestelde scenario's (voorbeelden)", scMotor:"Motorvertrek 4 mm², 30 m: beveiligd", scLong:"Zelfde vertrek, werkelijke lengte 60 m", scNeutral:"Verdeelde nulgeleider, 2,5 mm², C16, 40 m",
+  controls:"Parameters", lNet:"Net", net400:"3 × 400 V (U0 = 230 V)", net230:"3 × 230 V zonder nulgeleider",
+  lNeutral:"Verdeelde nulgeleider", hNeutral:"In IT in principe niet verdeeld (4.4.4.5). Wel verdeeld: het ongunstige geval is een fout op de nulgeleider van een andere kring.",
+  lMat:"Materiaal van de geleiders", matCu:"Koper", matAl:"Aluminium", lSph:"Doorsnede fase (mm²)", lSpe:"Doorsnede PE (mm²)",
+  lL:"Lengte van de kring", hL:"Lengte van één kring, van het verdeelbord tot de massa met de fout.",
+  lProt:"Beveiliging", pB:"Automaat curve B (5 × In)", pC:"Automaat curve C (10 × In)", pD:"Automaat curve D (20 × In)", pAdj:"Instelbare automaat (Im in A)", pFuse:"Smeltveiligheid gG (Ia van de curve)",
+  lIn:"In (A)", lIm:"Ingestelde Im (A)", lTol:"Tolerantie (%)", lIaFuse:"Ia van de smeltveiligheid (A)",
+  lRcd:"Differentieelinrichting op het vertrek", hRcd:"Hefboom: de onderbreking hangt niet meer af van de lengte (de lus loopt via de PE buiten de torus).",
+  hyp:"Aannames (aanpasbaar)", lK:"Spanningsfactor (conventionele methode)", lRhoCu:"ρ koper (Ω·mm²/m)", lRhoAl:"ρ aluminium (Ω·mm²/m)", lNoteIf:"If min volgens de rekennota (A, facultatief)",
+  hypNote:"ρ = 1,25 × ρ bij 20 °C (warme geleider bij de fout). Boven 120 mm² wordt ρ verhoogd (+15 % bij 150, +20 % bij 185, +25 % vanaf 240 mm²) om de reactantie in rekening te brengen. Beide foutieve kringen hebben dezelfde doorsnede en lengte. Verdeelde nulgeleider: doorsnede gelijk aan die van de fasen.",
+  result:"Resultaat", qBanner:"Didactisch hulpmiddel / hulp bij de controleberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).",
+  vId:"Id dubbele fout", vIa:"Drempel Ia", vLmax:"Lmax",
+  ok:"GROEN: Id ≥ Ia, de magnetische beveiliging onderbreekt bij de dubbele fout", bad:"ROOD: Id < Ia, de onderbreking bij de dubbele fout is niet aangetoond",
+  okRcd:"GROEN: onderbreking verzekerd door de differentieelinrichting",
+  okText:"Werkelijke lengte {L} m ≤ maximale lengte {Lmax} m. Marge Id / Ia = {r}.",
+  badText:"Werkelijke lengte {L} m > maximale lengte {Lmax} m. Er ontbreekt {p} % foutstroom.",
+  rcdText:"Zonder differentieel: Id = {id} A voor Ia = {ia} A ({s}).",
+  noteLower:"De nota vermeldt If min = {n} A, lager dan de conventionele methode ({c} A): normaal als het stroomopwaartse deel lang of zwak is; het is de waarde van de nota, als haar invoergegevens kloppen, die met de drempel wordt vergeleken: {v}.",
+  noteHigher:"De nota vermeldt If min = {n} A, hoger dan de conventionele methode ({c} A): vraag de invoergegevens (lengte, PE, bron) voor u ze aanvaardt.",
+  noteOk:"voldoet", noteNok:"voldoet niet",
+  n230:"Net 3 × 230 V: geen nulgeleider om te verdelen; het vakje « verdeelde nulgeleider » wordt genegeerd.",
+  schema:"De dubbele fout, stap voor stap", st0:"Zonder fout", st1:"1e fout", st2:"2e fout", play:"Afspelen", pause:"Pauze",
+  lgLoop:"lus van de dubbele fout",
+  step0:"Net geïsoleerd van de aarde (of via een hoge impedantie verbonden). De permanente isolatiecontroleur (PIC) bewaakt de isolatie tussen net en aarde.",
+  step1:"Eerste fout L1 / massa 1: de stroom kan alleen via de capaciteiten van het net en de eventuele impedantie terugvloeien; hij blijft klein, de massa krijgt geen gevaarlijke spanning als Id × RE ≤ UL. Er wordt niets onderbroken: de PIC signaleert, de fout moet zonder uitstel opgespoord en weggewerkt worden (4.2.3.4 d.2).",
+  step2:"Tweede fout {c} / massa 2, op een andere actieve geleider: de lus loopt door beide kringen en de PE die de massa's verbindt. Het is een kortsluiting onder {u} V, beperkt door twee kabellengtes: Id = {id} A. De magnetische beveiliging moet onderbreken (4.2.3.4 d.3).",
+  trip:"schakelt af", noTrip:"schakelt niet af", cpiAlarm:"ALARM", source:"IT-bron", imp:"Z", mass1:"massa 1", mass2:"massa 2", fault1:"1e fout", fault2:"2e fout", earth:"aarde",
+  capa:"kleine capacitieve stroom",
+  chartTitle:"Foutstroom in functie van de lengte", lgIT:"IT (dit geval)", lgTN:"TN, zelfde kring", lgPE2:"IT, PE met dubbele doorsnede", lgIa:"drempel Ia",
+  axL:"lengte van één kring (m)", axI:"foutstroom (A)",
+  rU:"Spanning van de lus", rRho:"Gebruikte ρ", rM:"m = S / SPE", rIdTN:"Id in TN (zelfde kring)", rLmaxTN:"Lmax in TN", rRatio:"Verhouding Lmax IT / TN", rUc:"Indicatieve Uc (PE van één kring)", rMargin:"Marge Id / Ia", rRpe:"R van de PE (één kring)",
+  levers:"Hefbomen voor correctie", lvCase:"Hefboom", lvId:"Id", lvLmax:"Lmax", lvVerdict:"Oordeel",
+  lvNow:"Huidige toestand", lvPE2:"PE met grotere doorsnede ({s} mm²)", lvShort:"Kring inkorten tot {l} m", lvLowIm:"Lagere drempel: Ia = {ia} A", lvRcd:"Differentieelinrichting op het vertrek", lvRcdTxt:"onafhankelijk van L", lvNoPE:"PE al maximaal (= doorsnede fase)",
+  levNote:"Materieel van klasse II: geen massa meer te verbinden, dus geen dubbele fout meer op deze verbruiker; zeldzaam voor een motor. De keuze van de correctie ligt bij het studiebureau; de inspecteur stelt vast.",
+  pass:"conform", fail:"niet aangetoond",
+  model:"Model, formules en beperkingen", disclaimer:"Didactisch hulpmiddel, geen dimensioneringstool.",
+  schDesc:"IT-stelsel: geïsoleerde bron met PIC, twee vertrekken naar twee massa's verbonden door de PE. Stap: {s}.",
+  chartDesc:"Stroom bij dubbele fout in functie van de lengte; drempel Ia {ia} A; maximale lengte {lmax} m; werkelijke lengte {l} m."
+ }
+};
+var lang = "fr";
+try { var qs = new URLSearchParams(location.search).get("lang"); if (qs==="nl"||qs==="fr") lang = qs; else if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+try { var st = localStorage.getItem("seco-itdd-lang"); if ((st==="nl"||st==="fr") && !/[?&]lang=/.test(location.search)) lang = st; } catch(e){}
+function t(k, vars){ var s = (I18N[lang][k]!==undefined)?I18N[lang][k]:k; if(vars){ for(var p in vars) s = s.split("{"+p+"}").join(vars[p]); } return s; }
+function fmt(x, n){ return x.toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+function fmtA(x){ return x>=100 ? fmt(Math.round(x),0) : fmt(x, x>=10?1:2); }
+
+/* ---------- model ---------- */
+var SECTIONS=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300];
+var CURVE={B:5,C:10,D:20};
+function rhoFactor(S){ if (S>=240) return 1.25; if (S>=185) return 1.20; if (S>=150) return 1.15; return 1; }
+/* p: {net:"400"|"230", neutral:bool, mat, sph, spe, L, prot, In, Im, tol, IaFuse, rcd, k, rhoCu, rhoAl} */
+function compute(p){
+  var U = p.net==="230" ? 230 : 400, U0 = p.net==="230" ? 230/Math.sqrt(3) : 230;
+  var neutral = p.neutral && p.net!=="230";
+  var Uloop = neutral ? U0 : U;
+  var rho = (p.mat==="al"?p.rhoAl:p.rhoCu) * rhoFactor(p.sph);
+  var S = p.sph, Spe = p.spe, m = S/Spe;
+  var Ia;
+  if (p.prot==="adj") Ia = p.Im*(1+p.tol/100);
+  else if (p.prot==="fuse") Ia = p.IaFuse;
+  else Ia = CURVE[p.prot]*p.In;
+  function idAt(L, spe){ return p.k*Uloop/(2*rho*L*(1/S+1/(spe||Spe))); }
+  function idTN(L){ return p.k*230/(rho*L*(1/S+1/Spe)); }
+  var Id = idAt(p.L);
+  var Lmax = p.k*Uloop*S/(2*rho*(1+m)*Ia);
+  var LmaxTN = p.k*230*S/(rho*(1+m)*Ia);
+  var Rpe = rho*p.L/Spe;
+  return {U:U, U0:U0, Uloop:Uloop, neutral:neutral, rho:rho, m:m, Ia:Ia, Id:Id, Lmax:Lmax, LmaxTN:LmaxTN,
+    IdTN:idTN(p.L), ratio:Lmax/LmaxTN, Uc:Id*Rpe, Rpe:Rpe, ok:Id>=Ia, okFinal:(Id>=Ia)||p.rcd, idAt:idAt, idTN:idTN};
+}
+
+/* ---------- state & UI ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var ids = ["net","neutral","mat","sph","spe","L","prot","In","Im","tol","Iafuse","rcd","k08","rhoCu","rhoAl","noteIf"];
+var SCEN = {
+  motor:   {net:"400",neutral:false,mat:"cu",sph:"4",spe:"4",L:30,prot:"adj",In:25,Im:327,tol:20,Iafuse:440,rcd:false},
+  long:    {net:"400",neutral:false,mat:"cu",sph:"4",spe:"4",L:60,prot:"adj",In:25,Im:327,tol:20,Iafuse:440,rcd:false},
+  neutral: {net:"400",neutral:true, mat:"cu",sph:"2.5",spe:"2.5",L:40,prot:"C",In:16,Im:160,tol:0,Iafuse:440,rcd:false}
+};
+var params=null, res=null, step=2, playing=false, timer=null;
+
+SECTIONS.forEach(function(s){
+  ["sph","spe"].forEach(function(id){ var o=document.createElement("option"); o.value=String(s); o.textContent=String(s).replace(".",","); $(id).appendChild(o); });
+});
+
+function num(id, lo, hi, def){ var v=parseFloat(String($(id).value).replace(",", ".")); if(!isFinite(v)) v=def; return Math.min(hi, Math.max(lo, v)); }
+function readParams(){
+  return {net:$("net").value, neutral:$("neutral").checked, mat:$("mat").value,
+    sph:parseFloat($("sph").value), spe:parseFloat($("spe").value), L:num("L",1,400,30), prot:$("prot").value,
+    In:num("In",0.1,4000,16), Im:num("Im",1,50000,160), tol:num("tol",0,50,20), IaFuse:num("Iafuse",1,50000,440),
+    rcd:$("rcd").checked, k:num("k08",0.5,1,0.8), rhoCu:num("rhoCu",0.015,0.03,0.0225), rhoAl:num("rhoAl",0.025,0.05,0.036),
+    noteIf: ($("noteIf").value===""?null:num("noteIf",0,100000,0))};
+}
+function syncVisibility(){
+  var pr=$("prot").value;
+  $("f-In").hidden = (pr==="adj"||pr==="fuse");
+  $("f-Im").hidden = pr!=="adj"; $("f-tol").hidden = pr!=="adj";
+  $("f-Ia").hidden = pr!=="fuse";
+  var is230=$("net").value==="230";
+  $("neutral").disabled = is230;
+  $("n230Warn").hidden = !(is230 && $("neutral").checked);
+}
+function recompute(){
+  syncVisibility();
+  params = readParams();
+  res = compute(params);
+  $("o-L").textContent = fmt(params.L,0)+" m";
+  renderVerdict(); renderReadouts(); renderLevers(); drawChart(); drawSchema();
+}
+function markScenario(key){
+  document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scen===key?"true":"false"); });
+}
+function applyScenario(key){
+  var s=SCEN[key];
+  for (var k in s){ var e=$(k); if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; }
+  markScenario(key); setStep(2); recompute();
+}
+
+/* ---------- verdict & readouts ---------- */
+function renderVerdict(){
+  var r=res, p=params, v=$("verdict");
+  v.className="verdict "+(r.okFinal?"ok":"bad");
+  $("vTag").textContent = p.rcd ? t("okRcd") : (r.ok?t("ok"):t("bad"));
+  $("vId").textContent = fmtA(r.Id)+" A";
+  $("vIa").textContent = fmtA(r.Ia)+" A";
+  $("vLmax").textContent = fmt(r.Lmax, r.Lmax<10?1:0)+" m";
+  var txt = r.ok ? t("okText",{L:fmt(p.L,0), Lmax:fmt(r.Lmax,0), r:fmt(r.Id/r.Ia,2)})
+                 : t("badText",{L:fmt(p.L,0), Lmax:fmt(r.Lmax,0), p:fmt(100*(1-r.Id/r.Ia),0)});
+  if (p.rcd) txt = t("rcdText",{id:fmtA(r.Id), ia:fmtA(r.Ia), s: r.ok?t("pass"):t("fail")});
+  $("vText").textContent = txt;
+  var w=$("noteWarn");
+  if (p.noteIf!==null && p.noteIf>0){
+    w.hidden=false;
+    w.textContent = p.noteIf < r.Id ? t("noteLower",{n:fmtA(p.noteIf), c:fmtA(r.Id), v:(p.noteIf>=r.Ia?t("noteOk"):t("noteNok"))})
+                                    : t("noteHigher",{n:fmtA(p.noteIf), c:fmtA(r.Id)});
+  } else w.hidden=true;
+}
+function renderReadouts(){
+  var r=res, p=params;
+  var ro=[
+    [t("rU"), fmt(r.Uloop,0)+" V"+(r.neutral?" (U0)":" (U)")],
+    [t("rRho"), fmt(r.rho,4)+" Ω·mm²/m"],
+    [t("rM"), fmt(r.m,2)],
+    [t("rRpe"), fmt(r.Rpe*1000,0)+" mΩ"],
+    [t("rUc"), fmt(r.Uc,0)+" V"],
+    [t("rMargin"), fmt(r.Id/r.Ia,2)],
+    [t("rIdTN"), fmtA(r.IdTN)+" A"],
+    [t("rLmaxTN"), fmt(r.LmaxTN,0)+" m"],
+    [t("rRatio"), fmt(r.ratio,3)]
+  ];
+  $("readouts").innerHTML = ro.map(function(x){ return '<div class="ro"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
+}
+function lever(label, id, lmax, ok){
+  return '<tr><td>'+label+'</td><td class="r">'+id+'</td><td class="r">'+lmax+'</td><td><span class="pill '+(ok?"ok":"bad")+'">'+(ok?t("pass"):t("fail"))+'</span></td></tr>';
+}
+function renderLevers(){
+  var p=params, r=res, rows=[];
+  rows.push('<tr><th>'+t("lvCase")+'</th><th>'+t("lvId")+'</th><th>'+t("lvLmax")+'</th><th>'+t("lvVerdict")+'</th></tr>');
+  rows.push(lever(t("lvNow"), fmtA(r.Id)+" A", fmt(r.Lmax,0)+" m", r.ok));
+  // bigger PE (next standard section, max = phase section)
+  var idx=SECTIONS.indexOf(p.spe), nxt=null;
+  for (var i=idx+1;i<SECTIONS.length;i++){ if (SECTIONS[i]<=p.sph){ nxt=SECTIONS[i]; } }
+  if (nxt!==null){
+    var q=Object.assign({},p,{spe:nxt}), rr=compute(q);
+    rows.push(lever(t("lvPE2",{s:fmt(nxt, nxt%1?1:0)}), fmtA(rr.Id)+" A", fmt(rr.Lmax,0)+" m", rr.ok));
+  } else rows.push('<tr><td>'+t("lvNoPE")+'</td><td class="r">–</td><td class="r">–</td><td></td></tr>');
+  // shorten to Lmax
+  var Ls=Math.max(1, Math.floor(r.Lmax));
+  if (!r.ok){ var q2=Object.assign({},p,{L:Ls}), r2=compute(q2); rows.push(lever(t("lvShort",{l:fmt(Ls,0)}), fmtA(r2.Id)+" A", fmt(r2.Lmax,0)+" m", r2.ok)); }
+  // lower threshold: Ia = 0.9 * Id
+  if (!r.ok){ var ia2=0.9*r.Id; rows.push('<tr><td>'+t("lvLowIm",{ia:fmtA(ia2)})+'</td><td class="r">'+fmtA(r.Id)+' A</td><td class="r">'+fmt(r.Lmax*r.Ia/ia2,0)+' m</td><td><span class="pill ok">'+t("pass")+'</span></td></tr>'); }
+  rows.push('<tr><td>'+t("lvRcd")+'</td><td class="r">'+fmtA(r.Id)+' A</td><td class="r">'+t("lvRcdTxt")+'</td><td><span class="pill ok">'+t("pass")+'</span></td></tr>');
+  $("levers").innerHTML = rows.join("");
+}
+
+/* ---------- SVG helpers ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for(var a in attrs) e.setAttribute(a, attrs[a]); if(text!==undefined) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ var d=svg.querySelector("desc"); Array.prototype.slice.call(svg.childNodes).forEach(function(n){ if(n!==d) svg.removeChild(n); }); }
+function css(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+
+/* ---------- schematic ---------- */
+function drawSchema(){
+  var svg=$("sch"); clearSvg(svg); var C=css(), r=res, p=params;
+  var neutral=r.neutral;
+  var yL=[70,92,114], yN=136, x0=120, x1=640, xa=300, xb=520, yM=330, yPE=405;
+  var cols=[C("--l1"),C("--l2"),C("--l3")];
+  // source (transformer secondary)
+  el("circle",{cx:52,cy:92,r:24,fill:"none",stroke:C("--wall"),"stroke-width":2.5},svg);
+  el("circle",{cx:76,cy:92,r:24,fill:"none",stroke:C("--wall"),"stroke-width":2.5},svg);
+  el("text",{x:10,y:46,"text-anchor":"start","font-size":14,fill:C("--muted")},svg,t("source")+" "+(p.net==="230"?"3×230 V":(neutral?"3×400 V + N":"3×400 V")));
+  // buses
+  for (var i=0;i<3;i++){
+    el("line",{x1:100,y1:yL[i],x2:x1,y2:yL[i],stroke:cols[i],"stroke-width":3},svg);
+    el("text",{x:x1-2,y:yL[i]-4,"text-anchor":"end","font-size":13,fill:cols[i]},svg,"L"+(i+1));
+  }
+  if (neutral){ el("line",{x1:100,y1:yN,x2:x1,y2:yN,stroke:C("--neu"),"stroke-width":3},svg); el("text",{x:x1-2,y:yN-4,"text-anchor":"end","font-size":13,fill:C("--neu")},svg,"N"); }
+  // neutral point -> impedance -> earth, CPI in parallel
+  el("line",{x1:64,y1:116,x2:64,y2:170,stroke:C("--wall"),"stroke-width":2},svg);
+  el("rect",{x:54,y:170,width:20,height:36,fill:C("--panel"),stroke:C("--wall"),"stroke-width":2},svg);
+  el("text",{x:44,y:194,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,t("imp"));
+  el("line",{x1:64,y1:206,x2:64,y2:yPE,stroke:C("--pe"),"stroke-width":2},svg);
+  el("line",{x1:64,y1:150,x2:110,y2:150,stroke:C("--wall"),"stroke-width":2},svg);
+  var alarm = step>=1;
+  el("rect",{x:92,y:170,width:44,height:34,rx:4,fill:alarm?C("--bad-bg"):C("--panel"),stroke:alarm?C("--bad"):C("--wall"),"stroke-width":2},svg);
+  el("text",{x:114,y:192,"text-anchor":"middle","font-size":13,"font-weight":700,fill:alarm?C("--bad"):C("--ink")},svg,lang==="nl"?"PIC":"CPI");
+  el("line",{x1:110,y1:150,x2:110,y2:170,stroke:C("--wall"),"stroke-width":2},svg);
+  el("line",{x1:114,y1:204,x2:114,y2:228,stroke:C("--pe"),"stroke-width":2},svg);
+  el("line",{x1:64,y1:228,x2:114,y2:228,stroke:C("--pe"),"stroke-width":2},svg);
+  if (alarm) el("text",{x:142,y:192,"font-size":13,"font-weight":800,fill:C("--bad"),"class":"blink"},svg,t("cpiAlarm"));
+  // earth symbol
+  function earth(x,y){ el("line",{x1:x-14,y1:y,x2:x+14,y2:y,stroke:C("--pe"),"stroke-width":2.5},svg); el("line",{x1:x-9,y1:y+6,x2:x+9,y2:y+6,stroke:C("--pe"),"stroke-width":2.5},svg); el("line",{x1:x-4,y1:y+12,x2:x+4,y2:y+12,stroke:C("--pe"),"stroke-width":2.5},svg); }
+  // PE bar
+  el("line",{x1:64,y1:yPE,x2:xb+40,y2:yPE,stroke:C("--pe"),"stroke-width":4},svg);
+  el("text",{x:200,y:yPE-6,"font-size":13,fill:C("--pe")},svg,"PE "+fmt(p.spe,p.spe%1?1:0)+" mm²");
+  earth(64,yPE+2);
+  // feeders
+  var f2c = neutral ? yN : yL[1];
+  var f2col = neutral ? C("--neu") : cols[1];
+  var feeders=[{x:xa, y0:yL[0], col:cols[0], lab:"L1", m:t("mass1"), f:t("fault1"), on:step>=1},
+               {x:xb, y0:f2c, col:f2col, lab:neutral?"N":"L2", m:t("mass2"), f:t("fault2"), on:step>=2}];
+  feeders.forEach(function(f){
+    el("circle",{cx:f.x,cy:f.y0,r:4,fill:f.col},svg);
+    el("line",{x1:f.x,y1:f.y0,x2:f.x,y2:190,stroke:f.col,"stroke-width":3},svg);
+    // breaker
+    var opened = step>=2 && (r.ok || p.rcd);
+    el("rect",{x:f.x-12,y:190,width:24,height:30,rx:3,fill:C("--panel"),stroke:C("--wall"),"stroke-width":2},svg);
+    if (opened) el("line",{x1:f.x-8,y1:214,x2:f.x+8,y2:196,stroke:C("--ok"),"stroke-width":3},svg);
+    else el("line",{x1:f.x,y1:196,x2:f.x,y2:214,stroke:f.col,"stroke-width":3},svg);
+    el("line",{x1:f.x,y1:220,x2:f.x,y2:yM-30,stroke:f.col,"stroke-width":3},svg);
+    el("text",{x:f.x+16,y:262,"font-size":13,fill:C("--muted")},svg,"L = "+fmt(p.L,0)+" m");
+    el("text",{x:f.x+16,y:278,"font-size":13,fill:C("--muted")},svg,fmt(p.sph,p.sph%1?1:0)+" / "+fmt(p.spe,p.spe%1?1:0)+" mm²");
+    // mass (motor housing)
+    el("rect",{x:f.x-40,y:yM-30,width:80,height:56,rx:8,fill:C("--room"),stroke:C("--wall"),"stroke-width":2.5},svg);
+    el("circle",{cx:f.x,cy:yM-2,r:16,fill:"none",stroke:C("--wall"),"stroke-width":2},svg);
+    el("text",{x:f.x,y:yM+3,"text-anchor":"middle","font-size":14,"font-weight":700,fill:C("--ink")},svg,"M");
+    el("text",{x:f.x-44,y:yM+42,"text-anchor":"start","font-size":13,fill:C("--muted")},svg,f.m);
+    // PE from mass to bar
+    el("line",{x1:f.x+30,y1:yM+26,x2:f.x+30,y2:yPE,stroke:C("--pe"),"stroke-width":3},svg);
+    if (f.on){
+      // fault mark: lightning between conductor and housing
+      var fx=f.x-22, fy=yM-38;
+      el("polyline",{points:[f.x-2,fy-8, fx+6,fy, f.x-8,fy+2, fx-2,fy+12].join(" "),fill:"none",stroke:C("--fault"),"stroke-width":3},svg);
+      el("text",{x:f.x-46,y:fy-12,"text-anchor":"end","font-size":13,"font-weight":700,fill:C("--fault")},svg,f.f+" ("+f.lab+")");
+      if (step>=2) el("text",{x:f.x+16,y:206,"font-size":13,"font-weight":700,fill:(r.ok||p.rcd)?C("--ok"):C("--bad")},svg,(r.ok||p.rcd)?t("trip"):t("noTrip"));
+    }
+  });
+  // first-fault capacitive current hint
+  if (step===1){
+    el("path",{d:"M "+(xa-20)+" "+(yM+26)+" C "+(xa-40)+" 380 160 380 120 "+(yPE-60),fill:"none",stroke:C("--fault"),"stroke-width":1.5,"stroke-dasharray":"4 5","class":"flow"},svg);
+    el("text",{x:130,y:360,"font-size":13,fill:C("--fault")},svg,t("capa"));
+  }
+  // loop
+  if (step===2){
+    var w = Math.max(3, Math.min(9, 2+Math.log10(Math.max(1,r.Id))*1.6));
+    var pts=[[xa-6,yL[0]+2],[xa-6,yM-30],[xa-6,yM+30],[xa+30,yM+30],[xa+30,yPE-6],[xb+30,yPE-6],[xb+30,yM+30],[xb+6,yM+30],[xb+6,yM-30],[xb+6,f2c+2],[xb+6,f2c+6],[160,f2c+6],[160,yL[0]+6],[xa-6,yL[0]+6]];
+    el("polyline",{points:pts.map(function(q){return q.join(",");}).join(" "),fill:"none",stroke:C("--loop"),"stroke-width":w,"stroke-linejoin":"round","class":"flow","stroke-opacity":"0.85"},svg);
+    el("rect",{x:330,y:yPE+6,width:170,height:26,rx:6,fill:C("--panel"),stroke:C("--loop"),"stroke-width":1.5},svg);
+    el("text",{x:415,y:yPE+24,"text-anchor":"middle","font-size":14,"font-weight":800,fill:C("--loop")},svg,"Id ≈ "+fmtA(r.Id)+" A");
+    el("text",{x:415,y:yPE-14,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,"Ia = "+fmtA(r.Ia)+" A · Uc ≈ "+fmt(r.Uc,0)+" V");
+  }
+  $("schDesc").textContent = t("schDesc",{s:t("st"+step)});
+  $("stepText").textContent = step===0 ? t("step0") : step===1 ? t("step1") : t("step2",{c:neutral?"N":"L2", u:fmt(r.Uloop,0), id:fmtA(r.Id)});
+  document.querySelectorAll("[data-step]").forEach(function(b){ b.setAttribute("aria-pressed", String(+b.dataset.step===step)); });
+}
+function setStep(s){ step=s; if (res) drawSchema(); }
+function setPlaying(on){
+  playing=on; $("play").textContent = on?t("pause"):t("play");
+  if (timer){ clearInterval(timer); timer=null; }
+  if (on){ setStep(0); timer=setInterval(function(){ if (step<2) setStep(step+1); else setPlaying(false); }, 2200); }
+}
+
+/* ---------- chart ---------- */
+var CH={x0:70,x1:545,y0:20,y1:286};
+function drawChart(){
+  var svg=$("chart"); clearSvg(svg); var C=css(), r=res, p=params;
+  var Lend = Math.max(20, Math.min(1000, Math.max(p.L*1.6, Math.min(r.LmaxTN*1.2, 3*Math.max(r.Lmax,p.L)))));
+  var Ymax = Math.max(r.Ia*3, r.idAt(Math.max(1,p.L))*1.3);
+  Ymax = niceCeil(Ymax);
+  function X(L){ return CH.x0 + L/Lend*(CH.x1-CH.x0); }
+  function Y(I){ return CH.y1 - Math.min(I,Ymax)/Ymax*(CH.y1-CH.y0); }
+  // grid
+  var xs=niceStep(Lend/6), ys=niceStep(Ymax/5);
+  for (var L=0; L<=Lend+1e-9; L+=xs){ el("line",{x1:X(L),y1:CH.y0,x2:X(L),y2:CH.y1,stroke:C("--line"),"stroke-width":1},svg); el("text",{x:X(L),y:CH.y1+16,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,fmt(L,0)); }
+  for (var I=0; I<=Ymax+1e-9; I+=ys){ el("line",{x1:CH.x0,y1:Y(I),x2:CH.x1,y2:Y(I),stroke:C("--line"),"stroke-width":1},svg); el("text",{x:CH.x0-6,y:Y(I)+4,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,fmt(I,0)); }
+  el("text",{x:(CH.x0+CH.x1)/2,y:CH.y1+36,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,t("axL"));
+  el("text",{x:14,y:(CH.y0+CH.y1)/2,"text-anchor":"middle","font-size":14,fill:C("--muted"),transform:"rotate(-90 14 "+((CH.y0+CH.y1)/2)+")"},svg,t("axI"));
+  function curve(fn, color, dash, w){
+    var pts=[]; for (var k=1;k<=160;k++){ var Lk=Lend*k/160; var v=fn(Lk); if (v>Ymax*1.05) continue; pts.push(X(Lk).toFixed(1)+","+Y(v).toFixed(1)); }
+    el("polyline",{points:pts.join(" "),fill:"none",stroke:color,"stroke-width":w||2.5,"stroke-dasharray":dash||""},svg);
+  }
+  curve(function(L){ return r.idTN(L); }, C("--tn"), "7 5", 2);
+  var idx=SECTIONS.indexOf(p.spe), pe2=Math.min(p.sph, p.spe*2);
+  if (pe2>p.spe) curve(function(L){ return r.idAt(L, pe2); }, C("--pe"), "3 4", 2);
+  curve(function(L){ return r.idAt(L); }, C("--accent"), "", 3);
+  // Ia line
+  el("line",{x1:CH.x0,y1:Y(r.Ia),x2:CH.x1,y2:Y(r.Ia),stroke:C("--bad"),"stroke-width":2},svg);
+  el("text",{x:CH.x1-4,y:Y(r.Ia)-6,"text-anchor":"end","font-size":13,"font-weight":700,fill:C("--bad")},svg,"Ia = "+fmtA(r.Ia)+" A");
+  // Lmax marker
+  if (r.Lmax<=Lend){
+    el("line",{x1:X(r.Lmax),y1:CH.y0,x2:X(r.Lmax),y2:CH.y1,stroke:C("--accent"),"stroke-width":1.5,"stroke-dasharray":"3 4"},svg);
+    el("text",{x:X(r.Lmax)+4,y:CH.y0+12,"font-size":13,"font-weight":700,fill:C("--accent")},svg,"Lmax "+fmt(r.Lmax,0)+" m");
+  }
+  if (r.LmaxTN<=Lend){
+    el("text",{x:X(r.LmaxTN)+4,y:CH.y0+28,"font-size":13,fill:C("--tn")},svg,"TN "+fmt(r.LmaxTN,0)+" m");
+    el("circle",{cx:X(r.LmaxTN),cy:Y(r.Ia),r:4,fill:C("--tn")},svg);
+  }
+  // current point
+  var col = r.ok?C("--ok"):C("--bad");
+  el("circle",{cx:X(p.L),cy:Y(r.Id),r:7,fill:col,stroke:C("--panel"),"stroke-width":2},svg);
+  el("text",{x:X(p.L)+(X(p.L)>CH.x1-120?-10:10),y:Y(r.Id)-10,"text-anchor":X(p.L)>CH.x1-120?"end":"start","font-size":13,"font-weight":700,fill:col},svg,fmt(p.L,0)+" m : "+fmtA(r.Id)+" A");
+  $("chartDesc").textContent = t("chartDesc",{ia:fmtA(r.Ia), lmax:fmt(r.Lmax,0), l:fmt(p.L,0)});
+}
+function niceStep(x){ var e=Math.pow(10,Math.floor(Math.log10(x))), f=x/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }
+function niceCeil(x){ var s=niceStep(x/5); return Math.ceil(x/s)*s; }
+
+/* ---------- language ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.dataset.i18n); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.dataset.lang!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", String(lang==="fr")); $("lang-nl").setAttribute("aria-pressed", String(lang==="nl"));
+  document.title = lang==="nl" ? "IT-stelsel: dubbele fout" : "Schéma IT : double défaut";
+  $("play").textContent = playing?t("pause"):t("play");
+  if (params) recompute();
+}
+function setLang(l){ lang=l; try{ localStorage.setItem("seco-itdd-lang", l); }catch(e){} applyLang(); }
+
+/* ---------- wiring ---------- */
+$("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+$("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.dataset.scen); }); });
+document.querySelectorAll("[data-step]").forEach(function(b){ b.addEventListener("click", function(){ setPlaying(false); setStep(+b.dataset.step); }); });
+ids.forEach(function(id){ var e=$(id); var ev=(e.tagName==="SELECT"||e.type==="checkbox")?"change":"input"; e.addEventListener(ev, function(){ markScenario(null); recompute(); }); });
+$("play").addEventListener("click", function(){ setPlaying(!playing); });
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ drawChart(); drawSchema(); }); } catch(e){}
+
+/* test hook (read-only) */
+window.__itdd = { compute:compute, scenarios:SCEN, get res(){ return res; }, get params(){ return params; }, setStep:setStep };
+
+applyLang();
+applyScenario("motor");
+})();
+</script>
+</body>
+</html>

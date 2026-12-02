@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Boucle de défaut TN</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5;
+  --room:#fbfbfc; --wall:#3c434d; --person:#7a3db8; --focus:#f2a900;
+  --cur:#d9480f; --phase:#8a4b16; --neutral:#1f63b8; --pe:#2f8f3a; --earth:#8a6d3b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+    --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+    --cur:#ff7a3d; --phase:#d9965a; --neutral:#6aa8f0; --pe:#6cd07a; --earth:#c9a86a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+  --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+  --cur:#ff7a3d; --phase:#d9965a; --neutral:#6aa8f0; --pe:#6cd07a; --earth:#c9a86a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:320px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}}
+.banner{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:10px;border:2px solid var(--bad);background:var(--bad-bg);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:38px}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field[hidden]{display:none}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
+select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:36px}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em;font-size:1.05rem}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.checks li{padding-left:26px;position:relative;font-variant-numeric:tabular-nums}
+.checks li::before{position:absolute;left:0;top:0;font-weight:800}
+.checks li.ok::before{content:"\2713";color:var(--ok)}
+.checks li.bad::before{content:"\2717";color:var(--bad)}
+.checks li.info::before{content:"i";color:var(--accent);left:6px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.disclaimer{font-weight:700;color:var(--bad)}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.blink{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.flow,.blink{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Boucle de défaut en schéma TN</h1>
+    <p class="sub" data-i18n="subtitle">Courant de défaut au point le plus éloigné, courant de coupure Ia et longueur maximale protégée</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+
+<main>
+  <p class="banner" role="note" data-i18n="qnote">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios préréglés</h2>
+      <div class="scen">
+        <button type="button" data-scen="ok" data-i18n="scOk">Prises : Zs mesurée 1,8 Ω, disjoncteur B16</button>
+        <button type="button" data-scen="curveC" data-i18n="scC">Même circuit en courbe C16 : Zs trop élevée</button>
+        <button type="button" data-scen="fuse" data-i18n="scFuse">Sous-distribution 250 m, 16 mm², fusible gG 63 A</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Paramètres</h2>
+      <div class="field">
+        <label for="src" data-i18n="lSrc">Donnée au point le plus éloigné</label>
+        <select id="src">
+          <option value="zs" data-i18n="sZs">Impédance de boucle Zs mesurée</option>
+          <option value="icc" data-i18n="sIcc">Courant de défaut Icc mesuré</option>
+          <option value="len" data-i18n="sLen">Longueur de câble (méthode conventionnelle)</option>
+        </select>
+      </div>
+      <div class="field" id="f-Zs">
+        <label for="Zs"><span>Zs</span><output for="Zs" id="o-Zs"></output></label>
+        <input type="range" id="Zs" min="0.05" max="5" step="0.01" value="0.9">
+      </div>
+      <div class="field" id="f-Icc">
+        <label for="Icc"><span>Icc</span><output for="Icc" id="o-Icc"></output></label>
+        <input type="range" id="Icc" min="20" max="6000" step="10" value="250">
+      </div>
+      <div class="field" id="f-L">
+        <label for="L"><span data-i18n="lL">Longueur du circuit L</span><output for="L" id="o-L"></output></label>
+        <input type="range" id="L" min="1" max="400" step="1" value="40">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="prot" data-i18n="lProt">Protection</label>
+          <select id="prot">
+            <option value="B" data-i18n="pB">Disjoncteur B</option>
+            <option value="C" data-i18n="pC">Disjoncteur C</option>
+            <option value="D" data-i18n="pD">Disjoncteur D</option>
+            <option value="gG" data-i18n="pG">Fusible gG</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="In" data-i18n="lIn">Calibre In (A)</label>
+          <select id="In"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="circ" data-i18n="lCirc">Type de circuit</label>
+        <select id="circ">
+          <option value="final" data-i18n="cFinal">Circuit terminal ≤ 32 A</option>
+          <option value="dist" data-i18n="cDist">Circuit de distribution (ou terminal > 32 A)</option>
+        </select>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="S" data-i18n="lS">S phase (mm²)</label>
+          <select id="S"></select>
+        </div>
+        <div class="field">
+          <label for="SPE" data-i18n="lSPE">S PE (mm²)</label>
+          <select id="SPE"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="mat" data-i18n="lMat">Matériau des conducteurs</label>
+        <select id="mat">
+          <option value="cu" data-i18n="mCu">Cuivre</option>
+          <option value="al" data-i18n="mAl">Aluminium</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="U0" data-i18n="lU0">Tension phase-terre U0 (V)</label><input type="number" id="U0" min="50" max="690" step="1" value="230"></div>
+          <div><label for="rhoCu" data-i18n="lRhoCu">ρ cuivre à chaud (Ω·mm²/m)</label><input type="number" id="rhoCu" min="0.01" max="0.05" step="0.0005" value="0.0225"></div>
+          <div><label for="rhoAl" data-i18n="lRhoAl">ρ aluminium à chaud (Ω·mm²/m)</label><input type="number" id="rhoAl" min="0.02" max="0.08" step="0.0005" value="0.036"></div>
+          <div><label for="kB" data-i18n="lkB">Ia / In courbe B</label><input type="number" id="kB" min="3" max="5" step="0.5" value="5"></div>
+          <div><label for="kC" data-i18n="lkC">Ia / In courbe C</label><input type="number" id="kC" min="5" max="10" step="0.5" value="10"></div>
+          <div><label for="kD" data-i18n="lkD">Ia / In courbe D</label><input type="number" id="kD" min="10" max="20" step="0.5" value="20"></div>
+          <div><label for="kg04" data-i18n="lkg04">gG : Ia / In à 0,4 s (exemple)</label><input type="number" id="kg04" min="4" max="15" step="0.1" value="8"></div>
+          <div><label for="kg5" data-i18n="lkg5">gG : Ia / In à 5 s (exemple)</label><input type="number" id="kg5" min="2.5" max="8" step="0.1" value="5"></div>
+          <div><label for="fZs" data-i18n="lfZs">Majoration de Zs / Icc mesurés</label><input type="number" id="fZs" min="1" max="2" step="0.05" value="1"></div>
+        </div>
+        <p class="note" data-i18n="hypNote">Les rapports Ia/In des fusibles gG sont des valeurs d'exemple : lire la courbe temps-courant du fabricant. La majoration (par ex. 1,5) tient compte de l'échauffement des conducteurs lorsque Zs est mesurée à froid.</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" class="sr" data-i18n="result">Résultat</h2>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <ul class="checks" id="vChecks"></ul>
+      </div>
+      <div class="readouts" id="readouts"></div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-sch">
+        <h2 id="h-sch" data-i18n="schema">Boucle de défaut phase-PE</h2>
+        <svg id="schema" viewBox="0 0 660 360" role="img" aria-labelledby="schDesc"><desc id="schDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--phase)" data-i18n="lgL">phase</span>
+          <span style="color:var(--pe)" data-i18n="lgPE">conducteur de protection (PE)</span>
+          <span style="color:var(--cur)" data-i18n="lgCur">courant de défaut</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Longueur maximale protégée selon la section</h2>
+        <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <p class="note" data-i18n="chartNote">Échelle logarithmique ; même protection, même rapport m = S/SPE.</p>
+      </section>
+    </div>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Formules, hypothèses et références</h2>
+      <p class="disclaimer" data-i18n="disclaimer">Aide au contre-calcul : vérifier les clauses sur le texte en vigueur du RGIE avant tout usage en rapport.</p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Condition de coupure automatique en schéma TN</b> (RGIE Livre 1, partie 4, protection en cas de défaut, schéma TN ; même principe que HD 60364-4-41, 411.4.4) : <code>Zs · Ia ≤ U0</code>, soit <code>Ik ≥ Ia</code>, Ia étant le courant qui assure la coupure dans le temps exigé.</li>
+          <li><b>Temps de coupure exigé</b> (valeurs de référence de HD 60364-4-41, 411.3.2, à confirmer sur le RGIE Livre 1) : circuits terminaux ≤ 32 A : 0,8 s si 50 V &lt; U0 ≤ 120 V, 0,4 s si U0 ≤ 230 V, 0,2 s si U0 ≤ 400 V, 0,1 s au-delà ; circuits de distribution : 5 s.</li>
+          <li><b>Ia des disjoncteurs</b> : limite haute du déclencheur instantané (EN 60898-1) : 5·In (B), 10·In (C), 20·In (D) ; coupure alors en moins de 0,1 s, donc valable pour tous les temps ci-dessus.</li>
+          <li><b>Ia des fusibles gG</b> : interpolation log-log entre deux points d'exemple de la courbe (Ia/In à 0,4 s et à 5 s) : <code>Ia(t) = k04·In·(t/0,4)^e</code>, <code>e = ln(k5/k04)/ln(12,5)</code>.</li>
+          <li><b>Mesure</b> : <code>Ik = U0 / (Zs · f)</code> ou <code>Ik = Icc / f</code>, f = majoration choisie (1 par défaut).</li>
+          <li><b>Méthode conventionnelle</b> (hypothèse : 80 % de U0 disponibles à l'origine du circuit en défaut ; réactance négligée, valable jusqu'à environ 120 mm²) : <code>Ik = 0,8·U0 / ((1+m)·ρ·L/S)</code>, m = S/SPE, ρ à chaud = 1,25 × ρ à 20 °C. D'où <code>Lmax = 0,8·U0·S / ((1+m)·ρ·Ia)</code>.</li>
+        </ul>
+        <p><b>Limites</b> : réactance et impédance amont ignorées dans la méthode conventionnelle (le facteur 0,8 les couvre en ordre de grandeur) ; courbes des fusibles approchées par deux points ; ne traite ni le schéma TT ni le schéma IT ; les numéros de clause du RGIE Livre 1 sont à confirmer sur le texte en vigueur lors de la validation de l'outil.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Voorwaarde voor automatische onderbreking in TN-stelsel</b> (AREI Boek 1, deel 4, bescherming bij een fout, TN-stelsel; zelfde principe als HD 60364-4-41, 411.4.4): <code>Zs · Ia ≤ U0</code>, d.w.z. <code>Ik ≥ Ia</code>, met Ia de stroom die de onderbreking binnen de vereiste tijd verzekert.</li>
+          <li><b>Vereiste uitschakeltijd</b> (referentiewaarden van HD 60364-4-41, 411.3.2, te bevestigen in AREI Boek 1): eindkringen ≤ 32 A: 0,8 s als 50 V &lt; U0 ≤ 120 V, 0,4 s als U0 ≤ 230 V, 0,2 s als U0 ≤ 400 V, 0,1 s daarboven; verdeelkringen: 5 s.</li>
+          <li><b>Ia van automaten</b>: bovengrens van de ogenblikkelijke uitschakeling (EN 60898-1): 5·In (B), 10·In (C), 20·In (D); onderbreking dan in minder dan 0,1 s, dus geldig voor alle bovenstaande tijden.</li>
+          <li><b>Ia van gG-smeltveiligheden</b>: log-log interpolatie tussen twee voorbeeldpunten van de curve (Ia/In bij 0,4 s en bij 5 s): <code>Ia(t) = k04·In·(t/0,4)^e</code>, <code>e = ln(k5/k04)/ln(12,5)</code>.</li>
+          <li><b>Meting</b>: <code>Ik = U0 / (Zs · f)</code> of <code>Ik = Icc / f</code>, f = gekozen toeslagfactor (standaard 1).</li>
+          <li><b>Conventionele methode</b> (aanname: 80 % van U0 beschikbaar aan het begin van de kring in fout; reactantie verwaarloosd, geldig tot ongeveer 120 mm²): <code>Ik = 0,8·U0 / ((1+m)·ρ·L/S)</code>, m = S/SPE, ρ warm = 1,25 × ρ bij 20 °C. Vandaar <code>Lmax = 0,8·U0·S / ((1+m)·ρ·Ia)</code>.</li>
+        </ul>
+        <p><b>Beperkingen</b>: reactantie en stroomopwaartse impedantie genegeerd in de conventionele methode (de factor 0,8 dekt ze bij benadering); smeltcurven benaderd met twee punten; behandelt noch het TT- noch het IT-stelsel; de clausulenummers van AREI Boek 1 moeten bij de validatie van het hulpmiddel op de geldende tekst worden bevestigd.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+var I18N = {
+ fr:{
+  title:"Boucle de défaut en schéma TN", subtitle:"Courant de défaut au point le plus éloigné, courant de coupure Ia et longueur maximale protégée",
+  qnote:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios préréglés", scOk:"Prises : Zs mesurée 1,8 Ω, disjoncteur B16", scC:"Même circuit en courbe C16 : Zs trop élevée", scFuse:"Sous-distribution 250 m, 16 mm², fusible gG 63 A",
+  controls:"Paramètres", lSrc:"Donnée au point le plus éloigné", sZs:"Impédance de boucle Zs mesurée", sIcc:"Courant de défaut Icc mesuré", sLen:"Longueur de câble (méthode conventionnelle)",
+  lL:"Longueur du circuit L", lProt:"Protection", pB:"Disjoncteur B", pC:"Disjoncteur C", pD:"Disjoncteur D", pG:"Fusible gG", lIn:"Calibre In (A)",
+  lCirc:"Type de circuit", cFinal:"Circuit terminal ≤ 32 A", cDist:"Circuit de distribution (ou terminal > 32 A)",
+  lS:"S phase (mm²)", lSPE:"S PE (mm²)", lMat:"Matériau des conducteurs", mCu:"Cuivre", mAl:"Aluminium",
+  hyp:"Hypothèses (modifiables)", lU0:"Tension phase-terre U0 (V)", lRhoCu:"ρ cuivre à chaud (Ω·mm²/m)", lRhoAl:"ρ aluminium à chaud (Ω·mm²/m)",
+  lkB:"Ia / In courbe B", lkC:"Ia / In courbe C", lkD:"Ia / In courbe D", lkg04:"gG : Ia / In à 0,4 s (exemple)", lkg5:"gG : Ia / In à 5 s (exemple)", lfZs:"Majoration de Zs / Icc mesurés",
+  hypNote:"Les rapports Ia/In des fusibles gG sont des valeurs d'exemple : lire la courbe temps-courant du fabricant. La majoration (par ex. 1,5) tient compte de l'échauffement des conducteurs lorsque Zs est mesurée à froid.",
+  result:"Résultat", schema:"Boucle de défaut phase-PE", chartTitle:"Longueur maximale protégée selon la section", chartNote:"Échelle logarithmique ; même protection, même rapport m = S/SPE.",
+  lgL:"phase", lgPE:"conducteur de protection (PE)", lgCur:"courant de défaut",
+  model:"Formules, hypothèses et références", disclaimer:"Aide au contre-calcul : vérifier les clauses sur le texte en vigueur du RGIE avant tout usage en rapport.",
+  ok:"VERT : coupure dans le temps exigé", bad:"ROUGE : coupure non garantie dans le temps exigé",
+  ck1:"Courant de défaut Ik = {ik} A {op} Ia = {ia} A (coupure en ≤ {t} s)",
+  ckL:"Longueur L = {l} m {op} Lmax = {lmax} m",
+  ckInfoL:"Pour information : longueur maximale protégée avec {s} mm² : {lmax} m",
+  rIk:"Ik au point éloigné", rIa:"Ia (coupure en t exigé)", rT:"Temps exigé", rZsMax:"Zs maximale admise", rLmax:"Longueur maximale", rM:"m = S/SPE", rTest:"Temps de coupure estimé",
+  instant:"< 0,1 s (instantané)", thermal:"zone thermique (> 0,1 s, voir courbe)", over:"> 5 s (hors plage d'interpolation)", under:"< 0,4 s (hors plage d'interpolation)",
+  net:"source", board:"tableau", load:"point le plus éloigné", fault:"défaut", trips:"coupe", noTrip:"ne coupe pas à temps",
+  axS:"section (mm²)", axL:"Lmax (m)",
+  schDesc:"Boucle phase-PE en TN : Ik = {ik} A, Ia = {ia} A, protection {p} {in} A, longueur {l} m.",
+  chartDesc:"Longueurs maximales protégées par section pour {p} {in} A ; section actuelle {s} mm² : {lmax} m."
+ },
+ nl:{
+  title:"Foutlus in TN-stelsel", subtitle:"Foutstroom op het verst gelegen punt, uitschakelstroom Ia en maximale beschermde lengte",
+  qnote:"Didactisch hulpmiddel / hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).",
+  scenarios:"Vooraf ingestelde scenario's", scOk:"Stopcontacten: gemeten Zs 1,8 Ω, automaat B16", scC:"Zelfde kring met curve C16: Zs te hoog", scFuse:"Onderverdeling 250 m, 16 mm², smeltveiligheid gG 63 A",
+  controls:"Parameters", lSrc:"Gegeven op het verst gelegen punt", sZs:"Gemeten lusimpedantie Zs", sIcc:"Gemeten foutstroom Icc", sLen:"Kabellengte (conventionele methode)",
+  lL:"Lengte van de kring L", lProt:"Beveiliging", pB:"Automaat B", pC:"Automaat C", pD:"Automaat D", pG:"Smeltveiligheid gG", lIn:"Kaliber In (A)",
+  lCirc:"Type kring", cFinal:"Eindkring ≤ 32 A", cDist:"Verdeelkring (of eindkring > 32 A)",
+  lS:"S fase (mm²)", lSPE:"S PE (mm²)", lMat:"Geleidermateriaal", mCu:"Koper", mAl:"Aluminium",
+  hyp:"Aannames (aanpasbaar)", lU0:"Spanning fase-aarde U0 (V)", lRhoCu:"ρ koper warm (Ω·mm²/m)", lRhoAl:"ρ aluminium warm (Ω·mm²/m)",
+  lkB:"Ia / In curve B", lkC:"Ia / In curve C", lkD:"Ia / In curve D", lkg04:"gG: Ia / In bij 0,4 s (voorbeeld)", lkg5:"gG: Ia / In bij 5 s (voorbeeld)", lfZs:"Toeslagfactor op gemeten Zs / Icc",
+  hypNote:"De verhoudingen Ia/In van gG-smeltveiligheden zijn voorbeeldwaarden: lees de tijd-stroomcurve van de fabrikant. De toeslagfactor (bv. 1,5) houdt rekening met de opwarming van de geleiders wanneer Zs koud gemeten wordt.",
+  result:"Resultaat", schema:"Foutlus fase-PE", chartTitle:"Maximale beschermde lengte per sectie", chartNote:"Logaritmische schaal; zelfde beveiliging, zelfde verhouding m = S/SPE.",
+  lgL:"fase", lgPE:"beschermingsgeleider (PE)", lgCur:"foutstroom",
+  model:"Formules, aannames en referenties", disclaimer:"Hulp bij tegenberekening: de clausules nakijken in de geldende tekst van het AREI vóór gebruik in een verslag.",
+  ok:"GROEN: onderbreking binnen de vereiste tijd", bad:"ROOD: onderbreking niet gewaarborgd binnen de vereiste tijd",
+  ck1:"Foutstroom Ik = {ik} A {op} Ia = {ia} A (onderbreking in ≤ {t} s)",
+  ckL:"Lengte L = {l} m {op} Lmax = {lmax} m",
+  ckInfoL:"Ter informatie: maximale beschermde lengte met {s} mm²: {lmax} m",
+  rIk:"Ik op het verst gelegen punt", rIa:"Ia (onderbreking in vereiste t)", rT:"Vereiste tijd", rZsMax:"Maximaal toegelaten Zs", rLmax:"Maximale lengte", rM:"m = S/SPE", rTest:"Geschatte uitschakeltijd",
+  instant:"< 0,1 s (ogenblikkelijk)", thermal:"thermische zone (> 0,1 s, zie curve)", over:"> 5 s (buiten interpolatiebereik)", under:"< 0,4 s (buiten interpolatiebereik)",
+  net:"bron", board:"bord", load:"verst gelegen punt", fault:"fout", trips:"schakelt uit", noTrip:"schakelt niet tijdig uit",
+  axS:"sectie (mm²)", axL:"Lmax (m)",
+  schDesc:"Foutlus fase-PE in TN: Ik = {ik} A, Ia = {ia} A, beveiliging {p} {in} A, lengte {l} m.",
+  chartDesc:"Maximale beschermde lengtes per sectie voor {p} {in} A; huidige sectie {s} mm²: {lmax} m."
+ }
+};
+var LANG_KEY="seco-elec-lang", lang="fr";
+try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+try { var st = localStorage.getItem(LANG_KEY); if (st==="nl"||st==="fr") lang = st; } catch(e){}
+try { var qs = new URLSearchParams(location.search).get("lang"); if (qs==="nl"||qs==="fr") lang = qs; } catch(e){}
+function t(k, vars){ var s = (I18N[lang][k]!==undefined)?I18N[lang][k]:k; if(vars){ for(var p in vars) s = s.split("{"+p+"}").join(vars[p]); } return s; }
+function fmt(x, n){ return Number(x).toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+function fmtA(x){ return x>=100?fmt(x,0):fmt(x,1); }
+function fmtL(x){ return x>=100?fmt(x,0):fmt(x,1); }
+
+var SECTIONS=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+var RATINGS=[6,10,13,16,20,25,32,40,50,63,80,100,125,160,200,250];
+
+/* ---------- calcul ---------- */
+function tReq(U0, circ){
+  if (circ==="dist") return 5;
+  if (U0<=120) return 0.8; if (U0<=230) return 0.4; if (U0<=400) return 0.2; return 0.1;
+}
+function fuseExp(p){ return Math.log(p.kg5/p.kg04)/Math.log(12.5); }
+function iaOf(p, t){
+  if (p.prot==="gG") return p.In*p.kg04*Math.pow(t/0.4, fuseExp(p));
+  return p.In*({B:p.kB, C:p.kC, D:p.kD})[p.prot];
+}
+function lmaxOf(p, S, Ia){ var rho = p.mat==="al"?p.rhoAl:p.rhoCu; return 0.8*p.U0*S/((1+p.m)*rho*Ia); }
+function compute(p){
+  var t = tReq(p.U0, p.circ);
+  var Ia = iaOf(p, t);
+  var rho = p.mat==="al"?p.rhoAl:p.rhoCu;
+  var Ik;
+  if (p.src==="zs") Ik = p.U0/(p.Zs*p.fZs);
+  else if (p.src==="icc") Ik = p.Icc/p.fZs;
+  else Ik = 0.8*p.U0*p.S/((1+p.m)*rho*p.L);
+  var Lmax = lmaxOf(p, p.S, Ia);
+  var ZsMax = p.U0/(Ia*p.fZs);
+  var test;
+  if (p.prot==="gG"){
+    var e=fuseExp(p), ts = 0.4*Math.pow(Ik/(p.kg04*p.In), 1/e);
+    test = ts>5 ? t_("over") : (ts<0.4 ? t_("under") : fmt(ts, 1)+" s");
+  } else test = Ik >= Ia ? t_("instant") : t_("thermal");
+  var checks=[{ok:Ik>=Ia, key:"ck1", v:{ik:fmtA(Ik), ia:fmtA(Ia), t:fmt(t, t<1?1:0), op:Ik>=Ia?"≥":"<"}}];
+  if (p.src==="len") checks.push({ok:p.L<=Lmax, key:"ckL", v:{l:fmt(p.L,0), lmax:fmtL(Lmax), op:p.L<=Lmax?"≤":">"}});
+  else checks.push({info:true, key:"ckInfoL", v:{s:fmt(p.S, p.S<10?1:0), lmax:fmtL(Lmax)}});
+  var ok = checks.every(function(c){ return c.info || c.ok; });
+  return {t:t, Ia:Ia, Ik:Ik, Lmax:Lmax, ZsMax:ZsMax, test:test, checks:checks, ok:ok};
+}
+function t_(k){ return t(k); }
+
+/* ---------- état ---------- */
+var $ = function(id){ return document.getElementById(id); };
+function fillSelect(id, list, unit){ $(id).innerHTML = list.map(function(v){ return '<option value="'+v+'">'+String(v).replace(".", ",")+(unit||"")+'</option>'; }).join(""); }
+fillSelect("In", RATINGS); fillSelect("S", SECTIONS); fillSelect("SPE", SECTIONS);
+var ids = ["src","Zs","Icc","L","prot","In","circ","S","SPE","mat","U0","rhoCu","rhoAl","kB","kC","kD","kg04","kg5","fZs"];
+var BASE = {U0:230, rhoCu:0.0225, rhoAl:0.036, kB:5, kC:10, kD:20, kg04:8, kg5:5, fZs:1};
+function sc(o){ var r={}; for (var k in BASE) r[k]=BASE[k]; for (var j in o) r[j]=o[j]; return r; }
+var SCEN = {
+  ok:     sc({src:"zs", Zs:1.8, Icc:250, L:40, prot:"B", In:16, circ:"final", S:2.5, SPE:2.5, mat:"cu"}),
+  curveC: sc({src:"zs", Zs:1.8, Icc:250, L:40, prot:"C", In:16, circ:"final", S:2.5, SPE:2.5, mat:"cu"}),
+  fuse:   sc({src:"len", Zs:0.9, Icc:250, L:250, prot:"gG", In:63, circ:"dist", S:16, SPE:16, mat:"cu"})
+};
+var params=null, res=null;
+function num(id, lo, hi){ var v=parseFloat($(id).value); if(!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function readParams(){
+  var p = {src:$("src").value, Zs:num("Zs",0.05,5), Icc:num("Icc",20,6000), L:num("L",1,400), prot:$("prot").value, In:parseFloat($("In").value),
+    circ:$("circ").value, S:parseFloat($("S").value), SPE:parseFloat($("SPE").value), mat:$("mat").value,
+    U0:num("U0",50,690), rhoCu:num("rhoCu",0.01,0.05), rhoAl:num("rhoAl",0.02,0.08), kB:num("kB",3,5), kC:num("kC",5,10), kD:num("kD",10,20),
+    kg04:num("kg04",4,15), kg5:num("kg5",2.5,8), fZs:num("fZs",1,2)};
+  if (p.kg5>=p.kg04) p.kg5 = p.kg04*0.9;
+  p.m = p.S/p.SPE;
+  return p;
+}
+function recompute(){
+  params = readParams(); res = compute(params);
+  $("o-Zs").textContent = fmt(params.Zs,2)+" Ω";
+  $("o-Icc").textContent = fmt(params.Icc,0)+" A";
+  $("o-L").textContent = fmt(params.L,0)+" m";
+  $("f-Zs").hidden = params.src!=="zs"; $("f-Icc").hidden = params.src!=="icc"; $("f-L").hidden = params.src!=="len";
+  renderVerdict(); drawSchema(); drawChart();
+}
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scen===key?"true":"false"); }); }
+function applyScenario(key){ var s=SCEN[key]; for (var k in s) $(k).value=s[k]; markScenario(key); recompute(); }
+function protLabel(){ return params.prot==="gG" ? "gG" : params.prot; }
+function renderVerdict(){
+  $("verdict").className = "verdict "+(res.ok?"ok":"bad");
+  $("vTag").textContent = res.ok?t("ok"):t("bad");
+  $("vChecks").innerHTML = res.checks.map(function(c){ return '<li class="'+(c.info?"info":(c.ok?"ok":"bad"))+'">'+t(c.key,c.v)+'</li>'; }).join("");
+  var ro=[
+    [t("rIk"), fmtA(res.Ik)+" A"], [t("rIa"), fmtA(res.Ia)+" A"], [t("rT"), fmt(res.t, res.t<1?1:0)+" s"],
+    [t("rZsMax"), fmt(res.ZsMax, res.ZsMax<1?3:2)+" Ω"], [t("rLmax"), fmtL(res.Lmax)+" m"], [t("rM"), fmt(params.m,2)], [t("rTest"), res.test]
+  ];
+  $("readouts").innerHTML = ro.map(function(x){ return '<div class="ro"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
+}
+
+/* ---------- SVG ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for(var a in attrs) e.setAttribute(a, attrs[a]); if(text!==undefined) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ Array.prototype.slice.call(svg.childNodes).forEach(function(n){ if(n.nodeName.toLowerCase()!=="desc") svg.removeChild(n); }); }
+function colors(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+
+function drawSchema(){
+  var svg=$("schema"), C=colors(); clearSvg(svg);
+  // source
+  el("circle",{cx:55,cy:110,r:24,fill:"none",stroke:C("--wall"),"stroke-width":3},svg);
+  el("circle",{cx:55,cy:142,r:24,fill:"none",stroke:C("--wall"),"stroke-width":3},svg);
+  el("text",{x:55,y:74,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("net"));
+  el("line",{x1:55,y1:166,x2:55,y2:250,stroke:C("--pe"),"stroke-width":4},svg);
+  el("line",{x1:37,y1:250,x2:73,y2:250,stroke:C("--earth"),"stroke-width":3},svg);
+  el("line",{x1:43,y1:256,x2:67,y2:256,stroke:C("--earth"),"stroke-width":3},svg);
+  // tableau + protection
+  el("rect",{x:130,y:70,width:110,height:170,rx:8,fill:C("--room"),stroke:C("--wall"),"stroke-width":3},svg);
+  el("text",{x:185,y:62,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("board"));
+  var pcol = res.ok?C("--ok"):C("--bad");
+  el("rect",{x:160,y:90,width:50,height:44,rx:5,fill:C("--panel"),stroke:pcol,"stroke-width":3},svg);
+  el("text",{x:185,y:118,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--ink")},svg,protLabel()+params.In);
+  el("text",{x:185,y:262,"text-anchor":"middle","font-size":14,"font-weight":700,fill:pcol,"class":"blink"},svg,res.ok?t("trips"):t("noTrip"));
+  // conducteurs
+  var X2=560;
+  el("polyline",{points:"79,100 160,100",fill:"none",stroke:C("--phase"),"stroke-width":4},svg);
+  el("polyline",{points:"210,100 "+X2+",100 "+X2+",180",fill:"none",stroke:C("--phase"),"stroke-width":4},svg);
+  el("polyline",{points:"55,220 "+(X2+40)+",220 "+(X2+40)+",200",fill:"none",stroke:C("--pe"),"stroke-width":4},svg);
+  // charge éloignée
+  el("rect",{x:X2-30,y:180,width:100,height:70,rx:6,fill:C("--room"),stroke:C("--wall"),"stroke-width":3,"fill-opacity":"0.9"},svg);
+  el("text",{x:X2+20,y:272,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,t("load"));
+  el("polyline",{points:X2+",180 "+X2+",196 "+(X2+12)+",190 "+(X2+20)+",204 "+(X2+30)+",196 "+(X2+40)+",206",fill:"none",stroke:C("--cur"),"stroke-width":3},svg);
+  el("text",{x:X2+20,y:240,"text-anchor":"middle","font-size":13,fill:C("--cur")},svg,t("fault"));
+  // courant animé
+  var w = Math.max(2, Math.min(10, 1+Math.log10(1+res.Ik)*2.4));
+  el("polyline",{points:"79,94 "+(X2+6)+",94 "+(X2+6)+",190 "+(X2+46)+",206 "+(X2+46)+",226 61,226 61,166",fill:"none",stroke:C("--cur"),"stroke-width":w,"stroke-opacity":"0.85","class":"flow"},svg);
+  // cotes
+  var lTxt = params.src==="len" ? "L = "+fmt(params.L,0)+" m" : "Lmax = "+fmtL(res.Lmax)+" m";
+  el("line",{x1:240,y1:300,x2:X2,y2:300,stroke:C("--muted"),"stroke-width":1.5},svg);
+  el("line",{x1:240,y1:292,x2:240,y2:308,stroke:C("--muted"),"stroke-width":1.5},svg);
+  el("line",{x1:X2,y1:292,x2:X2,y2:308,stroke:C("--muted"),"stroke-width":1.5},svg);
+  el("text",{x:(240+X2)/2,y:320,"text-anchor":"middle","font-size":15,fill:C("--ink")},svg,lTxt);
+  el("text",{x:(240+X2)/2,y:340,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,"S = "+fmt(params.S,params.S<10?1:0)+" mm² / SPE = "+fmt(params.SPE,params.SPE<10?1:0)+" mm² ("+(params.mat==="al"?"Al":"Cu")+")");
+  el("text",{x:380,y:84,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--cur")},svg,"Ik ≈ "+fmtA(res.Ik)+" A");
+  el("text",{x:380,y:150,"text-anchor":"middle","font-size":15,"font-weight":700,fill:pcol},svg,"Ia = "+fmtA(res.Ia)+" A ("+fmt(res.t,res.t<1?1:0)+" s)");
+  if (params.src==="zs") el("text",{x:380,y:250,"text-anchor":"middle","font-size":15,fill:C("--ink")},svg,"Zs = "+fmt(params.Zs,2)+" Ω  (max "+fmt(res.ZsMax,res.ZsMax<1?3:2)+" Ω)");
+  if (params.src==="icc") el("text",{x:380,y:250,"text-anchor":"middle","font-size":15,fill:C("--ink")},svg,"Icc = "+fmt(params.Icc,0)+" A");
+  el("text",{x:70,y:105,"font-size":13,fill:C("--phase")},svg,"L1");
+  el("text",{x:70,y:240,"font-size":13,fill:C("--pe")},svg,"PE");
+  $("schDesc").textContent = t("schDesc",{ik:fmtA(res.Ik), ia:fmtA(res.Ia), p:protLabel(), "in":params.In, l: params.src==="len"?fmt(params.L,0):fmtL(res.Lmax)});
+}
+
+var CH={x0:62,x1:545,y0:24,y1:270};
+function drawChart(){
+  var svg=$("chart"), C=colors(); clearSvg(svg);
+  var lmin=1, lmaxAx=100000, n=SECTIONS.length, bw=(CH.x1-CH.x0)/n;
+  function cy(L){ var v=Math.log10(Math.min(lmaxAx,Math.max(lmin,L))); return CH.y1-(v/5)*(CH.y1-CH.y0); }
+  [1,10,100,1000,10000,100000].forEach(function(L){
+    el("line",{x1:CH.x0,y1:cy(L),x2:CH.x1,y2:cy(L),stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:CH.x0-6,y:cy(L)+4,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,L>=1000?(L/1000)+" k":String(L));
+  });
+  el("text",{x:14,y:(CH.y0+CH.y1)/2,"text-anchor":"middle","font-size":15,fill:C("--muted"),transform:"rotate(-90 14 "+((CH.y0+CH.y1)/2)+")"},svg,t("axL"));
+  el("text",{x:(CH.x0+CH.x1)/2,y:CH.y1+44,"text-anchor":"middle","font-size":15,fill:C("--muted")},svg,t("axS"));
+  var Lref = params.src==="len" ? params.L : null;
+  SECTIONS.forEach(function(S,i){
+    var p2 = {}; for (var k in params) p2[k]=params[k];
+    var Lm = lmaxOf(p2, S, res.Ia);
+    var x = CH.x0+i*bw+3, y=cy(Lm), cur = S===params.S;
+    var good = Lref===null ? true : Lm>=Lref;
+    el("rect",{x:x,y:y,width:bw-6,height:CH.y1-y,fill:good?C("--ok"):C("--bad"),"fill-opacity":cur?"0.95":"0.35",stroke:cur?C("--ink"):"none","stroke-width":2},svg);
+    el("text",{x:x+(bw-6)/2,y:CH.y1+16,"text-anchor":"middle","font-size":12,fill:cur?C("--ink"):C("--muted"),"font-weight":cur?700:400},svg,String(S).replace(".",","));
+    if (cur) el("text",{x:x+(bw-6)/2,y:Math.max(CH.y0+12,y-6),"text-anchor":"middle","font-size":13,"font-weight":700,fill:C("--ink")},svg,fmtL(Lm)+" m");
+  });
+  if (Lref!==null){
+    el("line",{x1:CH.x0,y1:cy(Lref),x2:CH.x1,y2:cy(Lref),stroke:C("--accent"),"stroke-width":2,"stroke-dasharray":"6 4"},svg);
+    el("text",{x:CH.x0+4,y:cy(Lref)-6,"font-size":13,"font-weight":700,fill:C("--accent")},svg,"L = "+fmt(Lref,0)+" m");
+  }
+  $("chartDesc").textContent = t("chartDesc",{p:protLabel(), "in":params.In, s:fmt(params.S,params.S<10?1:0), lmax:fmtL(res.Lmax)});
+}
+
+/* ---------- langue ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.dataset.i18n); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.dataset.lang!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"); $("lang-nl").setAttribute("aria-pressed", lang==="nl");
+  document.title = lang==="nl" ? "Foutlus TN" : "Boucle de défaut TN";
+  if (params) recompute();
+}
+function setLang(l){ lang=l; try{ localStorage.setItem(LANG_KEY, l); }catch(e){} applyLang(); }
+
+$("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+$("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.dataset.scen); }); });
+ids.forEach(function(id){ var e=$(id); e.addEventListener((e.tagName==="SELECT")?"change":"input", function(){ markScenario(null); recompute(); }); });
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recompute); } catch(e){}
+
+window.__elec = { compute:compute, scenarios:SCEN, applyScenario:applyScenario, get res(){ return res; }, get params(){ return params; } };
+
+applyLang();
+applyScenario("ok");
+})();
+</script>
+</body>
+</html>

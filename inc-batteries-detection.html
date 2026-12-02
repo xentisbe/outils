@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Batteries d'une détection incendie</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --smoke:#5b4a3f; --air:#1f7ab8; --fire:#d9480f; --wind:#6b7380;
+  --gas:#b86e00; --water:#1f7ab8; --glow:#d9a400; --pipe:#7a828c;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5; --warn:#9a5b00; --warn-bg:#fff3dc;
+  --room:#fbfbfc; --wall:#3c434d; --person:#7a3db8;
+  --focus:#f2a900;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
+    --gas:#f2b84b; --water:#5fb4ef; --glow:#ffd84d; --pipe:#9aa3ae;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+    --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --smoke:#b09a8a; --air:#5fb4ef; --fire:#ff7a3d; --wind:#9aa3ae;
+  --gas:#f2b84b; --water:#5fb4ef; --glow:#ffd84d; --pipe:#9aa3ae;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+  --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.banner{margin:0;padding:8px 20px;background:var(--bad-bg);border-bottom:1px solid var(--line);font-size:.9rem;font-weight:700;color:var(--ink);border-left:5px solid var(--bad)}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:340px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}header,.banner{padding-left:16px;padding-right:16px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel h3{font-size:.92rem;margin:12px 0 6px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:40px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field[hidden],.hyp>div[hidden],[data-show][hidden]{display:none}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
+select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.field input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;margin:0 0 10px;font-weight:600}
+.check input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent);margin:0}
+.rowgrid{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:6px 8px;align-items:end;margin-bottom:8px}
+.rowgrid label{font-size:.82rem;font-weight:600;display:block}
+.rowgrid input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input,.hyp select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+details summary{cursor:pointer;font-weight:700;min-height:28px}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px;margin-top:12px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)} .verdict.warn .tag{color:var(--warn)}
+.verdict .big{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.verdict ul{margin:2px 0 0;padding-left:20px;font-size:.9rem}
+.verdict ul:empty{display:none}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.warn{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--warn-bg);color:var(--ink);border-left:4px solid var(--warn);font-size:.9rem}
+.warn[hidden]{display:none}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code,.calc code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.disclaimer{font-weight:700;color:var(--bad)}
+.tablewrap{overflow-x:auto}
+table.calc{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+table.calc th,table.calc td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.calc th{color:var(--muted);font-weight:600;width:42%}
+table.calc td.ok{color:var(--ok);font-weight:700} table.calc td.bad{color:var(--bad);font-weight:700}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.bubble{animation:rise 1.6s ease-in infinite}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-26px);opacity:0}}
+@media (prefers-reduced-motion: reduce){.flow,.pulse,.bubble{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Batteries d'une détection incendie</h1>
+    <p class="sub" data-i18n="subtitle">Capacité C20 minimale selon la veille, l'alarme et la surveillance, comparée à la batterie installée</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+<p class="banner" role="note" data-i18n="banner">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+
+<main>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios d'exemple</h2>
+      <div class="scen">
+        <button type="button" data-scen="s72" data-i18n="sc72">Sans surveillance permanente, 38 Ah installés</button>
+        <button type="button" data-scen="s24" data-i18n="sc24">Transmission du défaut (24 h), 24 Ah installés</button>
+        <button type="button" data-scen="s1996" data-i18n="sc1996">Installation conçue avec la formule de 1996</button>
+      </div>
+      <p class="note" data-i18n="scenNote">Valeurs d'exemple.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Paramètres</h2>
+      <div class="field">
+        <label for="a1"><span data-i18n="lA1">Courant de veille A1 (mesuré)</span><output for="a1" id="o-a1"></output></label>
+        <input type="range" id="a1" min="0" max="3" step="0.01">
+        <div class="hint" data-i18n="hA1">À la pince en sortie de batterie, secteur coupé.</div>
+      </div>
+      <div class="field">
+        <label for="a2"><span data-i18n="lA2">Courant d'alarme A2 (mesuré)</span><output for="a2" id="o-a2"></output></label>
+        <input type="range" id="a2" min="0" max="10" step="0.05">
+        <div class="hint" data-i18n="hA2">Alarme générale, circuit le plus chargé en sirènes.</div>
+      </div>
+      <div class="field">
+        <label for="surv" data-i18n="lSurv">Surveillance et transmission</label>
+        <select id="surv">
+          <option value="12" data-i18n="s12">Surveillance humaine permanente, personne compétente pour le défaut : 12 h</option>
+          <option value="24" data-i18n="s24">Surveillance permanente sans compétence, ou défaut transmis (config. 3 à 5) : 24 h</option>
+          <option value="72" data-i18n="s72">Sans surveillance humaine permanente : 72 h</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ed" data-i18n="lEd">Édition de conception</label>
+        <select id="ed">
+          <option value="2025" data-i18n="e2025">NBN S 21-100-1:2025 (coefficient selon l'autonomie)</option>
+          <option value="1996" data-i18n="e1996">NBN S 21-100, addendum 2 de 1996 (coefficient 1,25)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cinst"><span data-i18n="lCinst">Batterie installée : capacité C20</span><output for="cinst" id="o-cinst"></output></label>
+        <input type="range" id="cinst" min="0" max="120" step="0.5">
+        <div class="hint" data-i18n="hCinst">Deux batteries de 12 V en série (24 V) gardent la capacité d'une seule.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="t2" data-i18n="lT2">Durée d'alarme t2 (h)</label><input type="number" id="t2" min="0.1" max="2" step="0.05"></div>
+        </div>
+        <p class="note" data-i18n="hypNote"></p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" class="sr" data-i18n="result">Résultat</h2>
+      <div class="toolbar">
+        <button type="button" id="play" class="primary">Lecture</button>
+        <button type="button" id="reset" data-i18n="reset">Réinitialiser</button>
+        <span class="note" id="clock" aria-live="off"></span>
+      </div>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <div class="big" id="vMain"></div>
+        <div class="note" id="vText"></div>
+        <ul id="vList"></ul>
+      </div>
+      <div class="warn" id="warn" hidden></div>
+      <div class="readouts" id="readouts"></div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-schema">
+        <h2 id="h-schema" data-i18n="schemaTitle">Schéma</h2>
+        <svg id="schema" viewBox="0 0 660 360" role="img" aria-labelledby="schemaDesc"><desc id="schemaDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--ok)" data-i18n="lgCharge">charge restante</span>
+          <span style="color:var(--fire)" data-i18n="lgSiren">sirènes en alarme</span>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Graphique</h2>
+        <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--accent)" data-i18n="clNeed">besoin cumulé pondéré</span>
+          <span style="color:var(--ok)" data-i18n="clInst">batterie installée</span>
+          <span style="color:var(--muted)" data-i18n="clReq">C20 minimale</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="h-calc">
+      <h2 id="h-calc" data-i18n="calcTitle">Détail du calcul</h2>
+      <div class="tablewrap"><table class="calc" id="calc"></table></div>
+    </section>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Modèle, formules et limites</h2>
+      <p class="disclaimer" data-i18n="banner"></p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Capacité minimale</b> (NBN S 21-100-1:2025, 6.7.3, tableau 15) : <code>C20 = coefficient × (A1 × t1 + A2 × t2)</code>, A1 courant de veille, A2 courant d'alarme incendie, t2 = 0,5 h. C20 est la capacité pour une décharge en 20 h.</li>
+          <li><b>Veille t1 selon la surveillance</b> (R-0408) : 12 h (surveillance humaine permanente, personne compétente pour le défaut) ; 24 h (surveillance permanente sans compétence, ou transmission du défaut en configuration 3 à 5) ; 72 h (sans surveillance humaine permanente).</li>
+          <li><b>Coefficient</b> (édition 2025) : 1,1 × 1,25 sous 20 h ; 1,25 de 20 à 72 h ; 1 à partir de 72 h. <b>Formule de 1996</b> (addendum 2 de la NBN S 21-100, installations existantes conçues selon cette édition, B-0410) : <code>1,25 × (A1 t1 + A2 t2)</code>.</li>
+          <li><b>Verdict</b> : conforme si la C20 installée est au moins égale à la C20 calculée ; sinon infraction (R-0408). Autonomie en veille de la batterie installée, pour information : <code>(C20 / coefficient − A2 × t2) / A1</code>.</li>
+          <li><b>Exemple de la fiche</b> : A1 = 0,5 A et A2 = 5 A donnent 38,5 Ah (72 h), 18,1 Ah (24 h), 11,7 Ah (12 h) ; 48,1 Ah avec la formule de 1996 à 72 h.</li>
+        </ul>
+        <p><b>Limites</b> : courants supposés constants ; vieillissement, température et effet du régime de décharge ne sont pris en compte que par le coefficient ; chaque alimentation NBN EN 54-4 (aspiration, beams, sirènes, transmetteur) a son propre calcul ; l'édition applicable se confirme installation par installation (P-0400). La formule de l'édition 1986 n'est pas calculée ici. L'état des batteries (date, gonflement, tenue pendant l'essai sur secours) compte autant que le calcul.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Minimale capaciteit</b> (NBN S 21-100-1:2025, 6.7.3, tabel 15): <code>C20 = coëfficiënt × (A1 × t1 + A2 × t2)</code>, A1 ruststroom, A2 brandalarmstroom, t2 = 0,5 h. C20 is de capaciteit bij een ontlading in 20 h.</li>
+          <li><b>Rusttijd t1 volgens de bewaking</b> (R-0408): 12 h (permanent menselijk toezicht, bekwaam persoon voor de storing); 24 h (permanent toezicht zonder bekwaamheid, of doormelding van de storing in configuratie 3 tot 5); 72 h (zonder permanent menselijk toezicht).</li>
+          <li><b>Coëfficiënt</b> (uitgave 2025): 1,1 × 1,25 onder 20 h; 1,25 van 20 tot 72 h; 1 vanaf 72 h. <b>Formule van 1996</b> (addendum 2 van de NBN S 21-100, bestaande installaties ontworpen volgens die uitgave, B-0410): <code>1,25 × (A1 t1 + A2 t2)</code>.</li>
+          <li><b>Besluit</b>: conform als de geplaatste C20 minstens gelijk is aan de berekende C20; anders inbreuk (R-0408). Rustautonomie van de geplaatste batterij, ter informatie: <code>(C20 / coëfficiënt − A2 × t2) / A1</code>.</li>
+          <li><b>Voorbeeld van de fiche</b>: A1 = 0,5 A en A2 = 5 A geven 38,5 Ah (72 h), 18,1 Ah (24 h), 11,7 Ah (12 h); 48,1 Ah met de formule van 1996 bij 72 h.</li>
+        </ul>
+        <p><b>Beperkingen</b>: constante stromen verondersteld; veroudering, temperatuur en ontladingsregime zitten enkel in de coëfficiënt; elke voeding NBN EN 54-4 (aanzuiging, beams, sirenes, doormelder) heeft een eigen berekening; de toepasselijke uitgave wordt per installatie bevestigd (P-0400). De formule van de uitgave 1986 wordt hier niet berekend. De staat van de batterijen (datum, opzwelling, gedrag tijdens de proef op noodvoeding) telt evenveel als de berekening.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- shared core (same in every SECO tool) ---------- */
+var LANG_KEY = "seco-outils-lang";
+var CORE_I18N = {
+ fr:{
+  banner:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios d'exemple", scenNote:"Valeurs d'exemple : remplacez-les par les valeurs relevées sur place.",
+  controls:"Paramètres", hyp:"Hypothèses (modifiables)", model:"Modèle, formules et limites",
+  play:"Lecture", pause:"Pause", reset:"Réinitialiser", result:"Résultat", calcTitle:"Détail du calcul (contre-calcul)",
+  langGroup:"Langue"
+ },
+ nl:{
+  banner:"Didactisch hulpmiddel / hulp bij de tegenberekening: het resultaat komt niet in een verslag zonder validatie van de tool (Q-6.2.9).",
+  scenarios:"Voorbeeldscenario's", scenNote:"Voorbeeldwaarden: vervang ze door de ter plaatse vastgestelde waarden.",
+  controls:"Parameters", hyp:"Aannames (aanpasbaar)", model:"Model, formules en beperkingen",
+  play:"Afspelen", pause:"Pauze", reset:"Opnieuw", result:"Resultaat", calcTitle:"Detail van de berekening (tegenberekening)",
+  langGroup:"Taal"
+ }
+};
+var R = null, P = null;
+var lang = "fr";
+(function(){
+  var q = null; try { q = new URLSearchParams(location.search).get("lang"); } catch(e){}
+  if (q==="nl"||q==="fr") { lang=q; return; }
+  var st = null; try { st = localStorage.getItem(LANG_KEY); } catch(e){}
+  if (st==="nl"||st==="fr") { lang=st; return; }
+  try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+})();
+function t(k, vars){
+  var s = (TOOL_I18N[lang] && TOOL_I18N[lang][k]!==undefined) ? TOOL_I18N[lang][k] : (CORE_I18N[lang][k]!==undefined ? CORE_I18N[lang][k] : k);
+  if (vars){ for (var p in vars) s = s.split("{"+p+"}").join(vars[p]); }
+  return s;
+}
+function fmt(x, n){ if (x===null || x===undefined || !isFinite(x)) return "—"; return x.toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+var $ = function(id){ return document.getElementById(id); };
+var NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for (var a in attrs) e.setAttribute(a, attrs[a]); if (text!==undefined) e.textContent=text; if (parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ var d=svg.querySelector("desc"); var kids=[].slice.call(svg.childNodes); kids.forEach(function(k){ if (k!==d) svg.removeChild(k); }); }
+function palette(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+function arrow(g, x1,y1,x2,y2, w, color, cls){
+  var dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, hl=Math.max(10, w*2.2), hw=Math.max(7,w*1.6);
+  var bx=x2-ux*hl, by=y2-uy*hl;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,stroke:color,"stroke-width":w,"class":cls||""},g);
+  el("polygon",{points:[x2,y2, bx-uy*hw,by+ux*hw, bx+uy*hw,by-ux*hw].join(" "),fill:color},g);
+}
+function num(id, lo, hi){ var v=parseFloat($(id).value); if (!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function sel(id){ return $(id).value; }
+function chk(id){ return !!$(id).checked; }
+function setOut(id, s){ var o=$("o-"+id); if (o) o.textContent=s; }
+function show(id, on){ var e=$(id); if (e) e.hidden=!on; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function setVerdict(state, tag, main, text, items){
+  var v=$("verdict"); v.className="verdict "+state;
+  $("vTag").textContent=tag; $("vMain").textContent=main||""; $("vText").textContent=text||"";
+  $("vList").innerHTML=(items||[]).map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("");
+}
+function setWarn(list){ var w=$("warn"); if (!list || !list.length){ w.hidden=true; w.innerHTML=""; return; } w.hidden=false; w.innerHTML=list.map(esc).join("<br>"); }
+function setReadouts(rows){ $("readouts").innerHTML=rows.map(function(x){ return '<div class="ro"><div class="k">'+esc(x[0])+'</div><div class="v">'+esc(x[1])+'</div></div>'; }).join(""); }
+/* rows: [label, value, state?] ; value may contain <code> built by the tool from numbers only */
+function setCalc(rows){ $("calc").innerHTML="<tbody>"+rows.map(function(r){ return "<tr><th scope=\"row\">"+esc(r[0])+"</th><td"+(r[2]?' class="'+r[2]+'"':"")+">"+r[1]+"</td></tr>"; }).join("")+"</tbody>"; }
+function niceStep(range, target){ if (!(range>0)) return 1; var raw=range/target, p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)), f=raw/p; return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p; }
+function decimalsFor(step){ return step>=1?0:Math.min(3,Math.ceil(-Math.log(step)/Math.LN10-1e-9)); }
+/* o: {x0,x1,y0,y1,xmin,xmax,ymin,ymax,xlab,ylab,xstep?,ystep?,noX?} */
+function axes(svg, o, C){
+  var X=function(v){ return o.x0+(v-o.xmin)/(o.xmax-o.xmin)*(o.x1-o.x0); };
+  var Y=function(v){ return o.y1-(v-o.ymin)/(o.ymax-o.ymin)*(o.y1-o.y0); };
+  var xs=o.xstep||niceStep(o.xmax-o.xmin,6), ys=o.ystep||niceStep(o.ymax-o.ymin,5);
+  var xd=decimalsFor(xs), yd=decimalsFor(ys), v;
+  if (!o.noX){ for (v=Math.ceil(o.xmin/xs-1e-9)*xs; v<=o.xmax+1e-9; v+=xs){
+    el("line",{x1:X(v),y1:o.y0,x2:X(v),y2:o.y1,stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:X(v),y:o.y1+16,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,fmt(Math.abs(v)<1e-9?0:v,xd)); } }
+  if (!o.noY) for (v=Math.ceil(o.ymin/ys-1e-9)*ys; v<=o.ymax+1e-9; v+=ys){
+    el("line",{x1:o.x0,y1:Y(v),x2:o.x1,y2:Y(v),stroke:C("--line"),"stroke-width":1},svg);
+    el("text",{x:o.x0-6,y:Y(v)+4,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,fmt(Math.abs(v)<1e-9?0:v,yd)); }
+  el("line",{x1:o.x0,y1:o.y1,x2:o.x1,y2:o.y1,stroke:C("--muted"),"stroke-width":1.2},svg);
+  el("line",{x1:o.x0,y1:o.y0,x2:o.x0,y2:o.y1,stroke:C("--muted"),"stroke-width":1.2},svg);
+  if (o.xlab) el("text",{x:(o.x0+o.x1)/2,y:o.y1+34,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,o.xlab);
+  if (o.ylab) el("text",{x:14,y:(o.y0+o.y1)/2,"text-anchor":"middle","font-size":14,fill:C("--muted"),transform:"rotate(-90 14 "+((o.y0+o.y1)/2)+")"},svg,o.ylab);
+  return {X:X,Y:Y};
+}
+/* ---------- animation player ---------- */
+var anim = {pos:1, playing:false, last:null};
+var reduceMotion = false; try { reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
+function setPlaying(on){
+  anim.playing=on; anim.last=null;
+  var b=$("play"); if (b) b.textContent=on?t("pause"):t("play");
+  if (on){ if (reduceMotion){ anim.pos=1; frame(1); setPlaying(false); return; } requestAnimationFrame(tick); }
+}
+function tick(ts){
+  if (!anim.playing) return;
+  if (anim.last!==null) anim.pos += (ts-anim.last)/1000/ANIM_SECONDS;
+  anim.last=ts;
+  if (anim.pos>=1){ anim.pos=1; frame(1); setPlaying(false); return; }
+  frame(anim.pos); requestAnimationFrame(tick);
+}
+/* ---------- scenarios, language, wiring ---------- */
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-scen")===key?"true":"false"); }); }
+function applyScenario(key){
+  var s=SCEN[key];
+  for (var k in s){ var e=$(k); if (!e) continue; if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; }
+  markScenario(key); setPlaying(false); anim.pos=1; update();
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(e){ e.setAttribute("aria-label", t(e.getAttribute("data-i18n-aria"))); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.getAttribute("data-lang")!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"?"true":"false"); $("lang-nl").setAttribute("aria-pressed", lang==="nl"?"true":"false");
+  document.title=t("title");
+  var b=$("play"); if (b) b.textContent=anim.playing?t("pause"):t("play");
+  update();
+}
+function setLang(l){ lang=l; try { localStorage.setItem(LANG_KEY, l); } catch(e){} applyLang(); }
+function start(){
+  $("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+  $("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+  document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.getAttribute("data-scen")); }); });
+  document.querySelectorAll("main input, main select").forEach(function(e){
+    var ev = (e.tagName==="SELECT" || e.type==="checkbox") ? "change" : "input";
+    e.addEventListener(ev, function(){ markScenario(null); update(); });
+  });
+  var pb=$("play"); if (pb) pb.addEventListener("click", function(){ if (!anim.playing && anim.pos>=1) anim.pos=0; setPlaying(!anim.playing); });
+  var rb=$("reset"); if (rb) rb.addEventListener("click", function(){ setPlaying(false); anim.pos=0; frame(0); });
+  try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ update(); }); } catch(e){}
+  window.__outil = { get result(){ return R; }, get params(){ return P; }, scenarios:SCEN, apply:applyScenario, setLang:setLang, compute:compute };
+  /* first paint: scenario values, then language (applyLang calls update) */
+  var s=SCEN[DEFAULT_SCEN]; for (var k in s){ var e=$(k); if (!e) continue; if (e.type==="checkbox") e.checked=!!s[k]; else e.value=s[k]; }
+  markScenario(DEFAULT_SCEN);
+  applyLang();
+}
+
+/* ---------- tool ---------- */
+var ANIM_SECONDS = 6;
+var DEFAULT_SCEN = "s72";
+var SPLIT = 0.78; /* share of the time axis given to standby (alarm phase dilated) */
+var TOOL_I18N = {
+ fr:{
+  title:"Batteries d'une détection incendie", subtitle:"Capacité C20 minimale selon la veille, l'alarme et la surveillance, comparée à la batterie installée",
+  sc72:"Sans surveillance permanente, 38 Ah installés", sc24:"Transmission du défaut (24 h), 24 Ah installés", sc1996:"Installation conçue avec la formule de 1996",
+  lA1:"Courant de veille A1 (mesuré)", hA1:"À la pince en sortie de batterie, secteur coupé.", lA2:"Courant d'alarme A2 (mesuré)", hA2:"Alarme générale, circuit le plus chargé en sirènes.",
+  lSurv:"Surveillance et transmission", s12:"Surveillance humaine permanente, personne compétente pour le défaut : 12 h", s24:"Surveillance permanente sans compétence, ou défaut transmis (config. 3 à 5) : 24 h", s72:"Sans surveillance humaine permanente : 72 h",
+  lEd:"Édition de conception", e2025:"NBN S 21-100-1:2025 (coefficient selon l'autonomie)", e1996:"NBN S 21-100, addendum 2 de 1996 (coefficient 1,25)",
+  lCinst:"Batterie installée : capacité C20", hCinst:"Deux batteries de 12 V en série (24 V) gardent la capacité d'une seule.",
+  lT2:"Durée d'alarme t2 (h)", hypNote:"La norme fixe t2 = 0,5 h ; ne la modifier que pour une étude qui l'impose.",
+  schemaTitle:"ECS, batterie et sirènes", chartTitle:"Besoin cumulé et capacité",
+  lgCharge:"charge restante", lgSiren:"sirènes en alarme", clNeed:"besoin cumulé pondéré", clInst:"batterie installée", clReq:"C20 minimale",
+  ecs:"ECS", standby:"veille", alarm:"alarme", empty:"batterie épuisée",
+  tagOk:"VERT : capacité suffisante", tagBad:"ROUGE : capacité insuffisante", tagWarn:"ORANGE : mesures à compléter",
+  main:"C20 installée {ci} Ah / minimale {cr} Ah", okText:"La batterie couvre {t1} h de veille puis {t2} h d'alarme (NBN S 21-100-1, 6.7.3).",
+  badText:"Infraction : capacité inférieure au calcul (NBN S 21-100-1, 6.7.3).", badText96:"Infraction : capacité inférieure au calcul de l'édition de conception (formule de 1996).",
+  rShort:"Il manque {d} Ah ; épuisement estimé après {x}.", wZero:"Courant de veille nul : mesurer A1 à la pince, secteur coupé.", wA2:"Courant d'alarme inférieur au courant de veille : vérifier la mesure.",
+  wMeas:"Comparer la capacité gravée au calcul ne suffit pas : refaire le calcul avec les courants mesurés (R-0408).", w96:"Formule de 1996 : à appliquer seulement si l'installation a été conçue selon cette édition (P-0400).",
+  roT1:"Veille t1", roCoef:"Coefficient", roBase:"A1 t1 + A2 t2", roC20:"C20 minimale", roInst:"C20 installée", roMargin:"Marge", roAuto:"Veille possible (batterie installée)",
+  cBase:"Consommation", cCoef:"Coefficient", cC20:"C20 minimale", cInst:"C20 installée", cAuto:"Veille possible avec la batterie installée",
+  axY:"Ah (pondérés)", axVeille:"veille {t} h", axAlarm:"alarme", hours:"h",
+  clock:"{ph} · t = {t} h", schemaDesc:"Batterie de {c} Ah : charge restante {r} Ah à t = {t} h ({ph}).", chartDesc:"Besoin pondéré {cr} Ah pour {t1} h de veille et {t2} h d'alarme ; batterie installée {ci} Ah."
+ },
+ nl:{
+  title:"Batterijen van een branddetectie", subtitle:"Minimale capaciteit C20 volgens rusttijd, alarm en bewaking, vergeleken met de geplaatste batterij",
+  sc72:"Zonder permanent toezicht, 38 Ah geplaatst", sc24:"Doormelding van de storing (24 h), 24 Ah geplaatst", sc1996:"Installatie ontworpen met de formule van 1996",
+  lA1:"Ruststroom A1 (gemeten)", hA1:"Met de stroomtang aan de batterijuitgang, net uitgeschakeld.", lA2:"Alarmstroom A2 (gemeten)", hA2:"Algemeen alarm, kring met de meeste sirenes.",
+  lSurv:"Bewaking en doormelding", s12:"Permanent menselijk toezicht, bekwaam persoon voor de storing: 12 h", s24:"Permanent toezicht zonder bekwaamheid, of storing doorgemeld (config. 3 tot 5): 24 h", s72:"Zonder permanent menselijk toezicht: 72 h",
+  lEd:"Ontwerpuitgave", e2025:"NBN S 21-100-1:2025 (coëfficiënt volgens autonomie)", e1996:"NBN S 21-100, addendum 2 van 1996 (coëfficiënt 1,25)",
+  lCinst:"Geplaatste batterij: capaciteit C20", hCinst:"Twee batterijen van 12 V in serie (24 V) behouden de capaciteit van één batterij.",
+  lT2:"Alarmduur t2 (h)", hypNote:"De norm legt t2 = 0,5 h op; enkel wijzigen voor een studie die het oplegt.",
+  schemaTitle:"Brandmeldcentrale, batterij en sirenes", chartTitle:"Cumulatieve behoefte en capaciteit",
+  lgCharge:"resterende lading", lgSiren:"sirenes in alarm", clNeed:"gewogen cumulatieve behoefte", clInst:"geplaatste batterij", clReq:"minimale C20",
+  ecs:"BMC", standby:"rust", alarm:"alarm", empty:"batterij leeg",
+  tagOk:"GROEN: capaciteit voldoende", tagBad:"ROOD: capaciteit onvoldoende", tagWarn:"ORANJE: metingen aan te vullen",
+  main:"Geplaatste C20 {ci} Ah / minimaal {cr} Ah", okText:"De batterij dekt {t1} h rust en daarna {t2} h alarm (NBN S 21-100-1, 6.7.3).",
+  badText:"Inbreuk: capaciteit kleiner dan de berekening (NBN S 21-100-1, 6.7.3).", badText96:"Inbreuk: capaciteit kleiner dan de berekening van de ontwerpuitgave (formule van 1996).",
+  rShort:"Er ontbreekt {d} Ah; geschatte uitputting na {x}.", wZero:"Ruststroom nul: A1 meten met de stroomtang, net uitgeschakeld.", wA2:"Alarmstroom kleiner dan de ruststroom: meting nakijken.",
+  wMeas:"De opgedrukte capaciteit vergelijken met de berekening volstaat niet: de berekening overdoen met de gemeten stromen (R-0408).", w96:"Formule van 1996: enkel toepassen als de installatie volgens die uitgave ontworpen werd (P-0400).",
+  roT1:"Rusttijd t1", roCoef:"Coëfficiënt", roBase:"A1 t1 + A2 t2", roC20:"Minimale C20", roInst:"Geplaatste C20", roMargin:"Marge", roAuto:"Mogelijke rusttijd (geplaatste batterij)",
+  cBase:"Verbruik", cCoef:"Coëfficiënt", cC20:"Minimale C20", cInst:"Geplaatste C20", cAuto:"Mogelijke rusttijd met de geplaatste batterij",
+  axY:"Ah (gewogen)", axVeille:"rust {t} h", axAlarm:"alarm", hours:"h",
+  clock:"{ph} · t = {t} h", schemaDesc:"Batterij van {c} Ah: resterende lading {r} Ah op t = {t} h ({ph}).", chartDesc:"Gewogen behoefte {cr} Ah voor {t1} h rust en {t2} h alarm; geplaatste batterij {ci} Ah."
+ }
+};
+var SCEN = {
+ s72:   {a1:0.5, a2:5, surv:"72", ed:"2025", cinst:38, t2:0.5},
+ s24:   {a1:0.5, a2:5, surv:"24", ed:"2025", cinst:24, t2:0.5},
+ s1996: {a1:0.5, a2:5, surv:"72", ed:"1996", cinst:38, t2:0.5}
+};
+function readParams(){ return {a1:num("a1",0,3), a2:num("a2",0,10), t1:parseInt(sel("surv"),10), ed:sel("ed"), cinst:num("cinst",0,120), t2:num("t2",0.1,2)}; }
+function coefOf(p){ if (p.ed==="1996") return 1.25; return p.t1<20 ? 1.1*1.25 : (p.t1<72 ? 1.25 : 1); }
+function compute(p){
+  var coef=coefOf(p), base=p.a1*p.t1+p.a2*p.t2, c20=coef*base, ok=p.cinst>=c20-1e-9, warns=[];
+  var usable=p.cinst/coef, auto = p.a1>0 ? (usable-p.a2*p.t2)/p.a1 : Infinity;
+  /* time of exhaustion (weighted need reaches installed capacity) */
+  var tEx=null;
+  if (!ok){ if (usable <= p.a1*p.t1) tEx = p.a1>0 ? usable/p.a1 : 0; else tEx = p.t1 + (p.a2>0 ? (usable-p.a1*p.t1)/p.a2 : p.t2); }
+  if (p.a1<=0) warns.push(t("wZero"));
+  if (p.a2<p.a1) warns.push(t("wA2"));
+  if (p.ed==="1996") warns.push(t("w96"));
+  warns.push(t("wMeas"));
+  var state = p.a1<=0 ? "warn" : (ok ? "ok" : "bad");
+  return {coef:coef, base:base, c20:c20, ok:ok, usable:usable, auto:auto, tEx:tEx, margin:p.cinst-c20, state:state, warns:warns};
+}
+function hoursTxt(h){ return h<1 ? fmt(h*60,0)+" min" : fmt(h,1)+" h"; }
+function timeAt(pos){ var tt=P.t1+P.t2; return pos<=SPLIT ? pos/SPLIT*P.t1 : P.t1+(pos-SPLIT)/(1-SPLIT)*P.t2; }
+function posAt(tm){ return tm<=P.t1 ? tm/P.t1*SPLIT : SPLIT+(tm-P.t1)/P.t2*(1-SPLIT); }
+function needAt(tm){ return R.coef*(P.a1*Math.min(tm,P.t1) + P.a2*Math.max(0,tm-P.t1)); }
+function update(){
+  P=readParams(); R=compute(P);
+  setOut("a1", fmt(P.a1,2)+" A"); setOut("a2", fmt(P.a2,2)+" A"); setOut("cinst", fmt(P.cinst,1)+" Ah");
+  var reasons=[];
+  if (R.state==="bad") reasons.push(t("rShort",{d:fmt(-R.margin,1),x:hoursTxt(R.tEx)}));
+  setVerdict(R.state, R.state==="ok"?t("tagOk"):(R.state==="bad"?t("tagBad"):t("tagWarn")), t("main",{ci:fmt(P.cinst,1),cr:fmt(R.c20,1)}),
+    R.state==="ok"?t("okText",{t1:P.t1,t2:fmt(P.t2,1)}):(R.state==="bad"?(P.ed==="1996"?t("badText96"):t("badText")):""), reasons);
+  setWarn(R.warns);
+  setReadouts([
+    [t("roT1"), P.t1+" h"], [t("roCoef"), fmt(R.coef,3).replace(/0+$/,"").replace(/[,.]$/,"")], [t("roBase"), fmt(R.base,2)+" Ah"],
+    [t("roC20"), fmt(R.c20,1)+" Ah"], [t("roInst"), fmt(P.cinst,1)+" Ah"], [t("roMargin"), (R.margin>=0?"+":"")+fmt(R.margin,1)+" Ah"],
+    [t("roAuto"), isFinite(R.auto) ? (R.auto>0?fmt(R.auto,1)+" h":"0 h") : "—"]
+  ]);
+  var cs = P.ed==="1996" ? "1,25" : (P.t1<20 ? "1,1 × 1,25 = 1,375" : (P.t1<72 ? "1,25" : "1"));
+  setCalc([
+    [t("cBase"), "<code>"+fmt(P.a1,2)+" A × "+P.t1+" h + "+fmt(P.a2,2)+" A × "+fmt(P.t2,2)+" h = "+fmt(R.base,2)+" Ah</code>"],
+    [t("cCoef"), "<code>"+cs+"</code>"],
+    [t("cC20"), "<code>"+fmt(R.coef,3)+" × "+fmt(R.base,2)+" = "+fmt(R.c20,2)+" Ah</code>"],
+    [t("cInst"), "<code>"+fmt(P.cinst,1)+" Ah "+(R.ok?"≥":"&lt;")+" "+fmt(R.c20,2)+" Ah</code>", R.ok?"ok":"bad"],
+    [t("cAuto"), "<code>("+fmt(P.cinst,1)+" / "+fmt(R.coef,3)+" − "+fmt(P.a2,2)+" × "+fmt(P.t2,2)+") / "+fmt(P.a1,2)+" = "+(isFinite(R.auto)?fmt(Math.max(0,R.auto),1):"—")+" h</code>"]
+  ]);
+  drawSchema(); drawChart(); frame(anim.pos);
+}
+var CH={x0:66,x1:540,y0:22,y1:262}, cm=null;
+function drawChart(){
+  var svg=$("chart"), C=palette(); clearSvg(svg);
+  var ymax=Math.max(R.c20,P.cinst,1)*1.15;
+  cm=axes(svg,{x0:CH.x0,x1:CH.x1,y0:CH.y0,y1:CH.y1,xmin:0,xmax:1,ymin:0,ymax:ymax,noX:true,ylab:t("axY")},C);
+  /* custom x ticks */
+  var ticks=[[0,"0"],[SPLIT/2,fmt(P.t1/2,0)],[SPLIT,fmt(P.t1,0)],[1,fmt(P.t1+P.t2,1)]];
+  ticks.forEach(function(k){ el("line",{x1:cm.X(k[0]),y1:CH.y0,x2:cm.X(k[0]),y2:CH.y1,stroke:C("--line")},svg); el("text",{x:cm.X(k[0]),y:CH.y1+16,"text-anchor":"middle","font-size":13,fill:C("--muted")},svg,k[1]); });
+  el("rect",{x:cm.X(SPLIT),y:CH.y0,width:cm.X(1)-cm.X(SPLIT),height:CH.y1-CH.y0,fill:C("--fire"),"fill-opacity":0.08},svg);
+  el("text",{x:cm.X(SPLIT/2),y:CH.y1+36,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,t("axVeille",{t:P.t1}));
+  el("text",{x:cm.X((1+SPLIT)/2),y:CH.y1+36,"text-anchor":"middle","font-size":14,fill:C("--fire")},svg,t("axAlarm")+" "+fmt(P.t2,1)+" h");
+  el("line",{x1:CH.x0,y1:cm.Y(R.c20),x2:CH.x1,y2:cm.Y(R.c20),stroke:C("--muted"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("text",{x:CH.x0+6,y:cm.Y(R.c20)-6,"font-size":13,fill:C("--muted")},svg,"C20 min "+fmt(R.c20,1)+" Ah");
+  el("line",{x1:CH.x0,y1:cm.Y(P.cinst),x2:CH.x1,y2:cm.Y(P.cinst),stroke:R.ok?C("--ok"):C("--bad"),"stroke-width":2.5},svg);
+  el("text",{x:CH.x0+6,y:cm.Y(P.cinst)+(P.cinst>R.c20?-6:16),"font-size":13,"font-weight":700,fill:R.ok?C("--ok"):C("--bad")},svg,fmt(P.cinst,1)+" Ah");
+  el("polyline",{points:[cm.X(0)+","+cm.Y(0), cm.X(SPLIT)+","+cm.Y(needAt(P.t1)), cm.X(1)+","+cm.Y(R.c20)].join(" "),fill:"none",stroke:C("--accent"),"stroke-width":2,"stroke-opacity":0.35},svg);
+  if (R.tEx!==null){ var px=cm.X(posAt(R.tEx)); el("circle",{cx:px,cy:cm.Y(P.cinst),r:6,fill:C("--bad")},svg); el("text",{x:px-6,y:cm.Y(P.cinst)-10,"text-anchor":"end","font-size":13,"font-weight":700,fill:C("--bad")},svg,hoursTxt(R.tEx)); }
+  el("polyline",{id:"live",points:"",fill:"none",stroke:C("--accent"),"stroke-width":3},svg);
+  el("circle",{id:"dot",r:5,fill:C("--accent"),cx:cm.X(0),cy:cm.Y(0)},svg);
+  $("chartDesc").textContent=t("chartDesc",{cr:fmt(R.c20,1),t1:P.t1,t2:fmt(P.t2,1),ci:fmt(P.cinst,1)});
+}
+function drawSchema(){
+  var svg=$("schema"), C=palette(); clearSvg(svg);
+  el("rect",{x:40,y:70,width:150,height:200,rx:8,fill:C("--panel"),stroke:C("--wall"),"stroke-width":2},svg);
+  el("text",{x:115,y:110,"text-anchor":"middle","font-size":22,"font-weight":800,fill:C("--ink")},svg,t("ecs"));
+  for (var i=0;i<4;i++) el("circle",{cx:75+i*26,cy:140,r:6,fill:C("--line")},svg);
+  el("circle",{id:"led",cx:75,cy:140,r:6,fill:C("--ok")},svg);
+  /* battery */
+  var bx=250, by=80, bw=120, bh=190;
+  el("rect",{x:bx+bw/2-18,y:by-12,width:36,height:12,rx:3,fill:C("--wall")},svg);
+  el("rect",{x:bx,y:by,width:bw,height:bh,rx:10,fill:"none",stroke:C("--wall"),"stroke-width":4},svg);
+  el("rect",{id:"fill",x:bx+6,y:by+6,width:bw-12,height:bh-12,rx:6,fill:C("--ok")},svg);
+  el("text",{id:"btxt",x:bx+bw/2,y:by+bh/2,"text-anchor":"middle","font-size":18,"font-weight":800,fill:C("--ink")},svg,"");
+  el("text",{x:bx+bw/2,y:by+bh+26,"text-anchor":"middle","font-size":16,fill:C("--muted")},svg,"C20 = "+fmt(P.cinst,1)+" Ah");
+  el("line",{x1:190,y1:170,x2:bx,y2:170,stroke:C("--wall"),"stroke-width":3},svg);
+  /* sirens */
+  var g=el("g",{id:"sirens"},svg);
+  [[500,100],[500,220]].forEach(function(s){
+    el("line",{x1:bx+bw,y1:170,x2:s[0]-30,y2:s[1],stroke:C("--wall"),"stroke-width":2},svg);
+    el("polygon",{points:[s[0]-30,s[1]-12, s[0]-12,s[1]-12, s[0]+8,s[1]-26, s[0]+8,s[1]+26, s[0]-12,s[1]+12, s[0]-30,s[1]+12].join(" "),fill:C("--panel"),stroke:C("--wall"),"stroke-width":2},svg);
+    for (var k=1;k<=3;k++) el("path",{d:"M"+(s[0]+16+k*10)+" "+(s[1]-10-k*5)+" Q"+(s[0]+24+k*12)+" "+s[1]+" "+(s[0]+16+k*10)+" "+(s[1]+10+k*5),fill:"none",stroke:C("--fire"),"stroke-width":3,"class":"pulse"},g);
+  });
+  el("text",{id:"phase",x:500,y:310,"text-anchor":"middle","font-size":18,"font-weight":700,fill:C("--muted")},svg,"");
+}
+function frame(pos){
+  var C=palette(), tm=timeAt(pos), need=needAt(tm), rem=P.cinst-need, frac=P.cinst>0?Math.max(0,rem/P.cinst):0;
+  var f=$("fill"), bh=190-12, by=86;
+  if (f){ f.setAttribute("height", Math.max(0,bh*frac)); f.setAttribute("y", by+bh*(1-frac)); f.setAttribute("fill", frac<=0?C("--bad"):(frac<0.2?C("--warn"):C("--ok"))); }
+  var bt=$("btxt"); if (bt) bt.textContent = rem>0 ? fmt(rem,1)+" Ah" : t("empty");
+  var al = tm>P.t1+1e-9 && rem>0;
+  var s=$("sirens"); if (s) s.setAttribute("opacity", al?1:0.08);
+  var ph = tm>P.t1+1e-9 ? t("alarm") : t("standby");
+  var phe=$("phase"); if (phe){ phe.textContent=ph; phe.setAttribute("fill", al?C("--fire"):C("--muted")); }
+  var led=$("led"); if (led) led.setAttribute("fill", rem<=0?C("--bad"):(al?C("--fire"):C("--ok")));
+  if (cm){
+    var pts=[cm.X(0)+","+cm.Y(0)]; if (tm>P.t1) pts.push(cm.X(SPLIT)+","+cm.Y(needAt(P.t1))); pts.push(cm.X(posAt(tm))+","+cm.Y(need));
+    $("live").setAttribute("points", pts.join(" ")); $("dot").setAttribute("cx", cm.X(posAt(tm))); $("dot").setAttribute("cy", cm.Y(need));
+  }
+  $("clock").textContent=t("clock",{ph:ph,t:fmt(tm,1)});
+  $("schemaDesc").textContent=t("schemaDesc",{c:fmt(P.cinst,1),r:fmt(Math.max(0,rem),1),t:fmt(tm,1),ph:ph});
+}
+start();
+})();
+</script>
+</body>
+</html>
