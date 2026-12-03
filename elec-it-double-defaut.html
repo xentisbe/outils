@@ -198,11 +198,11 @@ svg{display:block;width:100%;height:auto}
         <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
         <div class="hyp">
           <div><label for="k08" data-i18n="lK">Facteur de tension (méthode conventionnelle)</label><input type="number" id="k08" min="0.5" max="1" step="0.05" value="0.8"></div>
-          <div><label for="rhoCu" data-i18n="lRhoCu">ρ cuivre (Ω·mm²/m)</label><input type="number" id="rhoCu" min="0.015" max="0.03" step="0.0005" value="0.0225"></div>
-          <div><label for="rhoAl" data-i18n="lRhoAl">ρ aluminium (Ω·mm²/m)</label><input type="number" id="rhoAl" min="0.025" max="0.05" step="0.0005" value="0.036"></div>
+          <div><label for="rhoCu" data-i18n="lRhoCu">ρ cuivre (Ω·mm²/m)</label><input type="number" id="rhoCu" min="0.015" max="0.03" step="0.0005" value="0.027"></div>
+          <div><label for="rhoAl" data-i18n="lRhoAl">ρ aluminium (Ω·mm²/m)</label><input type="number" id="rhoAl" min="0.025" max="0.05" step="0.0005" value="0.0435"></div>
           <div><label for="noteIf" data-i18n="lNoteIf">If min annoncé par la note (A, facultatif)</label><input type="number" id="noteIf" min="0" max="100000" step="1" value=""></div>
         </div>
-        <p class="note" data-i18n="hypNote">ρ = 1,25 × ρ à 20 °C (conducteur chaud au défaut). Au-delà de 120 mm², ρ est majoré (+15 % à 150, +20 % à 185, +25 % à partir de 240 mm²) pour tenir compte de la réactance. Les deux circuits en défaut ont la même section et la même longueur. Neutre distribué : section du neutre égale à celle des phases.</p>
+        <p class="note" data-i18n="hypNote">ρ = 1,5 × ρ à 20 °C (convention du Livre 1 de l'AREI, 5.3.5.5 h : conducteur chaud au défaut). Au-delà de 120 mm², ρ est majoré (+15 % à 150, +20 % à 185, +25 % à partir de 240 mm²) pour tenir compte de la réactance. Les deux circuits en défaut ont la même section et la même longueur. Neutre distribué : section du neutre égale à celle des phases.</p>
       </details>
     </section>
   </div>
@@ -269,7 +269,7 @@ svg{display:block;width:100%;height:auto}
       <div data-lang="fr">
         <ul>
           <li><b>Exigence</b> (RGIE Livre 1, 4.2.3.4 d.3 a) : masses interconnectées par le PE, conditions du TN au deuxième défaut sur un autre conducteur actif. Neutre non distribué : <code>Ia ≤ U / (2·Zs)</code> ; neutre distribué : <code>Ia ≤ U0 / (2·Z's)</code>, en supposant les deux circuits en défaut d'impédances égales. Ia : courant qui assure la coupure dans le temps de la courbe de sécurité (tableau 2.4). Masses non interconnectées : conditions du TT (d.3 b). Règle équivalente : IEC 60364-4-41, 411.6.</li>
-          <li><b>Courant de double défaut (méthode conventionnelle)</b> : <code>Id = k·U' / (2·ρ·L·(1/S + 1/SPE))</code>, avec k = 0,8 (chute de tension en amont), U' = U (tension entre phases) sans neutre, U' = U0 avec neutre distribué (S = section du neutre), ρ = résistivité à chaud, L = longueur d'un circuit. Le facteur 2 traduit les deux circuits en série dans la boucle.</li>
+          <li><b>Courant de double défaut (méthode conventionnelle)</b> : <code>Id = k·U' / (2·ρ·L·(1/S + 1/SPE))</code>, avec k = 0,8 (chute de tension en amont), U' = U (tension entre phases) sans neutre, U' = U0 avec neutre distribué (S = section du neutre), ρ = résistivité à chaud (1,5 × ρ20), L = longueur d'un circuit. Le facteur 2 traduit les deux circuits en série dans la boucle.</li>
           <li><b>Longueur maximale</b> : <code>Lmax = k·U'·S / (2·ρ·(1 + m)·Ia)</code>, m = S / SPE.</li>
           <li><b>Référence TN</b> (même circuit, 3 × 400 V + N) : <code>Id_TN = k·U0 / (ρ·L·(1/S + 1/SPE))</code>. Rapport IT/TN : <code>U / (2·U0) = √3/2 ≈ 0,86</code> sans neutre en 400 V ; <code>1/2</code> avec neutre distribué ; <code>230 / (2 × 230) = 0,5</code> en 3 × 230 V sans neutre. Ce sont les facteurs de correction du tableau des longueurs de la formation interne.</li>
           <li><b>Seuil Ia</b> : courbes B, C, D = 5, 10, 20 × In (limites hautes des plages de l'EN 60898-1 ; certains disjoncteurs D déclenchent dès 10 à 14 × In, lire la documentation) ; disjoncteur réglable : Im × (1 + tolérance) ; fusible : courant de fusion au temps admis, lu sur la courbe du fabricant.</li>
@@ -310,7 +310,7 @@ var I18N = {
   lIn:"In (A)", lIm:"Im réglé (A)", lTol:"Tolérance (%)", lIaFuse:"Ia du fusible (A)",
   lRcd:"Dispositif différentiel sur le départ", hRcd:"Levier : la coupure ne dépend plus de la longueur (la boucle passe hors du tore par le PE).",
   hyp:"Hypothèses (modifiables)", lK:"Facteur de tension (méthode conventionnelle)", lRhoCu:"ρ cuivre (Ω·mm²/m)", lRhoAl:"ρ aluminium (Ω·mm²/m)", lNoteIf:"If min annoncé par la note (A, facultatif)",
-  hypNote:"ρ = 1,25 × ρ à 20 °C (conducteur chaud au défaut). Au-delà de 120 mm², ρ est majoré (+15 % à 150, +20 % à 185, +25 % à partir de 240 mm²) pour tenir compte de la réactance. Les deux circuits en défaut ont la même section et la même longueur. Neutre distribué : section du neutre égale à celle des phases.",
+  hypNote:"ρ = 1,5 × ρ à 20 °C (convention du Livre 1 de l'AREI, 5.3.5.5 h : conducteur chaud au défaut). Au-delà de 120 mm², ρ est majoré (+15 % à 150, +20 % à 185, +25 % à partir de 240 mm²) pour tenir compte de la réactance. Les deux circuits en défaut ont la même section et la même longueur. Neutre distribué : section du neutre égale à celle des phases.",
   result:"Résultat", qBanner:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
   vId:"Id double défaut", vIa:"Seuil Ia", vLmax:"Lmax",
   ok:"VERT : Id ≥ Ia, le magnétique coupe au double défaut", bad:"ROUGE : Id < Ia, la coupure au double défaut n'est pas démontrée",
@@ -351,7 +351,7 @@ var I18N = {
   lIn:"In (A)", lIm:"Ingestelde Im (A)", lTol:"Tolerantie (%)", lIaFuse:"Ia van de smeltveiligheid (A)",
   lRcd:"Differentieelinrichting op het vertrek", hRcd:"Hefboom: de onderbreking hangt niet meer af van de lengte (de lus loopt via de PE buiten de torus).",
   hyp:"Aannames (aanpasbaar)", lK:"Spanningsfactor (conventionele methode)", lRhoCu:"ρ koper (Ω·mm²/m)", lRhoAl:"ρ aluminium (Ω·mm²/m)", lNoteIf:"If min volgens de rekennota (A, facultatief)",
-  hypNote:"ρ = 1,25 × ρ bij 20 °C (warme geleider bij de fout). Boven 120 mm² wordt ρ verhoogd (+15 % bij 150, +20 % bij 185, +25 % vanaf 240 mm²) om de reactantie in rekening te brengen. Beide foutieve kringen hebben dezelfde doorsnede en lengte. Verdeelde nulgeleider: doorsnede gelijk aan die van de fasen.",
+  hypNote:"ρ = 1,5 × ρ bij 20 °C (conventie van Boek 1 van het AREI, 5.3.5.5 h: warme geleider bij de fout). Boven 120 mm² wordt ρ verhoogd (+15 % bij 150, +20 % bij 185, +25 % vanaf 240 mm²) om de reactantie in rekening te brengen. Beide foutieve kringen hebben dezelfde doorsnede en lengte. Verdeelde nulgeleider: doorsnede gelijk aan die van de fasen.",
   result:"Resultaat", qBanner:"Didactisch hulpmiddel / hulp bij de controleberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).",
   vId:"Id dubbele fout", vIa:"Drempel Ia", vLmax:"Lmax",
   ok:"GROEN: Id ≥ Ia, de magnetische beveiliging onderbreekt bij de dubbele fout", bad:"ROOD: Id < Ia, de onderbreking bij de dubbele fout is niet aangetoond",
@@ -433,7 +433,7 @@ function readParams(){
   return {net:$("net").value, neutral:$("neutral").checked, mat:$("mat").value,
     sph:parseFloat($("sph").value), spe:parseFloat($("spe").value), L:num("L",1,400,30), prot:$("prot").value,
     In:num("In",0.1,4000,16), Im:num("Im",1,50000,160), tol:num("tol",0,50,20), IaFuse:num("Iafuse",1,50000,440),
-    rcd:$("rcd").checked, k:num("k08",0.5,1,0.8), rhoCu:num("rhoCu",0.015,0.03,0.0225), rhoAl:num("rhoAl",0.025,0.05,0.036),
+    rcd:$("rcd").checked, k:num("k08",0.5,1,0.8), rhoCu:num("rhoCu",0.015,0.03,0.027), rhoAl:num("rhoAl",0.025,0.05,0.0435),
     noteIf: ($("noteIf").value===""?null:num("noteIf",0,100000,0))};
 }
 function syncVisibility(){
