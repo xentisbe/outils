@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Boucle Ex i</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5;
+  --warn:#8a5a00; --warn-bg:#fff4d6; --focus:#f2a900;
+  --safe:#e9f2fb; --ex:#fff1e0; --wall:#3c434d; --si:#1f86c8;
+  --dev:#7a3db8; --cab:#c2410c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+    --warn:#f2c14e; --warn-bg:#352a10;
+    --safe:#18273a; --ex:#33240f; --wall:#c3c9d1; --si:#6cc0f5;
+    --dev:#c39af0; --cab:#ff8f5a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+  --warn:#f2c14e; --warn-bg:#352a10;
+  --safe:#18273a; --ex:#33240f; --wall:#c3c9d1; --si:#6cc0f5;
+  --dev:#c39af0; --cab:#ff8f5a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:minmax(0,470px) minmax(0,1fr)}
+@media (max-width:980px){main{grid-template-columns:minmax(0,1fr);padding:12px 16px 32px}}
+.banner{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:10px;border:2px solid var(--bad);background:var(--bad-bg);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:38px}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px 12px}
+.grid .wide{grid-column:1/-1}
+.q label,.lbl{display:block;font-size:.85rem;font-weight:600;margin-bottom:2px}
+.iu{display:flex;gap:4px;min-width:0}
+.iu input{flex:1 1 auto;min-width:0}
+.iu select{flex:0 0 auto;width:auto;min-width:62px}
+.iu .u{flex:0 0 auto;align-self:center;padding:0 6px;color:var(--muted);font-weight:600}
+input[type=number],input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+input:disabled{opacity:.55}
+select{width:100%;padding:6px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:.88rem}
+.check input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;accent-color:var(--accent)}
+.hint{color:var(--muted);font-size:.8rem;margin:4px 0 0}
+.dev{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.dev legend{font-weight:700;padding:0 6px}
+.dev[hidden]{display:none}
+.devhead{display:flex;justify-content:flex-end;margin-top:8px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad)}
+.verdict .tag{font-weight:800;letter-spacing:.02em;font-size:1.05rem}
+.verdict.ok .tag{color:var(--ok)} .verdict.bad .tag{color:var(--bad)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.checks li{padding-left:26px;position:relative;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.checks li::before{position:absolute;left:0;top:0;font-weight:800}
+.checks li.ok::before{content:"\2714";color:var(--ok)}
+.checks li.bad::before{content:"\2718";color:var(--bad)}
+.checks li.info::before{content:"i";color:var(--accent);left:6px}
+.checks li.warn::before{content:"!";color:var(--warn);left:6px}
+.checks li.sec{padding-left:0;font-weight:700;margin-top:6px;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.03em}
+.checks li.sec::before{content:none}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ro.hl{border-color:var(--accent);background:var(--accent-soft)}
+.constat{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.constat li{border-left:4px solid var(--bad);background:var(--bad-bg);padding:8px 10px;border-radius:6px;overflow-wrap:anywhere}
+.constat li.rem{border-left-color:var(--warn);background:var(--warn-bg)}
+.constat li.none{border-left-color:var(--ok);background:var(--ok-bg)}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:8px;vertical-align:middle;margin-right:5px;background:currentColor;border-radius:2px}
+.disclaimer{font-weight:700;color:var(--bad)}
+.blink{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.flow{stroke-dasharray:6 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-12}}
+@media (prefers-reduced-motion: reduce){.blink,.flow{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Boucle de sécurité intrinsèque : vérification de concordance (concept d'entité)</h1>
+    <p class="sub" data-i18n="subtitle">Source, matériel de terrain et câble : cinq comparaisons et règle du 1 % (60079-14, 6.14.3)</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+
+<main>
+  <p class="banner" role="note" data-i18n="qnote">Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios d'exemple</h2>
+      <div class="scen">
+        <button type="button" data-scen="ok" data-i18n="scOk">Boucle conforme (isolateur, transmetteur et afficheur, 250 m)</button>
+        <button type="button" data-scen="cap" data-i18n="scCap">Capacité dépassée par un câble long (400 m)</button>
+        <button type="button" data-scen="volt" data-i18n="scU">Uo de la barrière supérieure à Ui du capteur</button>
+      </div>
+      <p class="hint" data-i18n="scNote">Valeurs d'exemple, inspirées des fiches I-0222 et R-0228.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-loop">
+      <h2 id="h-loop" data-i18n="loop">Boucle</h2>
+      <div class="grid">
+        <div class="q"><label for="tag" data-i18n="lTag">Repère de la boucle</label><input type="text" id="tag" value="PT-310" autocomplete="off"></div>
+        <div class="q"><label for="zone" data-i18n="lZone">Zone traversée</label>
+          <select id="zone">
+            <option value="" data-i18n="zNone">Non précisée</option>
+            <option value="0" data-i18n="z0">Zone 0</option>
+            <option value="1" data-i18n="z1">Zone 1</option>
+            <option value="2" data-i18n="z2">Zone 2</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-src">
+      <h2 id="h-src" data-i18n="src">Source (barrière ou isolateur)</h2>
+      <div class="grid">
+        <div class="q"><label for="srcType" data-i18n="lSrcType">Type de source</label>
+          <select id="srcType"><option value="bar" data-i18n="oBar">Barrière</option><option value="iso" data-i18n="oIso">Isolateur</option></select>
+        </div>
+        <div class="q"><label for="sLevel" data-i18n="lLevel">Niveau</label>
+          <select id="sLevel"><option value="ia">ia</option><option value="ib">ib</option><option value="ic">ic</option></select>
+        </div>
+        <div class="q"><label for="Uo">Uo</label><div class="iu"><input type="number" id="Uo" step="any" min="0" inputmode="decimal"><span class="u">V</span></div></div>
+        <div class="q"><label for="Io">Io</label><div class="iu"><input type="number" id="Io" step="any" min="0" inputmode="decimal"><select id="Io-u" data-kind="I" data-i18n-aria="aUnit"><option value="mA">mA</option><option value="A">A</option></select></div></div>
+        <div class="q"><label for="Po">Po</label><div class="iu"><input type="number" id="Po" step="any" min="0" inputmode="decimal"><select id="Po-u" data-kind="P" data-i18n-aria="aUnit"><option value="mW">mW</option><option value="W">W</option></select></div></div>
+        <div class="q"><label for="Co">Co</label><div class="iu"><input type="number" id="Co" step="any" min="0" inputmode="decimal"><select id="Co-u" data-kind="C" data-i18n-aria="aUnit"><option value="nF">nF</option><option value="µF">µF</option></select></div></div>
+        <div class="q"><label for="Lo">Lo</label><div class="iu"><input type="number" id="Lo" step="any" min="0" inputmode="decimal"><select id="Lo-u" data-kind="L" data-i18n-aria="aUnit"><option value="µH">µH</option><option value="mH">mH</option></select></div></div>
+        <div class="q"><label for="LoRo" data-i18n="lLoRo">Lo/Ro, facultatif</label><div class="iu"><input type="number" id="LoRo" step="any" min="0" inputmode="decimal"><span class="u">µH/Ω</span></div></div>
+        <div class="q wide"><label for="sGroup" data-i18n="lGrpCoLo">Groupe des valeurs Co et Lo saisies</label>
+          <select id="sGroup"><option value="IIA">IIA</option><option value="IIB">IIB</option><option value="IIC">IIC</option><option value="IIIC">IIIC</option></select>
+          <p class="hint" data-i18n="hGrp">Si le certificat donne Co et Lo par groupe : saisir ceux du groupe de la zone, pas toujours ceux de IIC.</p>
+        </div>
+      </div>
+      <div class="toolbar" style="margin-top:10px">
+        <button type="button" id="bPo" data-i18n="bPo">Po = Uo·Io/4 (limitation résistive)</button>
+      </div>
+      <label class="check" for="pairs" style="margin-top:10px"><input type="checkbox" id="pairs"> <span data-i18n="lPairs">Règle du 1 % : Co et Lo saisis = une paire admise du certificat (pas de division par deux)</span></label>
+    </section>
+
+    <section class="panel" aria-labelledby="h-dev">
+      <h2 id="h-dev" data-i18n="dev">Matériel de terrain</h2>
+      <p class="hint" style="margin:0 0 10px" data-i18n="hDev">Tout matériel en série dans la boucle compte : indicateur, séparateur, afficheur.</p>
+      <div id="devs"></div>
+      <div class="toolbar"><button type="button" id="bAdd" data-i18n="bAdd">Ajouter un matériel</button></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-cab">
+      <h2 id="h-cab" data-i18n="cable">Câble</h2>
+      <div class="grid">
+        <div class="q"><label for="len" data-i18n="lLen">Longueur</label><div class="iu"><input type="number" id="len" step="any" min="0" inputmode="decimal"><span class="u">m</span></div></div>
+        <div class="q"><label for="cl" data-i18n="lCl">Capacité linéique</label><div class="iu"><input type="number" id="cl" step="any" min="0" inputmode="decimal"><select id="cl-u" data-kind="Cl" data-i18n-aria="aUnit"><option value="pF/m">pF/m</option><option value="nF/km">nF/km</option><option value="nF/m">nF/m</option></select></div></div>
+        <div class="q"><label for="ll" data-i18n="lLl">Inductance linéique</label><div class="iu"><input type="number" id="ll" step="any" min="0" inputmode="decimal"><select id="ll-u" data-kind="Ll" data-i18n-aria="aUnit"><option value="µH/m">µH/m</option><option value="mH/km">mH/km</option></select></div></div>
+        <div class="q"><label for="lrc" data-i18n="lLR">Lc/Rc, facultatif</label><div class="iu"><input type="number" id="lrc" step="any" min="0" inputmode="decimal"><span class="u">µH/Ω</span></div></div>
+      </div>
+      <p class="hint" id="cabEq" aria-live="polite"></p>
+      <div class="toolbar" style="margin-top:8px"><button type="button" id="bForf" data-i18n="bForf">Valeurs forfaitaires (câble sans données)</button></div>
+      <p class="hint" data-i18n="hForf">200 pF/m et 1 µH/m (ou 30 µH/Ω) : câble à deux ou trois âmes de construction courante (60079-14, 6.14.2.2).</p>
+      <label class="check" for="noLen" style="margin-top:10px"><input type="checkbox" id="noLen"> <span data-i18n="lNoLen">Longueur non indiquée au document descriptif (valeur estimée sur place)</span></label>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="grid">
+          <div class="q"><label for="fC" data-i18n="lFC">Capacité forfaitaire (pF/m)</label><input type="number" id="fC" step="any" min="0" value="200"></div>
+          <div class="q"><label for="fL" data-i18n="lFL">Inductance forfaitaire (µH/m)</label><input type="number" id="fL" step="any" min="0" value="1"></div>
+          <div class="q"><label for="fLR" data-i18n="lFLR">Rapport L/R forfaitaire (µH/Ω)</label><input type="number" id="fLR" step="any" min="0" value="30"></div>
+        </div>
+        <p class="note" data-i18n="hypNote">Valeurs reprises par le bouton « valeurs forfaitaires ». Une seule source par boucle. Matériel simple : Ci et Li pris égaux à 0, sans comparaison de Ui, Ii, Pi ; il n'entre ni dans le groupe ni dans le niveau du circuit. Classe de température et installation : hors outil.</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" class="sr" data-i18n="result">Résultat</h2>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <ul class="checks" id="vChecks"></ul>
+      </div>
+      <div class="readouts" id="readouts"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-sch">
+      <h2 id="h-sch" data-i18n="schema">La boucle et son bilan d'énergie stockée</h2>
+      <svg id="schema" viewBox="0 0 520 250" role="img" aria-labelledby="schDesc"><desc id="schDesc"></desc></svg>
+      <svg id="bars" viewBox="0 0 520 206" role="img" aria-labelledby="barsDesc" style="margin-top:8px"><desc id="barsDesc"></desc></svg>
+      <div class="legend">
+        <span style="color:var(--dev)" data-i18n="lgDev">matériels de terrain (ΣCi, ΣLi)</span>
+        <span style="color:var(--cab)" data-i18n="lgCab">câble (Cc, Lc)</span>
+        <span style="color:var(--bad)" data-i18n="lgLim">limite de la source (Co, Lo appliqués)</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-con">
+      <h2 id="h-con" data-i18n="hConstat">Proposition de libellé de constat</h2>
+      <ul class="constat" id="constat"></ul>
+      <div class="toolbar"><button type="button" id="bCopy" data-i18n="bCopy">Copier</button><span id="copyMsg" class="note" aria-live="polite"></span></div>
+      <p class="note" data-i18n="conNote">À relire et adapter : le constat porte sur ce qui est relevé sur place et au dossier.</p>
+    </section>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Méthode et sources</h2>
+      <p class="disclaimer" data-i18n="disclaimer">Outil pédagogique et d'aide au contre-calcul : vérifier les clauses sur les textes en vigueur avant tout usage en rapport.</p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Tension, courant, puissance</b> (NBN EN IEC 60079-14, 6.14.3.3 ; RGIE Livre 1, 7.102.8.2 c) : pour chaque matériel de terrain, <code>Ui ≥ Uo</code>, <code>Ii ≥ Io</code>, <code>Pi ≥ Po</code>. L'égalité suffit. Aucune tolérance.</li>
+          <li><b>Capacité et inductance</b> (6.14.3.3) : <code>ΣCi + Cc ≤ Co</code> ; <code>ΣLi + Lc ≤ Lo</code>. Tolérance : <code>Lc/Rc ≤ Lo/Ro</code> admis si <code>ΣLi ≤ 1 % de Lo</code> ; la longueur ne limite alors plus l'inductance.</li>
+          <li><b>Règle du 1 %</b> (6.14.3.3) : ΣCi &gt; 1 % de Co et ΣLi &gt; 1 % de Lo, câble exclu. On applique alors les paires admises du certificat, ou Co et Lo divisés par deux ; Co plafonné à 1 µF (IIA, IIB, III) ou 600 nF (IIC).</li>
+          <li><b>Câble</b> (6.14.2.2) : <code>Cc = longueur × capacité linéique</code>, <code>Lc = longueur × inductance linéique</code>, valeurs du fabricant ; à défaut 200 pF/m et 1 µH/m (ou 30 µH/Ω) pour un câble à deux ou trois âmes de construction courante. 200 pF/m font 200 nF/km ; 1 µH/m font 1 mH/km.</li>
+          <li><b>Circuit complet</b> (6.14.3.3) : groupe du composant le moins sévère ; niveau du composant le plus faible (ia et ib donnent ib). Niveau : ia en zone 0 ; ia ou ib en zone 1 ; ia, ib ou ic en zone 2.</li>
+          <li><b>Source à limitation résistive</b> : <code>Po = Uo × Io / 4</code>.</li>
+          <li><b>Longueur maximale admissible</b> : <code>(Co appliqué − ΣCi) / capacité linéique</code> et <code>(Lo appliqué − ΣLi) / inductance linéique</code>, la plus petite des deux ; sans limite par l'inductance si le critère L/R est satisfait.</li>
+          <li><b>Paramètre absent du dossier</b> : la boucle n'est pas vérifiable, donc non conforme tant que le dossier n'est pas complété (fiche R-0228). Longueur de câble non indiquée au document descriptif : remarque (fiche I-0222).</li>
+        </ul>
+        <p><b>Hors outil</b> : plusieurs sources ou circuits interconnectés (calcul selon les 60079-11 et 60079-25, 60079-14, 6.14.3.4 et annexe E ; niveau ib au plus sans certificat de système) ; classe de température (plaque et conditions du certificat) ; installation (Livre 1, 7.102.8.4 c : séparation des bornes, repérage bleu clair, écrans) ; tension Um côté non SI ; tension de service en bout de ligne (fonctionnement, pas sécurité).</p>
+        <p><b>Sources</b> : fiches I-0222 « Vérifier une boucle de sécurité intrinsèque » et R-0228 « Sécurité intrinsèque : dossier de boucle » ; RGIE Livre 1, 7.102.7 et 7.102.8.2 c ; NBN EN IEC 60079-14 (6.14.2.2, 6.14.3) ; NBN EN IEC 60079-11 (matériel simple, niveaux) ; NBN EN IEC 60079-25 (systèmes). Les seuils du matériel simple et les classes de température sont à relire dans la 60079-11 en vigueur lors de la validation de l'outil.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Spanning, stroom, vermogen</b> (NBN EN IEC 60079-14, 6.14.3.3; AREI Boek 1, 7.102.8.2 c): voor elk veldapparaat <code>Ui ≥ Uo</code>, <code>Ii ≥ Io</code>, <code>Pi ≥ Po</code>. Gelijkheid volstaat. Geen tolerantie.</li>
+          <li><b>Capaciteit en inductantie</b> (6.14.3.3): <code>ΣCi + Cc ≤ Co</code>; <code>ΣLi + Lc ≤ Lo</code>. Tolerantie: <code>Lc/Rc ≤ Lo/Ro</code> toegelaten als <code>ΣLi ≤ 1 % van Lo</code>; de lengte beperkt de inductantie dan niet meer.</li>
+          <li><b>1 %-regel</b> (6.14.3.3): ΣCi &gt; 1 % van Co en ΣLi &gt; 1 % van Lo, kabel niet meegerekend. Dan gelden de toegelaten paren van het certificaat, of Co en Lo gedeeld door twee; Co begrensd tot 1 µF (IIA, IIB, III) of 600 nF (IIC).</li>
+          <li><b>Kabel</b> (6.14.2.2): <code>Cc = lengte × capaciteit per lengte</code>, <code>Lc = lengte × inductantie per lengte</code>, waarden van de fabrikant; zonder gegevens 200 pF/m en 1 µH/m (of 30 µH/Ω) voor een kabel met twee of drie aders van gangbare constructie. 200 pF/m is 200 nF/km; 1 µH/m is 1 mH/km.</li>
+          <li><b>Volledige kring</b> (6.14.3.3): groep van de minst strenge component; niveau van de zwakste component (ia en ib geven ib). Niveau: ia in zone 0; ia of ib in zone 1; ia, ib of ic in zone 2.</li>
+          <li><b>Bron met resistieve begrenzing</b>: <code>Po = Uo × Io / 4</code>.</li>
+          <li><b>Maximaal toelaatbare lengte</b>: <code>(toegepaste Co − ΣCi) / capaciteit per lengte</code> en <code>(toegepaste Lo − ΣLi) / inductantie per lengte</code>, de kleinste van beide; geen grens door de inductantie als het L/R-criterium voldaan is.</li>
+          <li><b>Parameter ontbreekt in het dossier</b>: de lus is niet verifieerbaar, dus niet conform zolang het dossier niet aangevuld is (fiche R-0228). Kabellengte niet vermeld in het beschrijvend document: opmerking (fiche I-0222).</li>
+        </ul>
+        <p><b>Buiten het hulpmiddel</b>: meerdere bronnen of onderling verbonden kringen (berekening volgens 60079-11 en 60079-25, 60079-14, 6.14.3.4 en bijlage E; ten hoogste niveau ib zonder systeemcertificaat); temperatuurklasse (typeplaatje en voorwaarden van het certificaat); installatie (Boek 1, 7.102.8.4 c: scheiding van de klemmen, lichtblauwe markering, schermen); spanning Um aan de niet-IV-zijde; bedrijfsspanning aan het einde van de lijn (werking, geen veiligheid).</p>
+        <p><b>Bronnen</b>: fiches I-0222 “Een intrinsiek veilige lus verifiëren” en R-0228 “Intrinsieke veiligheid: lusdossier”; AREI Boek 1, 7.102.7 en 7.102.8.2 c; NBN EN IEC 60079-14 (6.14.2.2, 6.14.3); NBN EN IEC 60079-11 (eenvoudig materieel, niveaus); NBN EN IEC 60079-25 (systemen). De drempels voor eenvoudig materieel en de temperatuurklassen moeten bij de validatie van het hulpmiddel in de geldende 60079-11 worden nagelezen.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+var I18N = {
+ fr:{
+  title:"Boucle de sécurité intrinsèque : vérification de concordance (concept d'entité)",
+  subtitle:"Source, matériel de terrain et câble : cinq comparaisons et règle du 1 % (60079-14, 6.14.3)",
+  qnote:"Outil pédagogique / aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios d'exemple", scOk:"Boucle conforme (isolateur, transmetteur et afficheur, 250 m)", scCap:"Capacité dépassée par un câble long (400 m)", scU:"Uo de la barrière supérieure à Ui du capteur",
+  scNote:"Valeurs d'exemple, inspirées des fiches I-0222 et R-0228.",
+  loop:"Boucle", lTag:"Repère de la boucle", lZone:"Zone traversée", zNone:"Non précisée", z0:"Zone 0", z1:"Zone 1", z2:"Zone 2",
+  src:"Source (barrière ou isolateur)", lSrcType:"Type de source", oBar:"Barrière", oIso:"Isolateur", lLevel:"Niveau",
+  lLoRo:"Lo/Ro, facultatif", lGrpCoLo:"Groupe des valeurs Co et Lo saisies",
+  hGrp:"Si le certificat donne Co et Lo par groupe : saisir ceux du groupe de la zone, pas toujours ceux de IIC.",
+  bPo:"Po = Uo·Io/4 (limitation résistive)",
+  lPairs:"Règle du 1 % : Co et Lo saisis = une paire admise du certificat (pas de division par deux)",
+  dev:"Matériel de terrain", hDev:"Tout matériel en série dans la boucle compte : indicateur, séparateur, afficheur.",
+  devN:"Matériel {n}", lName:"Nom ou repère", lGroup:"Groupe", lSimple:"Matériel simple (Ci = Li = 0 déclarés)", bDel:"Retirer", bAdd:"Ajouter un matériel",
+  cable:"Câble", lLen:"Longueur", lCl:"Capacité linéique", lLl:"Inductance linéique", lLR:"Lc/Rc, facultatif",
+  bForf:"Valeurs forfaitaires (câble sans données)",
+  hForf:"200 pF/m et 1 µH/m (ou 30 µH/Ω) : câble à deux ou trois âmes de construction courante (60079-14, 6.14.2.2).",
+  lNoLen:"Longueur non indiquée au document descriptif (valeur estimée sur place)",
+  cabEq:"Soit {cpm} pF/m = {cpm} nF/km et {lpm} µH/m = {lpm} mH/km : Cc = {cc} ; Lc = {lc}.",
+  hyp:"Hypothèses (modifiables)", lFC:"Capacité forfaitaire (pF/m)", lFL:"Inductance forfaitaire (µH/m)", lFLR:"Rapport L/R forfaitaire (µH/Ω)",
+  hypNote:"Valeurs reprises par le bouton « valeurs forfaitaires ». Une seule source par boucle. Matériel simple : Ci et Li pris égaux à 0, sans comparaison de Ui, Ii, Pi ; il n'entre ni dans le groupe ni dans le niveau du circuit. Classe de température et installation : hors outil.",
+  result:"Résultat", schema:"La boucle et son bilan d'énergie stockée",
+  lgDev:"matériels de terrain (ΣCi, ΣLi)", lgCab:"câble (Cc, Lc)", lgLim:"limite de la source (Co, Lo appliqués)",
+  hConstat:"Proposition de libellé de constat", bCopy:"Copier", copied:"Copié dans le presse-papiers.", copyFail:"Copie impossible : sélectionner le texte à la main.",
+  conNote:"À relire et adapter : le constat porte sur ce qui est relevé sur place et au dossier.",
+  model:"Méthode et sources", disclaimer:"Outil pédagogique et d'aide au contre-calcul : vérifier les clauses sur les textes en vigueur avant tout usage en rapport.",
+  aUnit:"unité",
+  ok:"VERT : concordance vérifiée selon les critères calculés", bad:"ROUGE : concordance non vérifiée selon les critères calculés",
+  secUIP:"Tension, courant, puissance (6.14.3.3)", secCL:"Capacité et inductance (6.14.3.3)", secCirc:"Circuit complet", secAtt:"Points d'attention",
+  source:"Source", cableW:"câble",
+  ckSimple:"{d} : matériel simple, Ci = Li = 0 ; Ui, Ii, Pi non comparés (à déclarer au dossier avec sa classe de température)",
+  ckMissing:"Paramètres absents : {p} : concordance non vérifiable",
+  r1Not:"Règle du 1 % : ΣCi = {sc} {opc} 1 % de Co ({c1}) ; ΣLi = {sl} {opl} 1 % de Lo ({l1}), câble exclu : conditions non réunies, Co et Lo s'appliquent tels quels",
+  r1Half:"Règle du 1 % déclenchée : ΣCi = {sc} > 1 % de Co ({c1}) et ΣLi = {sl} > 1 % de Lo ({l1}), câble exclu : Co et Lo divisés par deux, Co = {co}, Lo = {lo}",
+  r1Cap:" ; Co plafonné à {cap} ({grp})",
+  r1Pairs:"Règle du 1 % déclenchée : ΣCi = {sc} > 1 % de Co ({c1}) et ΣLi = {sl} > 1 % de Lo ({l1}), câble exclu : paire Co/Lo admise du certificat appliquée telle quelle",
+  ckC:"Capacité : ΣCi + Cc = {ci} + {cc} = {tot} {op} Co = {co}",
+  ckL:"Inductance : ΣLi + Lc = {li} + {lc} = {tot} {op} Lo = {lo}",
+  ckLR:"Inductance par le rapport L/R : ΣLi = {li} ≤ 1 % de Lo ({l1}) et Lc/Rc = {lrc} µH/Ω {op} Lo/Ro = {loro} µH/Ω",
+  ckLRna:"Critère L/R non applicable : ΣLi = {li} > 1 % de Lo ({l1})",
+  ckLRnoC:"Critère L/R non applicable : Lc/Rc du câble non saisi",
+  grp:"Groupe du circuit : {g} (le moins sévère des composants)",
+  grpMix:"Groupes de familles différentes (II et III) : groupe du circuit à établir sur les certificats",
+  lvl:"Niveau du circuit : {n} (le plus faible des composants)",
+  lvlOk:"Niveau {n} admis en zone {z}", lvlBad:"Niveau {n} non admis en zone {z} (ia en zone 0 ; ia ou ib en zone 1 ; ia, ib ou ic en zone 2)",
+  lvlNoZone:"Zone non précisée : comparer le niveau {n} à la zone traversée (ia en zone 0 ; ia ou ib en zone 1 ; ia, ib ou ic en zone 2)",
+  grpZone:"Comparer le groupe {g} et la classe de température au gaz de la zone (classe T hors outil)",
+  warnL:"Inductance linéique de {v} mH/km : plusieurs dizaines de mH/km signalent une erreur de saisie (un câble courant fait environ 1 mH/km)",
+  warnPairs:"Vérifier que la paire Co/Lo saisie figure au certificat de la source",
+  warnNoLen:"Longueur de câble estimée : la concordance n'est pas démontrée par le dossier",
+  rCi:"ΣCi (matériels)", rCc:"Cc (câble)", rCo:"Co appliqué", rLi:"ΣLi (matériels)", rLc:"Lc (câble)", rLo:"Lo appliqué",
+  rLmax:"Longueur maximale admissible", rMargin:"Marge de longueur restante", rGrp:"Groupe / niveau du circuit",
+  lenInf:"sans limite par C ni L", byC:"limitée par la capacité", byL:"limitée par l'inductance", lenNone:"aucune : les matériels seuls dépassent déjà",
+  marginPos:"{x} m de marge", marginNeg:"{x} m de trop", na:"non calculable",
+  ncP:"Non-conformité", remP:"Remarque", qo:"« ", qc:" »",
+  srcDe_bar:"de la barrière", srcDe_iso:"de l'isolateur", srcPar_bar:"par la barrière", srcPar_iso:"par l'isolateur",
+  cC:"Boucle {tag} : capacité totale de {tot}, pour {co} admis {par}{r1} (Livre 1, 7.102.8.2 c).",
+  cL:"Boucle {tag} : inductance totale de {tot}, pour {lo} admis {par}{r1} (Livre 1, 7.102.8.2 c).",
+  cR1:" après application de la règle du 1 %",
+  cU:"Boucle {tag} : Uo {de} ({o}) supérieure à Ui du matériel {d} ({i}) (Livre 1, 7.102.8.2 c).",
+  cI:"Boucle {tag} : Io {de} ({o}) supérieur à Ii du matériel {d} ({i}) (Livre 1, 7.102.8.2 c).",
+  cP:"Boucle {tag} : Po {de} ({o}) supérieure à Pi du matériel {d} ({i}) (Livre 1, 7.102.8.2 c).",
+  cMiss:"Boucle {tag} : paramètres absents du dossier ({p}) ; concordance non vérifiable (Livre 1, 7.102.8.2 c).",
+  cLvl:"Boucle {tag} en zone {z} : circuit de niveau {n} (Livre 1, 7.102.8.2 c).",
+  cNoLen:"Boucle {tag} : longueur de câble non indiquée au document descriptif ; concordance non démontrée (Livre 1, 7.102.8.2 c).",
+  cNone:"Aucun constat de concordance : boucle conforme selon les critères calculés (classe de température et installation à vérifier hors outil).",
+  zSafe:"zone sûre", zEx:"zone Ex", cabLbl:"câble {len} m", simpleTag:"simple",
+  barC:"Capacité : {tot} pour {lim} ({pc} %)", barL:"Inductance : {tot} pour {lim} ({pc} %)", barLR:"Inductance : critère L/R satisfait",
+  orig:"certificat", applied:"appliqué",
+  schDesc:"Source {src} reliée par un câble de {len} m à {n} matériel(s) de terrain ; {bad} comparaison(s) non vérifiée(s).",
+  barsDesc:"Capacité totale {ct} pour {co} admis ; inductance totale {lt} pour {lo} admis.",
+  docTitle:"Boucle Ex i"
+ },
+ nl:{
+  title:"Intrinsiek veilige lus: concordantiecontrole (entiteitsconcept)",
+  subtitle:"Bron, veldapparatuur en kabel: vijf vergelijkingen en 1 %-regel (60079-14, 6.14.3)",
+  qnote:"Didactisch hulpmiddel / hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).",
+  scenarios:"Voorbeeldscenario's", scOk:"Conforme lus (scheider, transmitter en display, 250 m)", scCap:"Capaciteit overschreden door een lange kabel (400 m)", scU:"Uo van de barrière hoger dan Ui van de sensor",
+  scNote:"Voorbeeldwaarden, gebaseerd op de fiches I-0222 en R-0228.",
+  loop:"Lus", lTag:"Kenmerk van de lus", lZone:"Doorkruiste zone", zNone:"Niet opgegeven", z0:"Zone 0", z1:"Zone 1", z2:"Zone 2",
+  src:"Bron (barrière of scheider)", lSrcType:"Type bron", oBar:"Barrière", oIso:"Scheider", lLevel:"Niveau",
+  lLoRo:"Lo/Ro, facultatief", lGrpCoLo:"Groep van de ingevoerde Co- en Lo-waarden",
+  hGrp:"Als het certificaat Co en Lo per groep geeft: die van de groep van de zone invoeren, niet altijd die van IIC.",
+  bPo:"Po = Uo·Io/4 (resistieve begrenzing)",
+  lPairs:"1 %-regel: ingevoerde Co en Lo = een toegelaten paar van het certificaat (geen halvering)",
+  dev:"Veldapparatuur", hDev:"Elk apparaat in serie in de lus telt mee: indicator, scheider, display.",
+  devN:"Apparaat {n}", lName:"Naam of kenmerk", lGroup:"Groep", lSimple:"Eenvoudig materieel (Ci = Li = 0 aangegeven)", bDel:"Verwijderen", bAdd:"Apparaat toevoegen",
+  cable:"Kabel", lLen:"Lengte", lCl:"Capaciteit per lengte", lLl:"Inductantie per lengte", lLR:"Lc/Rc, facultatief",
+  bForf:"Forfaitaire waarden (kabel zonder gegevens)",
+  hForf:"200 pF/m en 1 µH/m (of 30 µH/Ω): kabel met twee of drie aders van gangbare constructie (60079-14, 6.14.2.2).",
+  lNoLen:"Lengte niet vermeld in het beschrijvend document (ter plaatse geschat)",
+  cabEq:"Dus {cpm} pF/m = {cpm} nF/km en {lpm} µH/m = {lpm} mH/km: Cc = {cc}; Lc = {lc}.",
+  hyp:"Aannames (aanpasbaar)", lFC:"Forfaitaire capaciteit (pF/m)", lFL:"Forfaitaire inductantie (µH/m)", lFLR:"Forfaitaire L/R-verhouding (µH/Ω)",
+  hypNote:"Waarden die de knop “forfaitaire waarden” invult. Eén enkele bron per lus. Eenvoudig materieel: Ci en Li gelijk aan 0 genomen, zonder vergelijking van Ui, Ii, Pi; het telt niet mee voor de groep of het niveau van de kring. Temperatuurklasse en installatie: buiten het hulpmiddel.",
+  result:"Resultaat", schema:"De lus en de balans van opgeslagen energie",
+  lgDev:"veldapparatuur (ΣCi, ΣLi)", lgCab:"kabel (Cc, Lc)", lgLim:"grens van de bron (toegepaste Co, Lo)",
+  hConstat:"Voorstel van formulering van de vaststelling", bCopy:"Kopiëren", copied:"Naar het klembord gekopieerd.", copyFail:"Kopiëren onmogelijk: de tekst manueel selecteren.",
+  conNote:"Nalezen en aanpassen: de vaststelling betreft wat ter plaatse en in het dossier is vastgesteld.",
+  model:"Methode en bronnen", disclaimer:"Didactisch hulpmiddel en hulp bij tegenberekening: de clausules nakijken in de geldende teksten vóór gebruik in een verslag.",
+  aUnit:"eenheid",
+  ok:"GROEN: concordantie aangetoond volgens de berekende criteria", bad:"ROOD: concordantie niet aangetoond volgens de berekende criteria",
+  secUIP:"Spanning, stroom, vermogen (6.14.3.3)", secCL:"Capaciteit en inductantie (6.14.3.3)", secCirc:"Volledige kring", secAtt:"Aandachtspunten",
+  source:"Bron", cableW:"kabel",
+  ckSimple:"{d}: eenvoudig materieel, Ci = Li = 0; Ui, Ii, Pi niet vergeleken (aan te geven in het dossier met zijn temperatuurklasse)",
+  ckMissing:"Ontbrekende parameters: {p}: concordantie niet verifieerbaar",
+  r1Not:"1 %-regel: ΣCi = {sc} {opc} 1 % van Co ({c1}); ΣLi = {sl} {opl} 1 % van Lo ({l1}), kabel niet meegerekend: voorwaarden niet vervuld, Co en Lo gelden ongewijzigd",
+  r1Half:"1 %-regel van toepassing: ΣCi = {sc} > 1 % van Co ({c1}) en ΣLi = {sl} > 1 % van Lo ({l1}), kabel niet meegerekend: Co en Lo gedeeld door twee, Co = {co}, Lo = {lo}",
+  r1Cap:"; Co begrensd tot {cap} ({grp})",
+  r1Pairs:"1 %-regel van toepassing: ΣCi = {sc} > 1 % van Co ({c1}) en ΣLi = {sl} > 1 % van Lo ({l1}), kabel niet meegerekend: toegelaten Co/Lo-paar van het certificaat ongewijzigd toegepast",
+  ckC:"Capaciteit: ΣCi + Cc = {ci} + {cc} = {tot} {op} Co = {co}",
+  ckL:"Inductantie: ΣLi + Lc = {li} + {lc} = {tot} {op} Lo = {lo}",
+  ckLR:"Inductantie via de L/R-verhouding: ΣLi = {li} ≤ 1 % van Lo ({l1}) en Lc/Rc = {lrc} µH/Ω {op} Lo/Ro = {loro} µH/Ω",
+  ckLRna:"L/R-criterium niet van toepassing: ΣLi = {li} > 1 % van Lo ({l1})",
+  ckLRnoC:"L/R-criterium niet van toepassing: Lc/Rc van de kabel niet ingevoerd",
+  grp:"Groep van de kring: {g} (minst strenge component)",
+  grpMix:"Groepen van verschillende families (II en III): groep van de kring vast te stellen op de certificaten",
+  lvl:"Niveau van de kring: {n} (zwakste component)",
+  lvlOk:"Niveau {n} toegelaten in zone {z}", lvlBad:"Niveau {n} niet toegelaten in zone {z} (ia in zone 0; ia of ib in zone 1; ia, ib of ic in zone 2)",
+  lvlNoZone:"Zone niet opgegeven: niveau {n} vergelijken met de doorkruiste zone (ia in zone 0; ia of ib in zone 1; ia, ib of ic in zone 2)",
+  grpZone:"Groep {g} en temperatuurklasse vergelijken met het gas van de zone (temperatuurklasse buiten het hulpmiddel)",
+  warnL:"Inductantie per lengte van {v} mH/km: enkele tientallen mH/km wijzen op een invoerfout (een gangbare kabel heeft ongeveer 1 mH/km)",
+  warnPairs:"Nagaan of het ingevoerde Co/Lo-paar in het certificaat van de bron staat",
+  warnNoLen:"Geschatte kabellengte: de concordantie wordt niet door het dossier aangetoond",
+  rCi:"ΣCi (apparaten)", rCc:"Cc (kabel)", rCo:"Toegepaste Co", rLi:"ΣLi (apparaten)", rLc:"Lc (kabel)", rLo:"Toegepaste Lo",
+  rLmax:"Maximaal toelaatbare lengte", rMargin:"Resterende lengtemarge", rGrp:"Groep / niveau van de kring",
+  lenInf:"geen grens door C of L", byC:"begrensd door de capaciteit", byL:"begrensd door de inductantie", lenNone:"geen: de apparaten alleen overschrijden al",
+  marginPos:"{x} m marge", marginNeg:"{x} m te veel", na:"niet berekenbaar",
+  ncP:"Niet-conformiteit", remP:"Opmerking", qo:"“", qc:"”",
+  srcDe_bar:"van de barrière", srcDe_iso:"van de scheider", srcPar_bar:"door de barrière", srcPar_iso:"door de scheider",
+  cC:"Lus {tag}: totale capaciteit van {tot}, voor {co} toegelaten {par}{r1} (Boek 1, 7.102.8.2 c).",
+  cL:"Lus {tag}: totale inductantie van {tot}, voor {lo} toegelaten {par}{r1} (Boek 1, 7.102.8.2 c).",
+  cR1:" na toepassing van de 1 %-regel",
+  cU:"Lus {tag}: Uo {de} ({o}) hoger dan Ui van het apparaat {d} ({i}) (Boek 1, 7.102.8.2 c).",
+  cI:"Lus {tag}: Io {de} ({o}) hoger dan Ii van het apparaat {d} ({i}) (Boek 1, 7.102.8.2 c).",
+  cP:"Lus {tag}: Po {de} ({o}) hoger dan Pi van het apparaat {d} ({i}) (Boek 1, 7.102.8.2 c).",
+  cMiss:"Lus {tag}: parameters ontbreken in het dossier ({p}); concordantie niet verifieerbaar (Boek 1, 7.102.8.2 c).",
+  cLvl:"Lus {tag} in zone {z}: kring van niveau {n} (Boek 1, 7.102.8.2 c).",
+  cNoLen:"Lus {tag}: kabellengte niet vermeld in het beschrijvend document; concordantie niet aangetoond (Boek 1, 7.102.8.2 c).",
+  cNone:"Geen vaststelling over de concordantie: lus conform volgens de berekende criteria (temperatuurklasse en installatie buiten het hulpmiddel na te gaan).",
+  zSafe:"veilige zone", zEx:"Ex-zone", cabLbl:"kabel {len} m", simpleTag:"eenvoudig",
+  barC:"Capaciteit: {tot} voor {lim} ({pc} %)", barL:"Inductantie: {tot} voor {lim} ({pc} %)", barLR:"Inductantie: L/R-criterium voldaan",
+  orig:"certificaat", applied:"toegepast",
+  schDesc:"Bron {src} via een kabel van {len} m verbonden met {n} veldapparaat/apparaten; {bad} vergelijking(en) niet voldaan.",
+  barsDesc:"Totale capaciteit {ct} voor {co} toegelaten; totale inductantie {lt} voor {lo} toegelaten.",
+  docTitle:"Intrinsiek veilige lus"
+ }
+};
+
+var LANG_KEY="seco-atex-lang", lang="fr";
+try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+try { var st = localStorage.getItem(LANG_KEY); if (st==="nl"||st==="fr") lang = st; } catch(e){}
+try { var qs = new URLSearchParams(location.search).get("lang"); if (qs==="nl"||qs==="fr") lang = qs; } catch(e){}
+function t(k, vars){ var s = (I18N[lang][k]!==undefined)?I18N[lang][k]:k; if(vars){ for(var p in vars) s = s.split("{"+p+"}").join(vars[p]); } return s; }
+function nf(x){
+  if (!isFinite(x)) return "–";
+  var a=Math.abs(x), d = a>=100?0:(a>=10?1:(a>=1?2:3));
+  return Number(x).toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:0,maximumFractionDigits:d});
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+/* ---------- unités (conversion vers V, A, W, F, H) ---------- */
+var UNIT = {
+  I:{"mA":1e-3,"A":1}, P:{"mW":1e-3,"W":1}, C:{"pF":1e-12,"nF":1e-9,"µF":1e-6}, L:{"µH":1e-6,"mH":1e-3},
+  Cl:{"pF/m":1e-12,"nF/km":1e-12,"nF/m":1e-9}, Ll:{"µH/m":1e-6,"mH/km":1e-6}
+};
+function fU(v){ return nf(v)+" V"; }
+function fI(v){ return v>=1 ? nf(v)+" A" : nf(v*1e3)+" mA"; }
+function fP(v){ return v<0.1 ? nf(v*1e3)+" mW" : nf(v)+" W"; }
+function fC(v){ return nf(v*1e9)+" nF"; }
+function sep(){ return lang==="nl" ? ": " : " : "; }
+function lUnit(maxH){ return maxH>=1e-3 ? "mH" : "µH"; }
+function fL(v, u){ u = u || lUnit(v); return u==="mH" ? nf(v*1e3)+" mH" : nf(v*1e6)+" µH"; }
+
+/* ---------- calcul ---------- */
+var LVL = {ia:0, ib:1, ic:2}, LVLN = ["ia","ib","ic"];
+var SEV = {IIA:1, IIB:2, IIC:3};
+var ZONE_OK = {"0":["ia"], "1":["ia","ib"], "2":["ia","ib","ic"]};
+function le(a,b){ return a <= b*(1+1e-9) + 1e-18; }
+
+function compute(p){
+  var out = {checks:[], att:[], constat:[], ok:true, devRes:[]};
+  var miss = [];
+  function need(v, label){ if (!isFinite(v)) { miss.push(label); return false; } return true; }
+  var S = p.src;
+  need(S.Uo,"Uo"); need(S.Io,"Io"); need(S.Po,"Po"); need(S.Co,"Co"); need(S.Lo,"Lo");
+  var sumCi=0, sumLi=0;
+  var uip = [];
+  p.devs.forEach(function(d){
+    var r = {name:d.name, ok:true, simple:d.simple};
+    if (d.simple){
+      uip.push({cls:"info", key:"ckSimple", v:{d:esc(d.name)}});
+    } else {
+      [["Ui","Uo",fU,"cU"],["Ii","Io",fI,"cI"],["Pi","Po",fP,"cP"]].forEach(function(q){
+        var vi=d[q[0]], vo=S[q[1]];
+        if (!need(vi, q[0]+" ("+d.name+")")) { r.ok=false; return; }
+        if (!isFinite(vo)) return;
+        var good = le(vo, vi);
+        if (!good){ r.ok=false; out.constat.push({cls:"nc", key:q[3], v:{o:q[2](vo), i:q[2](vi), d:d.name}}); }
+        uip.push({cls:good?"ok":"bad", key:"raw", txt: esc(d.name)+sep()+q[0]+" = "+q[2](vi)+" "+(good?"≥":"<")+" "+q[1]+" = "+q[2](vo)});
+      });
+      if (need(d.Ci,"Ci ("+d.name+")")) sumCi += d.Ci;
+      if (need(d.Li,"Li ("+d.name+")")) sumLi += d.Li;
+    }
+    out.devRes.push(r);
+  });
+  need(p.cab.len, t("lLen")+" ("+t("cableW")+")"); need(p.cab.cl, t("lCl")); need(p.cab.ll, t("lLl"));
+  var Cc = p.cab.len*p.cab.cl, Lc = p.cab.len*p.cab.ll;
+
+  // règle du 1 % (câble exclu)
+  var c1 = 0.01*S.Co, l1 = 0.01*S.Lo;
+  var trig = sumCi > c1 && sumLi > l1;
+  var Coe = S.Co, Loe = S.Lo, capped=false, cap = (S.group==="IIC") ? 600e-9 : 1e-6;
+  var cl = [];
+  if (isFinite(S.Co) && isFinite(S.Lo)){
+    var lu1 = lUnit(Math.max(sumLi,l1));
+    if (!trig){
+      cl.push({cls:"info", key:"r1Not", v:{sc:fC(sumCi), opc: sumCi>c1?">":"≤", c1:fC(c1), sl:fL(sumLi,lu1), opl: sumLi>l1?">":"≤", l1:fL(l1,lu1)}});
+    } else if (p.pairs){
+      cl.push({cls:"info", key:"r1Pairs", v:{sc:fC(sumCi), c1:fC(c1), sl:fL(sumLi,lu1), l1:fL(l1,lu1)}});
+      out.att.push({cls:"warn", key:"warnPairs"});
+    } else {
+      Coe = S.Co/2; Loe = S.Lo/2;
+      if (Coe > cap){ Coe = cap; capped = true; }
+      var txt = t("r1Half",{sc:fC(sumCi), c1:fC(c1), sl:fL(sumLi,lu1), l1:fL(l1,lu1), co:fC(Coe), lo:fL(Loe)});
+      if (capped) txt += t("r1Cap",{cap:fC(cap), grp: S.group==="IIC"?"IIC":S.group});
+      cl.push({cls:"info", key:"raw", txt:txt});
+    }
+  }
+  var halved = trig && !p.pairs;
+  out.Coe=Coe; out.Loe=Loe; out.trig=trig; out.halved=halved;
+
+  // capacité
+  var Ct = sumCi + Cc, okC = le(Ct, Coe);
+  if (isFinite(Ct) && isFinite(Coe)){
+    cl.push({cls:okC?"ok":"bad", key:"ckC", v:{ci:fC(sumCi), cc:fC(Cc), tot:fC(Ct), op:okC?"≤":">", co:fC(Coe)}});
+    if (!okC) out.constat.push({cls:"nc", key:"cC", v:{tot:fC(Ct), co:fC(Coe), r1: halved?t("cR1"):""}});
+  }
+  // inductance
+  var Lt = sumLi + Lc, okLdirect = le(Lt, Loe), lrUsed=false, okL = okLdirect;
+  if (isFinite(Lt) && isFinite(Loe)){
+    var lu = lUnit(Math.max(Lt, Loe));
+    var loroGiven = isFinite(S.LoRo) && S.LoRo>0;
+    var lrApplicable = loroGiven && isFinite(p.cab.lrc) && p.cab.lrc>0 && le(sumLi, l1);
+    var lrOk = lrApplicable && le(p.cab.lrc, S.LoRo);
+    if (okLdirect || !loroGiven){
+      cl.push({cls:okLdirect?"ok":"bad", key:"ckL", v:{li:fL(sumLi,lu), lc:fL(Lc,lu), tot:fL(Lt,lu), op:okLdirect?"≤":">", lo:fL(Loe,lu)}});
+    } else {
+      cl.push({cls:"info", key:"ckL", v:{li:fL(sumLi,lu), lc:fL(Lc,lu), tot:fL(Lt,lu), op:">", lo:fL(Loe,lu)}});
+      if (!le(sumLi,l1)) cl.push({cls:"bad", key:"ckLRna", v:{li:fL(sumLi,lUnit(Math.max(sumLi,l1))), l1:fL(l1,lUnit(Math.max(sumLi,l1)))}});
+      else if (!(isFinite(p.cab.lrc) && p.cab.lrc>0)) cl.push({cls:"bad", key:"ckLRnoC"});
+      else {
+        cl.push({cls:lrOk?"ok":"bad", key:"ckLR", v:{li:fL(sumLi,lUnit(Math.max(sumLi,l1))), l1:fL(l1,lUnit(Math.max(sumLi,l1))), lrc:nf(p.cab.lrc), op:lrOk?"≤":">", loro:nf(S.LoRo)}});
+      }
+      okL = lrOk; lrUsed = lrOk;
+    }
+    if (!okL) out.constat.push({cls:"nc", key:"cL", v:{tot:fL(Lt,lu), lo:fL(Loe,lu), r1: halved?t("cR1"):""}});
+  }
+  out.lrUsed = lrUsed;
+  out.sumCi=sumCi; out.sumLi=sumLi; out.Cc=Cc; out.Lc=Lc; out.Ct=Ct; out.Lt=Lt; out.okC=okC; out.okL=okL;
+
+  // longueur maximale admissible
+  var lmC = p.cab.cl>0 ? (Coe-sumCi)/p.cab.cl : Infinity;
+  var lmL = (lrUsed || (isFinite(S.LoRo) && S.LoRo>0 && isFinite(p.cab.lrc) && p.cab.lrc>0 && le(sumLi,l1) && le(p.cab.lrc,S.LoRo))) ? Infinity : (p.cab.ll>0 ? (Loe-sumLi)/p.cab.ll : Infinity);
+  out.lmax = Math.min(lmC, lmL); out.lmBy = lmC<=lmL ? "C" : "L";
+
+  // groupe et niveau du circuit
+  var comps = [{g:S.group, n:S.level}].concat(p.devs.filter(function(d){ return !d.simple; }).map(function(d){ return {g:d.group, n:d.level}; }));
+  var fam = comps.map(function(c){ return c.g.indexOf("III")===0 ? "III":"II"; });
+  var mixed = fam.some(function(f){ return f!==fam[0]; });
+  var cg = null;
+  if (!mixed){
+    if (fam[0]==="III") cg = "IIIC";
+    else { var m = 9; comps.forEach(function(c){ m = Math.min(m, SEV[c.g]); }); cg = ["","IIA","IIB","IIC"][m]; }
+  }
+  var cn = LVLN[Math.max.apply(null, comps.map(function(c){ return LVL[c.n]; }))];
+  out.cg = cg; out.cn = cn;
+  var circ = [];
+  circ.push(cg ? {cls:"info", key:"grp", v:{g:cg}} : {cls:"warn", key:"grpMix"});
+  circ.push({cls:"info", key:"lvl", v:{n:cn}});
+  if (p.zone){
+    var zok = ZONE_OK[p.zone].indexOf(cn) >= 0;
+    circ.push({cls:zok?"ok":"bad", key: zok?"lvlOk":"lvlBad", v:{n:cn, z:p.zone}});
+    if (!zok) out.constat.push({cls:"nc", key:"cLvl", v:{z:p.zone, n:cn}});
+  } else {
+    circ.push({cls:"warn", key:"lvlNoZone", v:{n:cn}});
+  }
+  if (cg && cg.indexOf("III")!==0) circ.push({cls:"info", key:"grpZone", v:{g:cg}});
+
+  // points d'attention
+  if (isFinite(p.cab.ll) && p.cab.ll*1e6 >= 20) out.att.push({cls:"warn", key:"warnL", v:{v:nf(p.cab.ll*1e6)}});
+  if (p.noLen){ out.att.push({cls:"warn", key:"warnNoLen"}); out.constat.push({cls:"rem", key:"cNoLen", v:{}}); }
+
+  if (miss.length){
+    out.checks.push({cls:"bad", key:"ckMissing", v:{p:esc(miss.join(", "))}});
+    out.constat.unshift({cls:"nc", key:"cMiss", v:{p:miss.join(", ")}});
+  }
+  out.checks.push({cls:"sec", key:"secUIP"});
+  out.checks = out.checks.concat(uip);
+  out.checks.push({cls:"sec", key:"secCL"});
+  out.checks = out.checks.concat(cl);
+  out.checks.push({cls:"sec", key:"secCirc"});
+  out.checks = out.checks.concat(circ);
+  if (out.att.length){ out.checks.push({cls:"sec", key:"secAtt"}); out.checks = out.checks.concat(out.att); }
+  out.ok = !out.checks.some(function(c){ return c.cls==="bad"; });
+  out.nBad = out.checks.filter(function(c){ return c.cls==="bad"; }).length;
+  return out;
+}
+
+/* ---------- état et DOM ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var MAXD = 4, nDev = 2;
+function devHTML(i){
+  var p = "d"+i+"-";
+  function q(name, unitSel){ return '<div class="q"><label for="'+p+name+'">'+name+'</label><div class="iu"><input type="number" id="'+p+name+'" step="any" min="0" inputmode="decimal">'+unitSel+'</div></div>'; }
+  function sel(id, kind, opts){ return '<select id="'+p+id+'" data-kind="'+kind+'" data-i18n-aria="aUnit">'+opts.map(function(o){ return '<option value="'+o+'">'+o+'</option>'; }).join("")+'</select>'; }
+  return '<fieldset class="dev" id="dev'+i+'"><legend data-i18n="devN" data-n="'+(i+1)+'"></legend>'+
+    '<div class="grid">'+
+    '<div class="q wide"><label for="'+p+'name" data-i18n="lName"></label><input type="text" id="'+p+'name" autocomplete="off"></div>'+
+    q("Ui",'<span class="u">V</span>')+
+    q("Ii", sel("Ii-u","I",["mA","A"]))+
+    q("Pi", sel("Pi-u","P",["mW","W"]))+
+    q("Ci", sel("Ci-u","C",["pF","nF","µF"]))+
+    q("Li", sel("Li-u","L",["µH","mH"]))+
+    '<div class="q"><label for="'+p+'group" data-i18n="lGroup"></label><select id="'+p+'group"><option>IIA</option><option>IIB</option><option>IIC</option><option>IIIC</option></select></div>'+
+    '<div class="q"><label for="'+p+'level" data-i18n="lLevel"></label><select id="'+p+'level"><option>ia</option><option>ib</option><option>ic</option></select></div>'+
+    '</div>'+
+    '<label class="check" for="'+p+'simple" style="margin-top:10px"><input type="checkbox" id="'+p+'simple"> <span data-i18n="lSimple"></span></label>'+
+    '<div class="devhead"><button type="button" class="bDel" data-i="'+i+'" data-i18n="bDel"></button></div>'+
+    '</fieldset>';
+}
+$("devs").innerHTML = [0,1,2,3].map(devHTML).join("");
+
+function rawVal(id){ var v = $(id).value; if (v===""||v===null) return NaN; v = parseFloat(String(v).replace(",",".")); return isFinite(v)&&v>=0 ? v : NaN; }
+function qv(id, kind){ var v = rawVal(id); if (!kind) return v; return v*UNIT[kind][$(id+"-u").value]; }
+function getDev(i){
+  var p="d"+i+"-";
+  return {name:$(p+"name").value.trim()||t("devN",{n:i+1}), rawName:$(p+"name").value,
+    Ui:[$(p+"Ui").value], Ii:[$(p+"Ii").value,$(p+"Ii-u").value], Pi:[$(p+"Pi").value,$(p+"Pi-u").value],
+    Ci:[$(p+"Ci").value,$(p+"Ci-u").value], Li:[$(p+"Li").value,$(p+"Li-u").value],
+    group:$(p+"group").value, level:$(p+"level").value, simple:$(p+"simple").checked};
+}
+function setDev(i, d){
+  var p="d"+i+"-";
+  $(p+"name").value = d.rawName!==undefined ? d.rawName : (d.name||"");
+  ["Ui","Ii","Pi","Ci","Li"].forEach(function(k){ var x=d[k]||[""]; $(p+k).value = x[0]; if (x[1] && $(p+k+"-u")) $(p+k+"-u").value = x[1]; });
+  $(p+"group").value = d.group||"IIC"; $(p+"level").value = d.level||"ia"; $(p+"simple").checked = !!d.simple;
+}
+function blankDev(){ return {rawName:"", Ui:[""], Ii:["","mA"], Pi:["","W"], Ci:["","nF"], Li:["","µH"], group:"IIC", level:"ia", simple:false}; }
+function syncDevs(){
+  for (var i=0;i<MAXD;i++){
+    $("dev"+i).hidden = i>=nDev;
+    var p="d"+i+"-", s=$(p+"simple").checked;
+    ["Ui","Ii","Pi","Ci","Li","Ii-u","Pi-u","Ci-u","Li-u","group","level"].forEach(function(k){ $(p+k).disabled = s; });
+    if (s){ $(p+"Ci").value = "0"; $(p+"Li").value = "0"; }
+  }
+  $("bAdd").disabled = nDev>=MAXD;
+  document.querySelectorAll(".bDel").forEach(function(b){ b.disabled = nDev<=1; });
+}
+
+function readParams(){
+  var devs = [];
+  for (var i=0;i<nDev;i++){
+    var p="d"+i+"-", simple=$(p+"simple").checked;
+    devs.push({name:$(p+"name").value.trim()||t("devN",{n:i+1}), simple:simple,
+      Ui:qv(p+"Ui"), Ii:qv(p+"Ii","I"), Pi:qv(p+"Pi","P"),
+      Ci: simple?0:qv(p+"Ci","C"), Li: simple?0:qv(p+"Li","L"),
+      group:$(p+"group").value, level:$(p+"level").value});
+  }
+  return {
+    tag: $("tag").value.trim() || "…", zone:$("zone").value, srcType:$("srcType").value, pairs:$("pairs").checked, noLen:$("noLen").checked,
+    src:{Uo:qv("Uo"), Io:qv("Io","I"), Po:qv("Po","P"), Co:qv("Co","C"), Lo:qv("Lo","L"), LoRo:rawVal("LoRo"), group:$("sGroup").value, level:$("sLevel").value},
+    devs:devs,
+    cab:{len:rawVal("len"), cl:qv("cl","Cl"), ll:qv("ll","Ll"), lrc:rawVal("lrc")}
+  };
+}
+
+var SCEN = {
+  ok:{tag:"PT-310", zone:"0", srcType:"iso", sLevel:"ia", sGroup:"IIC", Uo:"24", Io:["100","mA"], Po:["0.6","W"], Co:["120","nF"], Lo:["3.5","mH"], LoRo:"", pairs:false,
+      devs:[{rawName:"PT-310", Ui:["30"], Ii:["120","mA"], Pi:["0.8","W"], Ci:["5","nF"], Li:["10","µH"], group:"IIC", level:"ia"},
+            {rawName:"PI-310", Ui:["28"], Ii:["110","mA"], Pi:["0.75","W"], Ci:["2","nF"], Li:["0","µH"], group:"IIC", level:"ia"}],
+      len:"250", cl:["200","pF/m"], ll:["1","µH/m"], lrc:"", noLen:false},
+  cap:{tag:"LT-104", zone:"1", srcType:"bar", sLevel:"ia", sGroup:"IIC", Uo:"28", Io:["93","mA"], Po:["0.65","W"], Co:["83","nF"], Lo:["4.2","mH"], LoRo:"", pairs:false,
+      devs:[{rawName:"LT-104", Ui:["30"], Ii:["100","mA"], Pi:["0.75","W"], Ci:["10","nF"], Li:["0","µH"], group:"IIC", level:"ia"}],
+      len:"400", cl:["200","nF/km"], ll:["1","mH/km"], lrc:"", noLen:false},
+  volt:{tag:"TT-204", zone:"1", srcType:"bar", sLevel:"ia", sGroup:"IIB", Uo:"28", Io:["115","mA"], Po:["0.81","W"], Co:["0.65","µF"], Lo:["10","mH"], LoRo:"230", pairs:false,
+      devs:[{rawName:"TE-204", Ui:["24"], Ii:["120","mA"], Pi:["1","W"], Ci:["15","nF"], Li:["20","µH"], group:"IIC", level:"ia"}],
+      len:"180", cl:["110","pF/m"], ll:["0.65","µH/m"], lrc:"27", noLen:false}
+};
+function setQ(id, v){ if (Array.isArray(v)){ $(id).value=v[0]; if (v[1]) $(id+"-u").value=v[1]; } else $(id).value=v; }
+function applyScenario(key){
+  var s = SCEN[key];
+  $("tag").value=s.tag; $("zone").value=s.zone; $("srcType").value=s.srcType; $("sLevel").value=s.sLevel; $("sGroup").value=s.sGroup;
+  ["Uo","Io","Po","Co","Lo","LoRo","len","cl","ll","lrc"].forEach(function(k){ setQ(k, s[k]); });
+  $("pairs").checked=s.pairs; $("noLen").checked=s.noLen;
+  nDev = s.devs.length;
+  for (var i=0;i<MAXD;i++) setDev(i, i<nDev ? s.devs[i] : blankDev());
+  syncDevs(); markScenario(key); recompute();
+}
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scen===key?"true":"false"); }); }
+
+var params=null, res=null;
+function recompute(){
+  params = readParams(); res = compute(params);
+  renderVerdict(); renderConstat(); drawSchema(); drawBars(); renderCabEq();
+}
+function lineHTML(c){
+  if (c.cls==="sec") return '<li class="sec">'+t(c.key)+'</li>';
+  var txt = c.key==="raw" ? c.txt : t(c.key, c.v);
+  return '<li class="'+c.cls+'">'+txt+'</li>';
+}
+function renderVerdict(){
+  $("verdict").className = "verdict "+(res.ok?"ok":"bad");
+  $("vTag").textContent = res.ok?t("ok"):t("bad");
+  $("vChecks").innerHTML = res.checks.map(lineHTML).join("");
+  var lmax, margin;
+  if (!isFinite(res.lmax) && res.lmax>0){ lmax = t("lenInf"); margin = "–"; }
+  else if (isNaN(res.lmax)){ lmax = t("na"); margin = "–"; }
+  else if (res.lmax < 0){ lmax = t("lenNone"); margin = isFinite(params.cab.len) ? t("marginNeg",{x:nf(params.cab.len)}) : "–"; }
+  else {
+    lmax = nf(Math.floor(res.lmax))+" m ("+(res.lmBy==="C"?t("byC"):t("byL"))+")";
+    var mg = res.lmax - params.cab.len;
+    margin = !isFinite(mg) ? "–" : (mg>=0 ? t("marginPos",{x:nf(Math.floor(mg))}) : t("marginNeg",{x:nf(Math.ceil(-mg))}));
+  }
+  var luL = lUnit(Math.max(res.Loe||0, res.Lt||0));
+  var ro=[
+    [t("rCi"), fC(res.sumCi)], [t("rCc"), fC(res.Cc)], [t("rCo"), fC(res.Coe)],
+    [t("rLi"), fL(res.sumLi,luL)], [t("rLc"), fL(res.Lc,luL)], [t("rLo"), fL(res.Loe,luL)],
+    [t("rLmax"), lmax, true], [t("rMargin"), margin, true], [t("rGrp"), (res.cg||"?")+" / "+res.cn]
+  ];
+  $("readouts").innerHTML = ro.map(function(x){ return '<div class="ro'+(x[2]?" hl":"")+'"><div class="k">'+x[0]+'</div><div class="v">'+esc(x[1])+'</div></div>'; }).join("");
+}
+function constatText(c){
+  var v = {}; for (var k in c.v) v[k]=c.v[k];
+  v.tag = params.tag; v.de = t("srcDe_"+params.srcType); v.par = t("srcPar_"+params.srcType);
+  var pre = c.cls==="rem" ? t("remP") : t("ncP");
+  return pre+sep()+t("qo")+t(c.key, v)+t("qc");
+}
+function constatLines(){ return res.constat.map(constatText); }
+function renderConstat(){
+  var lines = constatLines();
+  if (!lines.length){ $("constat").innerHTML = '<li class="none">'+esc(t("cNone"))+'</li>'; return; }
+  $("constat").innerHTML = res.constat.map(function(c,i){ return '<li class="'+(c.cls==="rem"?"rem":"")+'">'+esc(lines[i])+'</li>'; }).join("");
+}
+function renderCabEq(){
+  var c=params.cab;
+  if (!isFinite(c.cl)||!isFinite(c.ll)){ $("cabEq").textContent=""; return; }
+  $("cabEq").textContent = t("cabEq",{cpm:nf(c.cl*1e12), lpm:nf(c.ll*1e6), cc:fC(res.Cc), lc:fL(res.Lc)});
+}
+
+/* ---------- SVG ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for(var a in attrs) e.setAttribute(a, attrs[a]); if(text!==undefined) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ Array.prototype.slice.call(svg.childNodes).forEach(function(n){ if(n.nodeName.toLowerCase()!=="desc") svg.removeChild(n); }); }
+function colors(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+function trunc(s, n){ return s.length>n ? s.slice(0,n-1)+"…" : s; }
+
+function isCompact(){ var w = $("schema").getBoundingClientRect().width || window.innerWidth; return w < 480; }
+function devBox(g, d, dr, x, y, w, C, fs){
+  var col = dr.ok ? C("--ok") : C("--bad");
+  var gg = el("g",{"class": dr.ok?"":"blink"},g);
+  el("rect",{x:x,y:y-21,width:w,height:42,rx:6,fill:C("--panel"),stroke:col,"stroke-width":dr.ok?2:3},gg);
+  el("text",{x:x+10,y:y-4,"font-size":fs,"font-weight":700,fill:C("--ink")},gg,trunc(d.name,22));
+  var sub = d.simple ? t("simpleTag")+" · Ci=Li=0" : ("Ui "+(isFinite(d.Ui)?fU(d.Ui):"?")+" · "+d.level+" "+d.group);
+  el("text",{x:x+10,y:y+14,"font-size":fs-1,fill:C("--muted")},gg,sub);
+  el("text",{x:x+w-10,y:y+6,"text-anchor":"end","font-size":fs+3,"font-weight":800,fill:col},gg,dr.ok?"✔":"✘");
+}
+function srcRows(S){
+  return [["Uo",isFinite(S.Uo)?fU(S.Uo):"?"],["Io",isFinite(S.Io)?fI(S.Io):"?"],["Po",isFinite(S.Po)?fP(S.Po):"?"],["Co",isFinite(res.Coe)?fC(res.Coe):"?"],["Lo",isFinite(res.Loe)?fL(res.Loe):"?"]];
+}
+function drawSchema(){
+  var svg=$("schema"), C=colors(); clearSvg(svg);
+  var S=params.src, n=params.devs.length, cabCol=C("--si");
+  var srcName = (params.srcType==="bar"?t("oBar"):t("oIso"))+" "+S.level;
+  var cabTxt = t("cabLbl",{len:isFinite(params.cab.len)?nf(params.cab.len):"?"}), ccTxt = "Cc "+fC(res.Cc)+" · Lc "+fL(res.Lc);
+  var zEx = t("zEx")+(params.zone?" "+params.zone:"");
+  if (isCompact()){
+    var W=340, BY=150, y0=246, gap=52, H=y0+(n-1)*gap+34, fs=15;
+    svg.setAttribute("viewBox","0 0 "+W+" "+H);
+    el("rect",{x:0,y:0,width:W,height:BY,fill:C("--safe")},svg);
+    el("rect",{x:0,y:BY,width:W,height:H-BY,fill:C("--ex")},svg);
+    el("line",{x1:0,y1:BY,x2:W,y2:BY,stroke:C("--wall"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+    el("text",{x:W-10,y:20,"text-anchor":"end","font-size":fs,fill:C("--muted")},svg,t("zSafe"));
+    el("text",{x:W-10,y:BY+22,"text-anchor":"end","font-size":fs,fill:C("--muted")},svg,zEx);
+    el("rect",{x:14,y:28,width:W-28,height:106,rx:8,fill:C("--panel"),stroke:C("--wall"),"stroke-width":2.5},svg);
+    el("text",{x:28,y:52,"font-size":fs,"font-weight":700,fill:C("--ink")},svg,srcName);
+    srcRows(S).forEach(function(r,i){
+      var col = i<3 ? 0 : 1, row = i<3 ? i : i-3, x = col ? 186 : 28, xe = col ? W-28 : 160;
+      el("text",{x:x,y:78+row*22,"font-size":fs-1,fill:C("--muted")},svg,r[0]);
+      el("text",{x:xe,y:78+row*22,"text-anchor":"end","font-size":fs-1,"font-weight":700,fill:C("--ink")},svg,r[1]);
+    });
+    var yl = y0+(n-1)*gap;
+    el("line",{x1:40,y1:134,x2:40,y2:yl,stroke:cabCol,"stroke-width":4},svg);
+    el("line",{x1:48,y1:134,x2:48,y2:yl,stroke:cabCol,"stroke-width":4},svg);
+    el("line",{x1:44,y1:134,x2:44,y2:yl,stroke:C("--cab"),"stroke-width":2,"class":"flow","stroke-opacity":".8"},svg);
+    el("text",{x:62,y:BY+22,"font-size":fs,"font-weight":700,fill:C("--cab")},svg,cabTxt);
+    el("text",{x:62,y:BY+42,"font-size":fs-2,fill:C("--muted")},svg,ccTxt);
+    params.devs.forEach(function(d,i){
+      var y = y0+i*gap;
+      el("line",{x1:48,y1:y,x2:70,y2:y,stroke:cabCol,"stroke-width":3},svg);
+      devBox(svg, d, res.devRes[i], 70, y, W-84, C, fs);
+    });
+  } else {
+    var W2=520, H2=250, BX=170;
+    svg.setAttribute("viewBox","0 0 "+W2+" "+H2);
+    el("rect",{x:0,y:0,width:BX,height:H2,fill:C("--safe")},svg);
+    el("rect",{x:BX,y:0,width:W2-BX,height:H2,fill:C("--ex")},svg);
+    el("line",{x1:BX,y1:0,x2:BX,y2:H2,stroke:C("--wall"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+    el("text",{x:10,y:20,"font-size":14,fill:C("--muted")},svg,t("zSafe"));
+    el("text",{x:W2-10,y:20,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,zEx);
+    el("rect",{x:14,y:62,width:136,height:132,rx:8,fill:C("--panel"),stroke:C("--wall"),"stroke-width":2.5},svg);
+    el("text",{x:82,y:84,"text-anchor":"middle","font-size":14,"font-weight":700,fill:C("--ink")},svg,srcName);
+    srcRows(S).forEach(function(r,i){
+      el("text",{x:24,y:106+i*18,"font-size":13,fill:C("--muted")},svg,r[0]);
+      el("text",{x:142,y:106+i*18,"text-anchor":"end","font-size":13,"font-weight":700,fill:C("--ink")},svg,r[1]);
+    });
+    var gap2 = 54, yy0 = H2/2 - (n-1)*gap2/2 + 10, xJ = 300;
+    el("line",{x1:150,y1:128,x2:xJ,y2:128,stroke:cabCol,"stroke-width":4},svg);
+    el("line",{x1:150,y1:136,x2:xJ,y2:136,stroke:cabCol,"stroke-width":4},svg);
+    el("line",{x1:150,y1:132,x2:xJ,y2:132,stroke:C("--cab"),"stroke-width":2,"class":"flow","stroke-opacity":".8"},svg);
+    el("text",{x:(150+xJ)/2+10,y:118,"text-anchor":"middle","font-size":13,"font-weight":700,fill:C("--cab")},svg,cabTxt);
+    el("text",{x:(150+xJ)/2+10,y:156,"text-anchor":"middle","font-size":12,fill:C("--muted")},svg,ccTxt);
+    params.devs.forEach(function(d,i){
+      var y = yy0 + i*gap2;
+      el("polyline",{points:xJ+",132 "+(xJ+20)+",132 "+(xJ+20)+","+y+" 340,"+y,fill:"none",stroke:cabCol,"stroke-width":3},svg);
+      devBox(svg, d, res.devRes[i], 340, y, 170, C, 13);
+    });
+  }
+  $("schDesc").textContent = t("schDesc",{src:srcName, len:nf(params.cab.len), n:n, bad:res.nBad});
+}
+
+function drawBars(){
+  var svg=$("bars"), C=colors(); clearSvg(svg);
+  var compact = isCompact(), W = compact ? 340 : 520, fs = compact ? 15 : 14;
+  svg.setAttribute("viewBox","0 0 "+W+" 206");
+  var X0=10, X1=W-10, BW=X1-X0;
+  function bar(y, title, a, b, lim, orig, unitFmt, ok, note){
+    el("text",{x:X0,y:y-10,"font-size":fs,"font-weight":700,fill:ok?C("--ink"):C("--bad")},svg,title);
+    var mx = Math.max(a+b, lim, orig||0)*1.12 || 1;
+    function sx(v){ return X0 + BW*Math.max(0,v)/mx; }
+    function anc(x){ return x>X1-70?"end":(x<X0+70?"start":"middle"); }
+    el("rect",{x:X0,y:y,width:BW,height:26,rx:4,fill:C("--bg"),stroke:C("--line")},svg);
+    el("rect",{x:X0,y:y,width:Math.max(0,sx(a)-X0),height:26,fill:C("--dev")},svg);
+    el("rect",{x:sx(a),y:y,width:Math.max(0,sx(a+b)-sx(a)),height:26,fill:C("--cab")},svg);
+    var two = orig && orig!==lim;
+    if (two){
+      el("line",{x1:sx(orig),y1:y-4,x2:sx(orig),y2:y+30,stroke:C("--muted"),"stroke-width":2,"stroke-dasharray":"3 3"},svg);
+      el("text",{x:sx(orig),y:y+60,"text-anchor":anc(sx(orig)),"font-size":fs-2,fill:C("--muted")},svg,t("orig")+" "+unitFmt(orig));
+    }
+    el("line",{x1:sx(lim),y1:y-6,x2:sx(lim),y2:y+32,stroke:C("--bad"),"stroke-width":3},svg);
+    el("text",{x:sx(lim),y:y+44,"text-anchor":anc(sx(lim)),"font-size":fs-2,"font-weight":700,fill:C("--bad")},svg,(note||"")+unitFmt(lim));
+  }
+  if (isFinite(res.Ct) && isFinite(res.Coe)){
+    bar(28, t("barC",{tot:fC(res.Ct), lim:fC(res.Coe), pc:nf(100*res.Ct/res.Coe)}), res.sumCi, res.Cc, res.Coe, res.halved?params.src.Co:null, fC, res.okC, "Co ");
+  }
+  if (isFinite(res.Lt) && isFinite(res.Loe)){
+    var lu = lUnit(Math.max(res.Lt,res.Loe)); var f = function(v){ return fL(v,lu); };
+    var title = res.lrUsed ? t("barLR") : t("barL",{tot:f(res.Lt), lim:f(res.Loe), pc:nf(100*res.Lt/res.Loe)});
+    bar(130, title, res.sumLi, res.Lc, res.Loe, res.halved?params.src.Lo:null, f, res.okL, "Lo ");
+  }
+  $("barsDesc").textContent = t("barsDesc",{ct:fC(res.Ct), co:fC(res.Coe), lt:fL(res.Lt), lo:fL(res.Loe)});
+}
+
+/* ---------- langue ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.dataset.i18n, e.dataset.n?{n:e.dataset.n}:null); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(e){
+    var lab = e.id.replace(/-u$/,""); var base = lab.split("-").pop();
+    e.setAttribute("aria-label", t(e.dataset.i18nAria)+" "+base);
+  });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.dataset.lang!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"); $("lang-nl").setAttribute("aria-pressed", lang==="nl");
+  document.title = t("docTitle");
+  $("copyMsg").textContent = "";
+  if (params) recompute();
+}
+function setLang(l){ lang=l; try{ localStorage.setItem(LANG_KEY, l); }catch(e){} applyLang(); }
+
+/* ---------- événements ---------- */
+$("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+$("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.dataset.scen); }); });
+document.querySelector("main").addEventListener("input", function(e){ if (e.target.closest(".stack") && e.target.matches("input,select")){ if (e.target.type==="checkbox") syncDevs(); markScenario(null); recompute(); } });
+document.querySelector("main").addEventListener("change", function(e){ if (e.target.matches("select,input[type=checkbox]")){ syncDevs(); markScenario(null); recompute(); } });
+$("bAdd").addEventListener("click", function(){ if (nDev<MAXD){ setDev(nDev, blankDev()); nDev++; syncDevs(); markScenario(null); recompute(); $("d"+(nDev-1)+"-name").focus(); } });
+document.querySelectorAll(".bDel").forEach(function(b){ b.addEventListener("click", function(){
+  if (nDev<=1) return;
+  var i = +b.dataset.i, all=[];
+  for (var k=0;k<nDev;k++) if (k!==i) all.push(getDev(k));
+  nDev--; for (k=0;k<MAXD;k++) setDev(k, k<nDev ? all[k] : blankDev());
+  syncDevs(); markScenario(null); recompute(); $("bAdd").focus();
+}); });
+$("bForf").addEventListener("click", function(){
+  $("cl").value = $("fC").value; $("cl-u").value="pF/m";
+  $("ll").value = $("fL").value; $("ll-u").value="µH/m";
+  $("lrc").value = $("fLR").value;
+  markScenario(null); recompute();
+});
+$("bPo").addEventListener("click", function(){
+  var U=qv("Uo"), I=qv("Io","I"); if (!isFinite(U)||!isFinite(I)) return;
+  var P = U*I/4; $("Po-u").value = P<0.1 ? "mW" : "W"; $("Po").value = +(P<0.1 ? P*1e3 : P).toFixed(4);
+  markScenario(null); recompute();
+});
+$("bCopy").addEventListener("click", function(){
+  var lines = constatLines(); var txt = lines.length ? lines.join("\n") : t("cNone");
+  function done(ok){ $("copyMsg").textContent = ok ? t("copied") : t("copyFail"); }
+  try { navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); }); } catch(e){ done(false); }
+});
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recompute); } catch(e){}
+var rzT=null; window.addEventListener("resize", function(){ clearTimeout(rzT); rzT=setTimeout(function(){ if (params){ drawSchema(); drawBars(); } }, 120); });
+
+window.__atex = { compute:compute, scenarios:SCEN, applyScenario:applyScenario, constatLines:constatLines, get res(){ return res; }, get params(){ return params; } };
+
+applyLang();
+applyScenario("ok");
+})();
+</script>
+</body>
+</html>
