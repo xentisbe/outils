@@ -235,7 +235,7 @@ table.calc td.ok{color:var(--ok);font-weight:700} table.calc td.bad{color:var(--
           <li><b>Capacité minimale</b> (NBN S 21-100-1:2025, 6.7.3, tableau 15 ; même formule dans l'édition 2021, 6.8.3, tableau 12) : <code>C20 = coefficient × (A1 × t1 + A2 × t2)</code>, A1 courant de veille, A2 courant d'alarme incendie, t2 = 0,5 h. C20 est la capacité pour une décharge en 20 h.</li>
           <li><b>Veille t1 selon la surveillance</b> (R-0408) : 12 h (surveillance humaine permanente, personne compétente pour le défaut) ; 24 h (surveillance permanente sans compétence, ou transmission du défaut en configuration 3 à 5) ; 72 h (sans surveillance humaine permanente).</li>
           <li><b>Coefficient</b> (éditions 2021 et 2025) : 1,1 × 1,25 sous 20 h ; 1,25 de 20 h à moins de 72 h ; 1 à partir de 72 h (seuils de la norme : 20 h et 72 h). <b>Formule de 1996</b> (addendum 2 de la NBN S 21-100, installations existantes conçues selon cette édition, B-0410) : <code>1,25 × (A1 t1 + A2 t2)</code>.</li>
-          <li><b>Verdict</b> : conforme si la C20 installée est au moins égale à la C20 calculée ; sinon infraction (R-0408). Autonomie en veille de la batterie installée, pour information : <code>(C20 / coefficient − A2 × t2) / A1</code>.</li>
+          <li><b>Verdict</b> : conforme si la C20 installée est au moins égale à la C20 calculée ; sinon non-conformité (R-0408). Autonomie en veille de la batterie installée, pour information : <code>(C20 / coefficient − A2 × t2) / A1</code>.</li>
           <li><b>Exemple de la fiche</b> : A1 = 0,5 A et A2 = 5 A donnent 38,5 Ah (72 h), 18,1 Ah (24 h), 11,7 Ah (12 h) ; 48,1 Ah avec la formule de 1996 à 72 h.</li>
         </ul>
         <p><b>Limites</b> : courants supposés constants ; vieillissement, température et effet du régime de décharge ne sont pris en compte que par le coefficient ; chaque alimentation NBN EN 54-4 (aspiration, beams, sirènes, transmetteur) a son propre calcul ; l'édition applicable se confirme installation par installation (P-0400). La formule de l'édition 1986 n'est pas calculée ici. L'état des batteries (date, gonflement, tenue pendant l'essai sur secours) compte autant que le calcul.</p>
@@ -245,7 +245,7 @@ table.calc td.ok{color:var(--ok);font-weight:700} table.calc td.bad{color:var(--
           <li><b>Minimale capaciteit</b> (NBN S 21-100-1:2025, 6.7.3, tabel 15; zelfde formule in de uitgave 2021, 6.8.3, tabel 12): <code>C20 = coëfficiënt × (A1 × t1 + A2 × t2)</code>, A1 ruststroom, A2 brandalarmstroom, t2 = 0,5 h. C20 is de capaciteit bij een ontlading in 20 h.</li>
           <li><b>Rusttijd t1 volgens de bewaking</b> (R-0408): 12 h (permanent menselijk toezicht, bekwaam persoon voor de storing); 24 h (permanent toezicht zonder bekwaamheid, of doormelding van de storing in configuratie 3 tot 5); 72 h (zonder permanent menselijk toezicht).</li>
           <li><b>Coëfficiënt</b> (uitgaven 2021 en 2025): 1,1 × 1,25 onder 20 h; 1,25 van 20 h tot minder dan 72 h; 1 vanaf 72 h (drempels van de norm: 20 h en 72 h). <b>Formule van 1996</b> (addendum 2 van de NBN S 21-100, bestaande installaties ontworpen volgens die uitgave, B-0410): <code>1,25 × (A1 t1 + A2 t2)</code>.</li>
-          <li><b>Besluit</b>: conform als de geplaatste C20 minstens gelijk is aan de berekende C20; anders inbreuk (R-0408). Rustautonomie van de geplaatste batterij, ter informatie: <code>(C20 / coëfficiënt − A2 × t2) / A1</code>.</li>
+          <li><b>Besluit</b>: conform als de geplaatste C20 minstens gelijk is aan de berekende C20; anders niet-conformiteit (R-0408). Rustautonomie van de geplaatste batterij, ter informatie: <code>(C20 / coëfficiënt − A2 × t2) / A1</code>.</li>
           <li><b>Voorbeeld van de fiche</b>: A1 = 0,5 A en A2 = 5 A geven 38,5 Ah (72 h), 18,1 Ah (24 h), 11,7 Ah (12 h); 48,1 Ah met de formule van 1996 bij 72 h.</li>
         </ul>
         <p><b>Beperkingen</b>: constante stromen verondersteld; veroudering, temperatuur en ontladingsregime zitten enkel in de coëfficiënt; elke voeding NBN EN 54-4 (aanzuiging, beams, sirenes, doormelder) heeft een eigen berekening; de toepasselijke uitgave wordt per installatie bevestigd (P-0400). De formule van de uitgave 1986 wordt hier niet berekend. De staat van de batterijen (datum, opzwelling, gedrag tijdens de proef op noodvoeding) telt evenveel als de berekening.</p>
@@ -405,7 +405,7 @@ var TOOL_I18N = {
   ecs:"ECS", standby:"veille", alarm:"alarme", empty:"batterie épuisée",
   tagOk:"VERT : capacité suffisante", tagBad:"ROUGE : capacité insuffisante", tagWarn:"ORANGE : mesures à compléter",
   main:"C20 installée {ci} Ah / minimale {cr} Ah", okText:"La batterie couvre {t1} h de veille puis {t2} h d'alarme (NBN S 21-100-1, 6.7.3).",
-  badText:"Infraction : capacité inférieure au calcul (NBN S 21-100-1, 6.7.3).", badText96:"Infraction : capacité inférieure au calcul de l'édition de conception (formule de 1996).",
+  badText:"Non-conformité : capacité inférieure au calcul (NBN S 21-100-1, 6.7.3).", badText96:"Non-conformité : capacité inférieure au calcul de l'édition de conception (formule de 1996).",
   rShort:"Il manque {d} Ah ; épuisement estimé après {x}.", wZero:"Courant de veille nul : mesurer A1 à la pince, secteur coupé.", wA2:"Courant d'alarme inférieur au courant de veille : vérifier la mesure.",
   wMeas:"Comparer la capacité gravée au calcul ne suffit pas : refaire le calcul avec les courants mesurés (R-0408).", w96:"Formule de 1996 : à appliquer seulement si l'installation a été conçue selon cette édition (P-0400).",
   roT1:"Veille t1", roCoef:"Coefficient", roBase:"A1 t1 + A2 t2", roC20:"C20 minimale", roInst:"C20 installée", roMargin:"Marge", roAuto:"Veille possible (batterie installée)",
@@ -426,7 +426,7 @@ var TOOL_I18N = {
   ecs:"BMC", standby:"rust", alarm:"alarm", empty:"batterij leeg",
   tagOk:"GROEN: capaciteit voldoende", tagBad:"ROOD: capaciteit onvoldoende", tagWarn:"ORANJE: metingen aan te vullen",
   main:"Geplaatste C20 {ci} Ah / minimaal {cr} Ah", okText:"De batterij dekt {t1} h rust en daarna {t2} h alarm (NBN S 21-100-1, 6.7.3).",
-  badText:"Inbreuk: capaciteit kleiner dan de berekening (NBN S 21-100-1, 6.7.3).", badText96:"Inbreuk: capaciteit kleiner dan de berekening van de ontwerpuitgave (formule van 1996).",
+  badText:"Niet-conformiteit: capaciteit kleiner dan de berekening (NBN S 21-100-1, 6.7.3).", badText96:"Niet-conformiteit: capaciteit kleiner dan de berekening van de ontwerpuitgave (formule van 1996).",
   rShort:"Er ontbreekt {d} Ah; geschatte uitputting na {x}.", wZero:"Ruststroom nul: A1 meten met de stroomtang, net uitgeschakeld.", wA2:"Alarmstroom kleiner dan de ruststroom: meting nakijken.",
   wMeas:"De opgedrukte capaciteit vergelijken met de berekening volstaat niet: de berekening overdoen met de gemeten stromen (R-0408).", w96:"Formule van 1996: enkel toepassen als de installatie volgens die uitgave ontworpen werd (P-0400).",
   roT1:"Rusttijd t1", roCoef:"Coëfficiënt", roBase:"A1 t1 + A2 t2", roC20:"Minimale C20", roInst:"Geplaatste C20", roMargin:"Marge", roAuto:"Mogelijke rusttijd (geplaatste batterij)",
