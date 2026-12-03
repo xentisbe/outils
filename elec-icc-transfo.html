@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Icc derrière un transformateur</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5; --warn:#9a5b00; --warn-bg:#fdf0d8;
+  --room:#fbfbfc; --wall:#3c434d; --focus:#f2a900;
+  --cur:#d9480f; --phase:#8a4b16; --cu:#c27a3a; --al:#8d96a1; --ins:#9aa3ae;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b450; --warn-bg:#3a2c12;
+    --room:#191c20; --wall:#c3c9d1;
+    --cur:#ff7a3d; --phase:#d9965a; --cu:#e0a060; --al:#b8bec6; --ins:#5c646e;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b450; --warn-bg:#3a2c12;
+  --room:#191c20; --wall:#c3c9d1;
+  --cur:#ff7a3d; --phase:#d9965a; --cu:#e0a060; --al:#b8bec6; --ins:#5c646e;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:330px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}}
+.banner{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:10px;border:2px solid var(--bad);background:var(--bad-bg);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel h3{font-size:.92rem;margin:14px 0 8px;color:var(--muted)}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:38px}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field[hidden]{display:none}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+.field input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:.92rem;margin:0 0 12px}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
+select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:36px}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em;font-size:1.05rem}
+.verdict.ok .tag{color:var(--ok)} .verdict.warn .tag{color:var(--warn)} .verdict.bad .tag{color:var(--bad)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.checks li{padding-left:26px;position:relative;font-variant-numeric:tabular-nums}
+.checks li::before{position:absolute;left:0;top:0;font-weight:800}
+.checks li.ok::before{content:"\2713";color:var(--ok)}
+.checks li.bad::before{content:"\2717";color:var(--bad)}
+.checks li.warn::before{content:"!";color:var(--warn);left:6px}
+.checks li.info::before{content:"i";color:var(--accent);left:6px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.constat{margin-top:12px;display:grid;gap:8px}
+.constat h3{margin:0;font-size:.92rem;color:var(--muted)}
+.cst{border-left:4px solid var(--line);padding:6px 10px;background:var(--bg);border-radius:0 8px 8px 0;font-size:.92rem}
+.cst b{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
+.cst.bad{border-color:var(--bad)} .cst.bad b{color:var(--bad)}
+.cst.warn{border-color:var(--warn)} .cst.warn b{color:var(--warn)}
+.cst.info{border-color:var(--accent)} .cst.info b{color:var(--accent)}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li,.model td,.model th{font-size:.9rem}
+.model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.model table{border-collapse:collapse;margin:6px 0 10px;max-width:100%}
+.model th,.model td{border:1px solid var(--line);padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:5px;background:currentColor;opacity:.55}
+.disclaimer{font-weight:700;color:var(--bad)}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion: reduce){.flow{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Icc derrière un transformateur</h1>
+    <p class="sub" data-i18n="subtitle">Abaque Ik3 ≈ In / ucc, pouvoir de coupure et effet d'une canalisation</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+
+<main>
+  <p class="banner" role="note" data-i18n="qnote">Outil pédagogique et d'aide au contre-calcul : son résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Scénarios des fiches</h2>
+      <div class="scen">
+        <button type="button" data-scen="s630ok" data-i18n="sc1">630 kVA, ucc 4 %, Icu 50 kA : abaque suffisante</button>
+        <button type="button" data-scen="s630note" data-i18n="sc2">630 kVA, ucc 4 %, Icu 25 kA : note de calcul exigée</button>
+        <button type="button" data-scen="s1600" data-i18n="sc3">1600 kVA, ucc 6 %, Icu 25 kA : non-conformité</button>
+        <button type="button" data-scen="s2x800" data-i18n="sc4">2 × 800 kVA couplés, ucc 6 %</button>
+        <button type="button" data-scen="smot" data-i18n="sc5">630 kVA et gros moteurs en service (ΣIn 300 A)</button>
+        <button type="button" data-scen="srx" data-i18n="sc6">Méthode R-X : 400 kVA, 410 V, 25 m de 240 mm²</button>
+        <button type="button" data-scen="spme" data-i18n="sc7">PME 400 kVA : TGBT à 20 m (185 mm² par phase)</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Plaque du transformateur</h2>
+      <div class="row2">
+        <div class="field">
+          <label for="Sn" data-i18n="lSn">Puissance Sn (kVA)</label>
+          <select id="Sn"></select>
+        </div>
+        <div class="field">
+          <label for="U" data-i18n="lU">U à vide (V)</label>
+          <input type="number" id="U" min="200" max="1000" step="1" value="400">
+        </div>
+      </div>
+      <div class="field">
+        <label for="ucc"><span data-i18n="lUcc">Tension de court-circuit ucc</span><output for="ucc" id="o-ucc"></output></label>
+        <input type="range" id="ucc" min="3" max="8" step="0.1" value="4">
+        <div class="hint" data-i18n="hUcc">La plaque fait foi, pas l'ucc « type ».</div>
+      </div>
+      <div class="field">
+        <label for="n" data-i18n="lN">Transformateurs pouvant fonctionner en parallèle</label>
+        <select id="n"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+        <div class="hint" data-i18n="hN">Identiques ; ne pas oublier un couplage fermé en maintenance.</div>
+      </div>
+      <h3 data-i18n="hMot">Moteurs en service</h3>
+      <label class="check"><input type="checkbox" id="mot"><span data-i18n="lMot">Tenir compte des gros moteurs</span></label>
+      <div class="field" id="f-Imot">
+        <label for="Imot"><span data-i18n="lImot">Somme des courants nominaux des moteurs ΣIn</span><output for="Imot" id="o-Imot"></output></label>
+        <input type="range" id="Imot" min="0" max="3000" step="10" value="300">
+      </div>
+      <h3 data-i18n="hDev">Protection du TGBT</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="dev" data-i18n="lDev">Valeur lue</label>
+          <select id="dev">
+            <option value="icu" data-i18n="dIcu">Icu</option>
+            <option value="icn" data-i18n="dIcn">Icn encadré</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pdc" data-i18n="lPdc">Valeur (kA)</label>
+          <input type="number" id="pdc" min="1" max="200" step="0.5" value="50">
+        </div>
+      </div>
+      <div class="hint" style="margin:-8px 0 12px;color:var(--muted);font-size:.8rem" data-i18n="hDevNote">Icu : disjoncteur industriel (IEC 60947-2) ; Icn encadré : disjoncteur modulaire (EN 60898-1). Jamais l'Ics.</div>
+      <label class="check"><input type="checkbox" id="fil"><span data-i18n="lFil">Filiation invoquée, couple présent dans la table du fabricant</span></label>
+    </section>
+
+    <section class="panel" aria-labelledby="h-cab">
+      <h2 id="h-cab" data-i18n="hCab">Canalisation vers un tableau aval (pédagogique)</h2>
+      <div class="field">
+        <label for="L"><span data-i18n="lL">Longueur L</span><output for="L" id="o-L"></output></label>
+        <input type="range" id="L" min="0" max="500" step="1" value="40">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="S" data-i18n="lS">S phase (mm²)</label>
+          <select id="S"></select>
+        </div>
+        <div class="field">
+          <label for="mat" data-i18n="lMat">Matériau</label>
+          <select id="mat">
+            <option value="cu" data-i18n="mCu">Cuivre</option>
+            <option value="al" data-i18n="mAl">Aluminium</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pdcAval" data-i18n="lPdcAval">Pouvoir de coupure au tableau aval (kA)</label>
+        <input type="number" id="pdcAval" min="1" max="200" step="0.5" value="10">
+      </div>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="marge" data-i18n="lMarge">Note exigée au-delà de (% du pouvoir de coupure)</label><input type="number" id="marge" min="50" max="100" step="1" value="80"></div>
+          <div><label for="motSeuil" data-i18n="lMotSeuil">Moteurs pris en compte au-delà de (% de la puissance des transformateurs)</label><input type="number" id="motSeuil" min="0" max="100" step="1" value="25"></div>
+          <div><label for="motK" data-i18n="lMotK">Apport des moteurs (× ΣIn)</label><input type="number" id="motK" min="0" max="8" step="0.1" value="3.5"></div>
+          <div><label for="rhoCu" data-i18n="lRhoCu">ρ cuivre (Ω·mm²/m)</label><input type="number" id="rhoCu" min="0.01" max="0.05" step="0.0001" value="0.0178"></div>
+          <div><label for="rhoAl" data-i18n="lRhoAl">ρ aluminium (Ω·mm²/m)</label><input type="number" id="rhoAl" min="0.02" max="0.08" step="0.0001" value="0.029"></div>
+          <div><label for="lam" data-i18n="lLam">Réactance linéique λ (mΩ/m)</label><input type="number" id="lam" min="0" max="0.3" step="0.01" value="0.08"></div>
+          <div><label for="Xa" data-i18n="lXa">Réactance du réseau amont (mΩ)</label><input type="number" id="Xa" min="0" max="20" step="0.1" value="0"></div>
+          <div><label for="Pcu" data-i18n="lPcu">Pertes cuivre du transformateur (W, 0 = négligées)</label><input type="number" id="Pcu" min="0" max="50000" step="10" value="0"></div>
+          <div><label for="zOk" data-i18n="lZok">Mesure de boucle fiable si Z &gt; (Ω)</label><input type="number" id="zOk" min="0.05" max="1" step="0.01" value="0.2"></div>
+          <div><label for="zNo" data-i18n="lZno">Mesure non concluante si Z &lt; (Ω)</label><input type="number" id="zNo" min="0.01" max="0.2" step="0.005" value="0.05"></div>
+        </div>
+        <p class="note" data-i18n="hypNote">Repères des fiches : 80 % (P-0160, repère interne) ; 25 % et 3,5 × ΣIn (I-0161) ; seuils de Z (I-0006, à valider avec les notices des appareils). ρ à 20 °C (B-0008) : pour l'Icc maximal, la résistance froide est la plus défavorable. λ = 0,08 mΩ/m est un ordre de grandeur ; l'exemple R-X d'I-0161 prend 0,13 mΩ/m et ρ = 0,017. Réseau amont et pertes cuivre à 0 : comme l'abaque, on néglige le réseau HT et la résistance du transformateur.</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" data-i18n="result">Résultat au TGBT</h2>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <ul class="checks" id="vChecks"></ul>
+      </div>
+      <div class="readouts" id="readouts"></div>
+      <div class="constat" aria-live="polite">
+        <h3 data-i18n="hConstat">Libellés au format de la fiche</h3>
+        <div id="constats"></div>
+      </div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-sch">
+        <h2 id="h-sch" data-i18n="schema">De la plaque au tableau aval</h2>
+        <svg id="schema" viewBox="0 0 660 330" role="img" aria-labelledby="schDesc"><desc id="schDesc"></desc></svg>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Icc en aval selon la longueur de la canalisation</h2>
+        <svg id="chart" viewBox="0 0 560 340" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--bad)" data-i18n="lgNo">mesure de boucle non concluante</span>
+          <span style="color:var(--warn)" data-i18n="lgMid">recouper par calcul</span>
+          <span style="color:var(--ok)" data-i18n="lgOk">mesure de boucle fiable</span>
+        </div>
+        <ul class="checks" id="cabChecks" style="margin-top:10px"></ul>
+        <p class="note" data-i18n="chartNote">Méthode des impédances, ordre de grandeur. La réduction due à la canalisation se démontre par une table du fabricant ou une note de calcul, jamais « au jugé ».</p>
+      </section>
+    </div>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Méthode et sources</h2>
+      <p class="disclaimer" data-i18n="disclaimer">Outil pédagogique et d'aide au contre-calcul : son résultat n'entre pas dans un rapport sans validation de l'outil. Les règles et repères sont ceux des fiches I-0161, P-0160, I-0006, I-0173, T-0173 et R-0170.</p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Plaque</b> : Sn, U (tension BT à vide), ucc ; compter les transformateurs qui peuvent fonctionner en parallèle (I-0161).</li>
+          <li><b>Courant nominal</b> : <code>In = Sn / (√3 × U)</code>. <b>Abaque</b> : <code>Ik3 ≈ In / ucc</code> par transformateur ; les Icc des transformateurs couplés s'additionnent. Valeur prudente : elle néglige le réseau HT et les liaisons ; elle sert à l'Icc maximal, jamais à l'Icc minimal. <code>Ik2 = 0,866 × Ik3</code>.</li>
+          <li><b>Moteurs</b> : si leur puissance dépasse environ 25 % de celle des transformateurs, ils ajoutent environ <code>3,5 × ΣIn</code> à l'Icc ; note de calcul (I-0161). Puissance des moteurs prise ici égale à <code>√3 × U × ΣIn</code>.</li>
+          <li><b>Comparer</b> : Icu (IEC 60947-2) ou Icn encadré (EN 60898-1) ≥ Icc (Livre 1, 4.4.2.1) ; filiation : table du fabricant (4.4.1.3). Jamais l'Ics.</li>
+          <li><b>Note de calcul exigée</b> (P-0160) : abaque à plus de 80 % du pouvoir de coupure (repère interne) ; transformateurs ou sources en parallèle ; filiation invoquée (table du fabricant et note) ; Icu aval inférieur à l'Icc du TGBT. Note exigée mais absente : non-conformité sur l'article de fond (4.4.2.1 ; 9.1.1).</li>
+          <li><b>Marquage</b> : Icc présumé maximal indiqué sur chaque tableau non domestique, quelle que soit sa valeur (3.1.3.3 b ; fiche SPF 006) ; sur les schémas au-delà de 3000 A (3.1.2.2 b).</li>
+          <li><b>Canalisation (méthode des impédances, I-0161)</b> : <code>Ztr = ucc × U² / Sn</code> (divisé par le nombre de transformateurs couplés) ; <code>Rtr = Pcu / (3 × In²)</code> et <code>Xtr = √(Ztr² − Rtr²)</code> si les pertes cuivre sont connues ; câble <code>R = ρ × L / S</code>, <code>X = λ × L</code> ; <code>Ik3 = U / (√3 × √(ΣR² + ΣX²))</code>. Moteurs non comptés dans cette partie.</li>
+          <li><b>Mesure de boucle</b> (I-0006) : fiable loin du transformateur (Z &gt; 0,2 Ω, Icc &lt; 1,2 kA), non concluante près (Z &lt; 50 mΩ, Icc &gt; 4,6 kA) ; entre les deux, recouper par calcul. Z estimée ici pour la boucle phase-neutre : transformateur + aller et retour dans le câble (neutre de même section).</li>
+        </ul>
+        <p><b>Abaque de la fiche I-0161</b> (U = 400 V) :</p>
+        <table><tr><th>Sn (kVA)</th><th>ucc</th><th>Ik3</th></tr><tr><td>160</td><td>4 %</td><td>≈ 5,8 kA</td></tr><tr><td>250</td><td>4 %</td><td>≈ 9,0 kA</td></tr><tr><td>400</td><td>4 %</td><td>≈ 14,4 kA</td></tr><tr><td>630</td><td>4 %</td><td>≈ 22,7 kA</td></tr><tr><td>800</td><td>6 %</td><td>≈ 19,2 kA</td></tr><tr><td>1000</td><td>6 %</td><td>≈ 24,1 kA</td></tr><tr><td>1250</td><td>6 %</td><td>≈ 30,1 kA</td></tr><tr><td>1600</td><td>6 %</td><td>≈ 38,5 kA</td></tr><tr><td>2000</td><td>6 %</td><td>≈ 48,1 kA</td></tr></table>
+        <p><b>Limites</b> : ni facteur de tension c (IEC 60909) ni réseau HT dans l'abaque ; réactance linéique d'ordre de grandeur ; une seule canalisation ; groupe électrogène hors champ (l'Icc y est faible, R-0170). Pour un tableau aval, on retient la valeur du TGBT sauf table ou note qui démontre la réduction.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Kenplaat</b>: Sn, U (LS-spanning in nullast), ucc; tel de transformatoren die parallel kunnen werken (I-0161).</li>
+          <li><b>Nominale stroom</b>: <code>In = Sn / (√3 × U)</code>. <b>Vuistformule (abaque)</b>: <code>Ik3 ≈ In / ucc</code> per transformator; de Ik van gekoppelde transformatoren tellen op. Voorzichtige waarde: het HS-net en de verbindingen worden verwaarloosd; ze dient voor de maximale Ik, nooit voor de minimale. <code>Ik2 = 0,866 × Ik3</code>.</li>
+          <li><b>Motoren</b>: als hun vermogen meer dan ongeveer 25 % van dat van de transformatoren bedraagt, voegen ze ongeveer <code>3,5 × ΣIn</code> toe aan de Ik; berekeningsnota (I-0161). Motorvermogen hier gelijk aan <code>√3 × U × ΣIn</code>.</li>
+          <li><b>Vergelijken</b>: Icu (IEC 60947-2) of omkaderde Icn (EN 60898-1) ≥ Ik (Boek 1, 4.4.2.1); cascadering: tabel van de fabrikant (4.4.1.3). Nooit de Ics.</li>
+          <li><b>Berekeningsnota vereist</b> (P-0160): vuistformule boven 80 % van het onderbrekingsvermogen (interne richtwaarde); transformatoren of bronnen in parallel; ingeroepen cascadering (tabel van de fabrikant en nota); Icu stroomafwaarts lager dan de Ik van het hoofdbord. Vereiste nota ontbreekt: niet-conformiteit op het inhoudelijke artikel (4.4.2.1; 9.1.1).</li>
+          <li><b>Markering</b>: vermoedelijke maximale Ik op elk niet-huishoudelijk bord, ongeacht de waarde (3.1.3.3 b; FOD-fiche 006); op de schema's boven 3000 A (3.1.2.2 b).</li>
+          <li><b>Leiding (impedantiemethode, I-0161)</b>: <code>Ztr = ucc × U² / Sn</code> (gedeeld door het aantal gekoppelde transformatoren); <code>Rtr = Pcu / (3 × In²)</code> en <code>Xtr = √(Ztr² − Rtr²)</code> als de koperverliezen gekend zijn; kabel <code>R = ρ × L / S</code>, <code>X = λ × L</code>; <code>Ik3 = U / (√3 × √(ΣR² + ΣX²))</code>. Motoren niet meegeteld in dit deel.</li>
+          <li><b>Lusmeting</b> (I-0006): betrouwbaar ver van de transformator (Z &gt; 0,2 Ω, Ik &lt; 1,2 kA), niet sluitend dichtbij (Z &lt; 50 mΩ, Ik &gt; 4,6 kA); daartussen: controleren met een berekening. Z hier geschat voor de lus fase-nulgeleider: transformator + heen en terug in de kabel (nulgeleider met dezelfde sectie).</li>
+        </ul>
+        <p><b>Vuistformuletabel van fiche I-0161</b> (U = 400 V):</p>
+        <table><tr><th>Sn (kVA)</th><th>ucc</th><th>Ik3</th></tr><tr><td>160</td><td>4 %</td><td>≈ 5,8 kA</td></tr><tr><td>250</td><td>4 %</td><td>≈ 9,0 kA</td></tr><tr><td>400</td><td>4 %</td><td>≈ 14,4 kA</td></tr><tr><td>630</td><td>4 %</td><td>≈ 22,7 kA</td></tr><tr><td>800</td><td>6 %</td><td>≈ 19,2 kA</td></tr><tr><td>1000</td><td>6 %</td><td>≈ 24,1 kA</td></tr><tr><td>1250</td><td>6 %</td><td>≈ 30,1 kA</td></tr><tr><td>1600</td><td>6 %</td><td>≈ 38,5 kA</td></tr><tr><td>2000</td><td>6 %</td><td>≈ 48,1 kA</td></tr></table>
+        <p><b>Beperkingen</b>: geen spanningsfactor c (IEC 60909) en geen HS-net in de vuistformule; lineaire reactantie als grootteorde; één enkele leiding; stroomgroep buiten bereik (de Ik is er laag, R-0170). Voor een onderverdeelbord geldt de waarde van het hoofdbord, tenzij een tabel of nota de vermindering aantoont.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+var I18N = {
+ fr:{
+  title:"Icc derrière un transformateur", subtitle:"Abaque Ik3 ≈ In / ucc, pouvoir de coupure et effet d'une canalisation",
+  qnote:"Outil pédagogique et d'aide au contre-calcul : son résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Scénarios des fiches", sc1:"630 kVA, ucc 4 %, Icu 50 kA : abaque suffisante", sc2:"630 kVA, ucc 4 %, Icu 25 kA : note de calcul exigée", sc3:"1600 kVA, ucc 6 %, Icu 25 kA : non-conformité", sc4:"2 × 800 kVA couplés, ucc 6 %", sc5:"630 kVA et gros moteurs en service (ΣIn 300 A)", sc6:"Méthode R-X : 400 kVA, 410 V, 25 m de 240 mm²", sc7:"PME 400 kVA : TGBT à 20 m (185 mm² par phase)",
+  controls:"Plaque du transformateur", lSn:"Puissance Sn (kVA)", lU:"U à vide (V)", lUcc:"Tension de court-circuit ucc", hUcc:"La plaque fait foi, pas l'ucc « type ».",
+  lN:"Transformateurs pouvant fonctionner en parallèle", hN:"Identiques ; ne pas oublier un couplage fermé en maintenance.",
+  hMot:"Moteurs en service", lMot:"Tenir compte des gros moteurs", lImot:"Somme des courants nominaux des moteurs ΣIn",
+  hDev:"Protection du TGBT", lDev:"Valeur lue", dIcu:"Icu", dIcn:"Icn encadré", lPdc:"Valeur (kA)", hDevNote:"Icu : disjoncteur industriel (IEC 60947-2) ; Icn encadré : disjoncteur modulaire (EN 60898-1). Jamais l'Ics.", lFil:"Filiation invoquée, couple présent dans la table du fabricant",
+  hCab:"Canalisation vers un tableau aval (pédagogique)", lL:"Longueur L", lS:"S phase (mm²)", lMat:"Matériau", mCu:"Cuivre", mAl:"Aluminium", lPdcAval:"Pouvoir de coupure au tableau aval (kA)",
+  hyp:"Hypothèses (modifiables)", lMarge:"Note exigée au-delà de (% du pouvoir de coupure)", lMotSeuil:"Moteurs pris en compte au-delà de (% de la puissance des transformateurs)", lMotK:"Apport des moteurs (× ΣIn)",
+  lRhoCu:"ρ cuivre (Ω·mm²/m)", lRhoAl:"ρ aluminium (Ω·mm²/m)", lLam:"Réactance linéique λ (mΩ/m)", lXa:"Réactance du réseau amont (mΩ)", lPcu:"Pertes cuivre du transformateur (W, 0 = négligées)", lZok:"Mesure de boucle fiable si Z > (Ω)", lZno:"Mesure non concluante si Z < (Ω)",
+  hypNote:"Repères des fiches : 80 % (P-0160, repère interne) ; 25 % et 3,5 × ΣIn (I-0161) ; seuils de Z (I-0006, à valider avec les notices des appareils). ρ à 20 °C (B-0008) : pour l'Icc maximal, la résistance froide est la plus défavorable. λ = 0,08 mΩ/m est un ordre de grandeur ; l'exemple R-X d'I-0161 prend 0,13 mΩ/m et ρ = 0,017. Réseau amont et pertes cuivre à 0 : comme l'abaque, on néglige le réseau HT et la résistance du transformateur.",
+  result:"Résultat au TGBT", hConstat:"Libellés au format de la fiche", schema:"De la plaque au tableau aval", chartTitle:"Icc en aval selon la longueur de la canalisation",
+  lgNo:"mesure de boucle non concluante", lgMid:"recouper par calcul", lgOk:"mesure de boucle fiable",
+  chartNote:"Méthode des impédances, ordre de grandeur. La réduction due à la canalisation se démontre par une table du fabricant ou une note de calcul, jamais « au jugé ».",
+  model:"Méthode et sources", disclaimer:"Outil pédagogique et d'aide au contre-calcul : son résultat n'entre pas dans un rapport sans validation de l'outil. Les règles et repères sont ceux des fiches I-0161, P-0160, I-0006, I-0173, T-0173 et R-0170.",
+  vOk:"VERT : pouvoir de coupure suffisant, l'abaque suffit", vWarn:"ORANGE : note de calcul exigée (P-0160)", vBad:"ROUGE : non-conformité, pouvoir de coupure inférieur à l'Icc d'abaque",
+  ck1:"{dev} = {pdc} kA {op} Ik3 d'abaque ≈ {ik} kA (4.4.2.1)",
+  ck1f:"{dev} = {pdc} kA < Ik3 ≈ {ik} kA : filiation invoquée, seule la valeur de la table du fabricant fait foi (4.4.1.3) ; table et note exigées",
+  ck2:"Ik3 = {pct} % du pouvoir de coupure {op} {marge} % : {txt}", ck2ok:"marge nette, abaque suffisante", ck2no:"note de calcul exigée",
+  ck3:"{n} transformateurs en parallèle : Icc additionnés ; sources en parallèle : note de calcul exigée",
+  ckMotOn:"Moteurs : {pm} % de la puissance des transformateurs > {seuil} % : + {k} × ΣIn = + {imot} kA ; note de calcul",
+  ckMotOff:"Moteurs : {pm} % de la puissance des transformateurs ≤ {seuil} % : apport non ajouté",
+  ckMark:"Le tableau porte son Icc présumé maximal, quelle que soit sa valeur (3.1.3.3 b)",
+  ckIcs:"Comparer à l'Icu ou à l'Icn encadré, jamais à l'Ics",
+  rIn:"In par transformateur", rIk1:"Ik3 d'un transformateur", rIk:"Ik3 au TGBT (abaque)", rIk2:"Ik2 = 0,866 × Ik3", rPct:"Ik3 / pouvoir de coupure", rMot:"Apport des moteurs", rZtr:"Ztr équivalente", rZb:"Z de boucle au TGBT (estimée)",
+  cNC:"Non-conformité", cNCif:"Non-conformité, si la note de calcul est absente ou incomplète", cPA:"Point d'attention, si aucune note de calcul", cNT:"Notes de travail",
+  tNC:"« TGBT : Icc présumé environ {ik} kA (abaque, {desc}), supérieur à l'{dev} de {pdc} kA du disjoncteur, sans filiation (Livre 1, 4.4.2.1). »",
+  tNote:"« TGBT : adéquation entre le pouvoir de coupure des protections ({dev} {pdc} kA) et l'Icc présumé non démontrée ; Icc au TGBT environ {ik} kA (abaque, {desc}) ; note de calcul à fournir (Livre 1, 4.4.2.1 ; 9.1.1). »",
+  tPA:"« Pas de note de calcul ; Icc au TGBT estimé par abaque à {ik} kA, inférieur à l'{dev} de {pdc} kA des protections. »",
+  tNT:"« Icc TGBT : abaque, {desc} (plaque), {ik} kA ; mesure de boucle non retenue (Z < 50 mΩ). »",
+  tMark:"« TGBT : courant de court-circuit présumé maximal non indiqué sur le tableau (Livre 1, 3.1.3.3 b). »", cMark:"Non-conformité, si le marquage manque",
+  motDesc:"moteurs {imot} kA", par:"couplés",
+  kAv:"Icc au tableau aval ≈ {ik} kA (ordre de grandeur), réduction de {red} % sur {l} m",
+  kAvOk:"Icc du TGBT ({ik0} kA) ≤ pouvoir de coupure aval ({p} kA) : valeur du TGBT retenue, rien à démontrer",
+  kAvRed:"Pouvoir de coupure aval ({p} kA) < Icc du TGBT ({ik0} kA) ; l'ordre de grandeur en aval ({ik} kA) ne suffit pas : réduction à démontrer par table du fabricant ou note de calcul",
+  kAvBad:"Même avec la réduction estimée, Icc aval ≈ {ik} kA > pouvoir de coupure aval ({p} kA)",
+  kZ:"Z de boucle estimée au tableau aval ≈ {z} : {txt}", zNo:"mesure non concluante, abaque ou note", zMid:"recouper par calcul", zOk:"mesure fiable",
+  tr:"transformateur", tgbt:"TGBT", aval:"tableau aval", mot:"moteurs", pdcS:"pouvoir de coupure", scale:"Ik3 et pouvoir de coupure (kA)",
+  axL:"longueur de la canalisation (m)", axI:"Ik3 (kA)",
+  schDesc:"{n} × {sn} kVA, ucc {ucc} % : Ik3 ≈ {ik} kA au TGBT ; {dev} {pdc} kA. Canalisation {l} m de {s} mm² : environ {ika} kA en aval.",
+  chartDesc:"Icc en aval décroissant avec la longueur, de {ik0} kA à {ikx} kA à {xmax} m ; point actuel {l} m, {ika} kA ; pouvoir de coupure aval {p} kA."
+ },
+ nl:{
+  title:"Ik achter een transformator", subtitle:"Vuistformule Ik3 ≈ In / ucc, onderbrekingsvermogen en invloed van een leiding",
+  qnote:"Didactisch hulpmiddel en hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).",
+  scenarios:"Scenario's uit de fiches", sc1:"630 kVA, ucc 4 %, Icu 50 kA: vuistformule volstaat", sc2:"630 kVA, ucc 4 %, Icu 25 kA: berekeningsnota vereist", sc3:"1600 kVA, ucc 6 %, Icu 25 kA: niet-conformiteit", sc4:"2 × 800 kVA gekoppeld, ucc 6 %", sc5:"630 kVA en grote motoren in bedrijf (ΣIn 300 A)", sc6:"R-X-methode: 400 kVA, 410 V, 25 m van 240 mm²", sc7:"KMO 400 kVA: hoofdbord op 20 m (185 mm² per fase)",
+  controls:"Kenplaat van de transformator", lSn:"Vermogen Sn (kVA)", lU:"U in nullast (V)", lUcc:"Kortsluitspanning ucc", hUcc:"De kenplaat geldt, niet de « typische » ucc.",
+  lN:"Transformatoren die parallel kunnen werken", hN:"Identiek; vergeet een koppeling die bij onderhoud gesloten wordt niet.",
+  hMot:"Motoren in bedrijf", lMot:"Rekening houden met grote motoren", lImot:"Som van de nominale stromen van de motoren ΣIn",
+  hDev:"Beveiliging van het hoofdbord", lDev:"Afgelezen waarde", dIcu:"Icu", dIcn:"Omkaderde Icn", lPdc:"Waarde (kA)", hDevNote:"Icu: industriële automaat (IEC 60947-2); omkaderde Icn: modulaire automaat (EN 60898-1). Nooit de Ics.", lFil:"Cascadering ingeroepen, combinatie staat in de tabel van de fabrikant",
+  hCab:"Leiding naar een onderverdeelbord (didactisch)", lL:"Lengte L", lS:"S fase (mm²)", lMat:"Materiaal", mCu:"Koper", mAl:"Aluminium", lPdcAval:"Onderbrekingsvermogen op het onderverdeelbord (kA)",
+  hyp:"Aannames (aanpasbaar)", lMarge:"Nota vereist boven (% van het onderbrekingsvermogen)", lMotSeuil:"Motoren meegeteld boven (% van het vermogen van de transformatoren)", lMotK:"Bijdrage van de motoren (× ΣIn)",
+  lRhoCu:"ρ koper (Ω·mm²/m)", lRhoAl:"ρ aluminium (Ω·mm²/m)", lLam:"Lineaire reactantie λ (mΩ/m)", lXa:"Reactantie van het voedingsnet (mΩ)", lPcu:"Koperverliezen van de transformator (W, 0 = verwaarloosd)", lZok:"Lusmeting betrouwbaar als Z > (Ω)", lZno:"Meting niet sluitend als Z < (Ω)",
+  hypNote:"Richtwaarden uit de fiches: 80 % (P-0160, interne richtwaarde); 25 % en 3,5 × ΣIn (I-0161); grenzen voor Z (I-0006, te valideren met de handleidingen van de toestellen). ρ bij 20 °C (B-0008): voor de maximale Ik is de koude weerstand het ongunstigst. λ = 0,08 mΩ/m is een grootteorde; het R-X-voorbeeld van I-0161 neemt 0,13 mΩ/m en ρ = 0,017. Voedingsnet en koperverliezen op 0: zoals de vuistformule worden het HS-net en de weerstand van de transformator verwaarloosd.",
+  result:"Resultaat op het hoofdbord", hConstat:"Formuleringen volgens de fiche", schema:"Van kenplaat tot onderverdeelbord", chartTitle:"Ik stroomafwaarts volgens de lengte van de leiding",
+  lgNo:"lusmeting niet sluitend", lgMid:"controleren met een berekening", lgOk:"lusmeting betrouwbaar",
+  chartNote:"Impedantiemethode, grootteorde. De vermindering door de leiding wordt aangetoond met een tabel van de fabrikant of een berekeningsnota, nooit « op het zicht ».",
+  model:"Methode en bronnen", disclaimer:"Didactisch hulpmiddel en hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel. De regels en richtwaarden zijn die van de fiches I-0161, P-0160, I-0006, I-0173, T-0173 en R-0170.",
+  vOk:"GROEN: onderbrekingsvermogen voldoende, de vuistformule volstaat", vWarn:"ORANJE: berekeningsnota vereist (P-0160)", vBad:"ROOD: niet-conformiteit, onderbrekingsvermogen lager dan de Ik volgens de vuistformule",
+  ck1:"{dev} = {pdc} kA {op} Ik3 volgens vuistformule ≈ {ik} kA (4.4.2.1)",
+  ck1f:"{dev} = {pdc} kA < Ik3 ≈ {ik} kA: cascadering ingeroepen, enkel de waarde uit de tabel van de fabrikant geldt (4.4.1.3); tabel en nota vereist",
+  ck2:"Ik3 = {pct} % van het onderbrekingsvermogen {op} {marge} %: {txt}", ck2ok:"ruime marge, vuistformule volstaat", ck2no:"berekeningsnota vereist",
+  ck3:"{n} transformatoren in parallel: Ik opgeteld; bronnen in parallel: berekeningsnota vereist",
+  ckMotOn:"Motoren: {pm} % van het vermogen van de transformatoren > {seuil} %: + {k} × ΣIn = + {imot} kA; berekeningsnota",
+  ckMotOff:"Motoren: {pm} % van het vermogen van de transformatoren ≤ {seuil} %: bijdrage niet toegevoegd",
+  ckMark:"Het bord vermeldt zijn vermoedelijke maximale Ik, ongeacht de waarde (3.1.3.3 b)",
+  ckIcs:"Vergelijken met de Icu of de omkaderde Icn, nooit met de Ics",
+  rIn:"In per transformator", rIk1:"Ik3 van één transformator", rIk:"Ik3 op het hoofdbord (vuistformule)", rIk2:"Ik2 = 0,866 × Ik3", rPct:"Ik3 / onderbrekingsvermogen", rMot:"Bijdrage van de motoren", rZtr:"Equivalente Ztr", rZb:"Lusimpedantie op het hoofdbord (geschat)",
+  cNC:"Niet-conformiteit", cNCif:"Niet-conformiteit, als de berekeningsnota ontbreekt of onvolledig is", cPA:"Aandachtspunt, als er geen berekeningsnota is", cNT:"Werknota's",
+  tNC:"« Hoofdbord: vermoedelijke Ik ongeveer {ik} kA (vuistformule, {desc}), hoger dan de {dev} van {pdc} kA van de automaat, zonder cascadering (Boek 1, 4.4.2.1). »",
+  tNote:"« Hoofdbord: overeenstemming tussen het onderbrekingsvermogen van de beveiligingen ({dev} {pdc} kA) en de vermoedelijke Ik niet aangetoond; Ik op het hoofdbord ongeveer {ik} kA (vuistformule, {desc}); berekeningsnota voor te leggen (Boek 1, 4.4.2.1; 9.1.1). »",
+  tPA:"« Geen berekeningsnota; Ik op het hoofdbord met de vuistformule geschat op {ik} kA, lager dan de {dev} van {pdc} kA van de beveiligingen. »",
+  tNT:"« Ik hoofdbord: vuistformule, {desc} (kenplaat), {ik} kA; lusmeting niet weerhouden (Z < 50 mΩ). »",
+  tMark:"« Hoofdbord: vermoedelijke maximale kortsluitstroom niet vermeld op het bord (Boek 1, 3.1.3.3 b). »", cMark:"Niet-conformiteit, als de markering ontbreekt",
+  motDesc:"motoren {imot} kA", par:"gekoppeld",
+  kAv:"Ik op het onderverdeelbord ≈ {ik} kA (grootteorde), vermindering met {red} % over {l} m",
+  kAvOk:"Ik van het hoofdbord ({ik0} kA) ≤ onderbrekingsvermogen stroomafwaarts ({p} kA): waarde van het hoofdbord weerhouden, niets aan te tonen",
+  kAvRed:"Onderbrekingsvermogen stroomafwaarts ({p} kA) < Ik van het hoofdbord ({ik0} kA); de grootteorde stroomafwaarts ({ik} kA) volstaat niet: vermindering aan te tonen met een tabel van de fabrikant of een berekeningsnota",
+  kAvBad:"Zelfs met de geschatte vermindering is de Ik stroomafwaarts ≈ {ik} kA > onderbrekingsvermogen stroomafwaarts ({p} kA)",
+  kZ:"Geschatte lusimpedantie op het onderverdeelbord ≈ {z}: {txt}", zNo:"meting niet sluitend, vuistformule of nota", zMid:"controleren met een berekening", zOk:"meting betrouwbaar",
+  tr:"transformator", tgbt:"hoofdbord", aval:"onderverdeelbord", mot:"motoren", pdcS:"onderbrekingsvermogen", scale:"Ik3 en onderbrekingsvermogen (kA)",
+  axL:"lengte van de leiding (m)", axI:"Ik3 (kA)",
+  schDesc:"{n} × {sn} kVA, ucc {ucc} %: Ik3 ≈ {ik} kA op het hoofdbord; {dev} {pdc} kA. Leiding {l} m van {s} mm²: ongeveer {ika} kA stroomafwaarts.",
+  chartDesc:"Ik stroomafwaarts dalend met de lengte, van {ik0} kA tot {ikx} kA op {xmax} m; huidig punt {l} m, {ika} kA; onderbrekingsvermogen stroomafwaarts {p} kA."
+ }
+};
+var LANG_KEY="seco-elec-lang", lang="fr";
+try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+try { var st = localStorage.getItem(LANG_KEY); if (st==="nl"||st==="fr") lang = st; } catch(e){}
+try { var qs = new URLSearchParams(location.search).get("lang"); if (qs==="nl"||qs==="fr") lang = qs; } catch(e){}
+function t(k, vars){ var s = (I18N[lang][k]!==undefined)?I18N[lang][k]:k; if(vars){ for(var p in vars) s = s.split("{"+p+"}").join(vars[p]); } return s; }
+function fmt(x, n){ return Number(x).toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+function kA(a){ return fmt(a/1000, 1); }
+function fS(s){ return fmt(s, s<10&&s%1?1:0); }
+function fZ(z){ return z<1 ? fmt(z*1000, z<0.1?1:0)+" mΩ" : fmt(z,2)+" Ω"; }
+
+var SN=[100,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150];
+var SECTIONS=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300];
+var SQ3=Math.sqrt(3);
+
+/* ---------- calcul ---------- */
+function cableAt(p, L){
+  var In1 = p.Sn*1000/(SQ3*p.U);
+  var Ztr = (p.ucc/100)*p.U*p.U/(p.Sn*1000)/p.n;
+  var Rtr = p.Pcu>0 ? Math.min(Ztr*0.99, p.Pcu/(3*In1*In1)/p.n) : 0;
+  var Xtr = Math.sqrt(Ztr*Ztr-Rtr*Rtr), Xa=p.Xa/1000;
+  var rho = p.mat==="al"?p.rhoAl:p.rhoCu, lam=p.lam/1000;
+  var Rc = rho*L/p.S, Xc = lam*L;
+  var R = Rtr+Rc, X = Xa+Xtr+Xc, Z = Math.sqrt(R*R+X*X);
+  var Zb = Math.sqrt(Math.pow(Rtr+2*Rc,2)+Math.pow(Xa+Xtr+2*Xc,2));
+  return {Ztr:Ztr, Rtr:Rtr, Xtr:Xtr, Rc:Rc, Xc:Xc, R:R, X:X, Z:Z, Ik:p.U/(SQ3*Z), Zb:Zb};
+}
+function lenForZb(p, z){
+  if (cableAt(p,0).Zb>=z) return 0;
+  var lo=0, hi=1;
+  while (cableAt(p,hi).Zb<z && hi<1e6) hi*=2;
+  for (var i=0;i<60;i++){ var m=(lo+hi)/2; if (cableAt(p,m).Zb<z) lo=m; else hi=m; }
+  return (lo+hi)/2;
+}
+function compute(p){
+  var In1 = p.Sn*1000/(SQ3*p.U);
+  var Ik1 = In1/(p.ucc/100);
+  var IkTr = p.n*Ik1;
+  var pm = 100*SQ3*p.U*p.Imot/(p.n*p.Sn*1000);
+  var motOn = p.mot && pm > p.motSeuil;
+  var IkMot = motOn ? p.motK*p.Imot : 0;
+  var Ik = IkTr + IkMot;
+  var pdcA = p.pdc*1000, pct = 100*Ik/pdcA;
+  var devName = p.dev==="icu" ? "Icu" : "Icn";
+  var checks=[], status="ok";
+  var ikS = kA(Ik), pdcS = fmt(p.pdc, p.pdc%1?1:0);
+  if (Ik <= pdcA) checks.push({cls:"ok", key:"ck1", v:{dev:devName, pdc:pdcS, op:"≥", ik:ikS}});
+  else if (p.fil){ checks.push({cls:"warn", key:"ck1f", v:{dev:devName, pdc:pdcS, ik:ikS}}); status="warn"; }
+  else { checks.push({cls:"bad", key:"ck1", v:{dev:devName, pdc:pdcS, op:"<", ik:ikS}}); status="bad"; }
+  var margeOk = pct <= p.marge;
+  if (Ik <= pdcA){
+    checks.push({cls:margeOk?"ok":"warn", key:"ck2", v:{pct:fmt(pct,0), op:margeOk?"≤":">", marge:fmt(p.marge,0), txt:t(margeOk?"ck2ok":"ck2no")}});
+    if (!margeOk) status="warn";
+  }
+  if (p.n>1){ checks.push({cls:"warn", key:"ck3", v:{n:p.n}}); if (status==="ok") status="warn"; }
+  if (p.mot){
+    if (motOn){ checks.push({cls:"warn", key:"ckMotOn", v:{pm:fmt(pm,0), seuil:fmt(p.motSeuil,0), k:fmt(p.motK,1), imot:kA(IkMot)}}); if (status==="ok") status="warn"; }
+    else checks.push({cls:"info", key:"ckMotOff", v:{pm:fmt(pm,0), seuil:fmt(p.motSeuil,0)}});
+  }
+  checks.push({cls:"info", key:"ckMark", v:{}});
+  checks.push({cls:"info", key:"ckIcs", v:{}});
+  // canalisation
+  var c0 = cableAt(p,0), cL = cableAt(p,p.L);
+  var L50 = lenForZb(p, p.zNo), L200 = lenForZb(p, p.zOk);
+  return {In1:In1, Ik1:Ik1, IkTr:IkTr, pm:pm, motOn:motOn, IkMot:IkMot, Ik:Ik, pct:pct, devName:devName, checks:checks, status:status,
+    c0:c0, cL:cL, L50:L50, L200:L200};
+}
+
+/* ---------- état ---------- */
+var $ = function(id){ return document.getElementById(id); };
+function fillSelect(id, list){ $(id).innerHTML = list.map(function(v){ return '<option value="'+v+'">'+String(v).replace(".", ",")+'</option>'; }).join(""); }
+fillSelect("Sn", SN); fillSelect("S", SECTIONS);
+var ids = ["Sn","U","ucc","n","mot","Imot","dev","pdc","fil","L","S","mat","pdcAval","marge","motSeuil","motK","rhoCu","rhoAl","lam","Xa","Pcu","zOk","zNo"];
+var BASE = {U:400, n:"1", mot:false, Imot:300, dev:"icu", fil:false, L:40, S:"95", mat:"cu", pdcAval:10, marge:80, motSeuil:25, motK:3.5, rhoCu:0.0178, rhoAl:0.029, lam:0.08, Xa:0, Pcu:0, zOk:0.2, zNo:0.05};
+function sc(o){ var r={}; for (var k in BASE) r[k]=BASE[k]; for (var j in o) r[j]=o[j]; return r; }
+var SCEN = {
+  s630ok:   sc({Sn:"630", ucc:4, pdc:50}),
+  s630note: sc({Sn:"630", ucc:4, pdc:25, pdcAval:6}),
+  s1600:    sc({Sn:"1600", ucc:6, pdc:25, S:"240", pdcAval:25}),
+  s2x800:   sc({Sn:"800", ucc:6, n:"2", pdc:50, S:"240", pdcAval:25}),
+  smot:     sc({Sn:"630", ucc:4, pdc:25, mot:true, Imot:300}),
+  srx:      sc({Sn:"400", U:410, ucc:4, pdc:25, L:25, S:"240", Pcu:4600, Xa:0.7, rhoCu:0.017, lam:0.13, pdcAval:10}),
+  spme:     sc({Sn:"400", ucc:4, pdc:25, L:20, S:"185", pdcAval:10})
+};
+var params=null, res=null;
+function num(id, lo, hi){ var v=parseFloat($(id).value); if(!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function readParams(){
+  var p = {Sn:parseFloat($("Sn").value), U:num("U",200,1000), ucc:num("ucc",3,8), n:parseInt($("n").value,10), mot:$("mot").checked, Imot:num("Imot",0,3000),
+    dev:$("dev").value, pdc:num("pdc",1,200), fil:$("fil").checked, L:num("L",0,500), S:parseFloat($("S").value), mat:$("mat").value, pdcAval:num("pdcAval",1,200),
+    marge:num("marge",50,100), motSeuil:num("motSeuil",0,100), motK:num("motK",0,8), rhoCu:num("rhoCu",0.01,0.05), rhoAl:num("rhoAl",0.02,0.08),
+    lam:num("lam",0,0.3), Xa:num("Xa",0,20), Pcu:num("Pcu",0,50000), zOk:num("zOk",0.05,1), zNo:num("zNo",0.01,0.2)};
+  if (p.zNo>=p.zOk) p.zNo = p.zOk/2;
+  return p;
+}
+function recompute(){
+  params = readParams(); res = compute(params);
+  $("o-ucc").textContent = fmt(params.ucc,1)+" %";
+  $("o-Imot").textContent = fmt(params.Imot,0)+" A";
+  $("o-L").textContent = fmt(params.L,0)+" m";
+  $("f-Imot").hidden = !params.mot;
+  renderVerdict(); renderCable(); drawSchema(); drawChart();
+}
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scen===key?"true":"false"); }); }
+function setVal(id, v){ var e=$(id); if (e.type==="checkbox") e.checked=!!v; else e.value=v; }
+function applyScenario(key){ var s=SCEN[key]; for (var k in s) setVal(k, s[k]); markScenario(key); recompute(); }
+function desc(){
+  var s = (params.n>1 ? params.n+" × " : "")+String(params.Sn)+" kVA"+(params.n>1?" "+t("par"):"")+", ucc "+fmt(params.ucc, params.ucc%1?1:0)+" %";
+  if (res.motOn) s += ", "+t("motDesc",{imot:kA(res.IkMot)});
+  return s;
+}
+function renderVerdict(){
+  $("verdict").className = "verdict "+res.status;
+  $("vTag").textContent = t(res.status==="ok"?"vOk":(res.status==="warn"?"vWarn":"vBad"));
+  $("vChecks").innerHTML = res.checks.map(function(c){ return '<li class="'+c.cls+'">'+t(c.key,c.v)+'</li>'; }).join("");
+  var ro=[
+    [t("rIn"), fmt(res.In1,0)+" A"], [t("rIk1"), kA(res.Ik1)+" kA"], [t("rIk"), kA(res.Ik)+" kA"], [t("rIk2"), kA(0.866*res.Ik)+" kA"],
+    [t("rPct"), fmt(res.pct,0)+" %"], [t("rZtr"), fZ(res.c0.Ztr)], [t("rZb"), fZ(res.c0.Zb)]
+  ];
+  if (params.mot) ro.splice(4,0,[t("rMot"), res.motOn?("+ "+kA(res.IkMot)+" kA"):"0"]);
+  $("readouts").innerHTML = ro.map(function(x){ return '<div class="ro"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
+  var v = {ik:kA(res.Ik), desc:desc(), dev:res.devName, pdc:fmt(params.pdc, params.pdc%1?1:0)};
+  var out=[];
+  if (res.status==="bad") out.push(["bad", t("cNC"), t("tNC", v)]);
+  else if (res.status==="warn") out.push(["warn", t("cNCif"), t("tNote", v)]);
+  else out.push(["info", t("cPA"), t("tPA", v)]);
+  out.push(["info", t("cNT"), t("tNT", v)]);
+  out.push(["bad", t("cMark"), t("tMark")]);
+  $("constats").innerHTML = out.map(function(x){ return '<div class="cst '+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</div>'; }).join("");
+}
+function zTxt(z){ return z<params.zNo?t("zNo"):(z<params.zOk?t("zMid"):t("zOk")); }
+function zCls(z){ return z<params.zNo?"bad":(z<params.zOk?"warn":"ok"); }
+function renderCable(){
+  var ik0=res.c0.Ik, ik=res.cL.Ik, p=params.pdcAval*1000, out=[];
+  out.push({cls:"info", txt:t("kAv",{ik:kA(ik), red:fmt(100*(1-ik/ik0),0), l:fmt(params.L,0)})});
+  if (ik0<=p) out.push({cls:"ok", txt:t("kAvOk",{ik0:kA(ik0), p:fmt(params.pdcAval,1)})});
+  else if (ik<=p) out.push({cls:"warn", txt:t("kAvRed",{ik0:kA(ik0), p:fmt(params.pdcAval,1), ik:kA(ik)})});
+  else out.push({cls:"bad", txt:t("kAvBad",{ik:kA(ik), p:fmt(params.pdcAval,1)})});
+  out.push({cls:zCls(res.cL.Zb), txt:t("kZ",{z:fZ(res.cL.Zb), txt:zTxt(res.cL.Zb)})});
+  $("cabChecks").innerHTML = out.map(function(c){ return '<li class="'+c.cls+'">'+c.txt+'</li>'; }).join("");
+}
+
+/* ---------- SVG ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for(var a in attrs) e.setAttribute(a, attrs[a]); if(text!==undefined) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ Array.prototype.slice.call(svg.childNodes).forEach(function(n){ if(n.nodeName.toLowerCase()!=="desc") svg.removeChild(n); }); }
+function colors(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+function arrow(g, x1,y1,x2,y2, w, color, cls){
+  var dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, hl=Math.max(10, w*2.2), hw=Math.max(7,w*1.6);
+  var bx=x2-ux*hl, by=y2-uy*hl;
+  el("line",{x1:x1,y1:y1,x2:bx,y2:by,stroke:color,"stroke-width":w,"class":cls||""},g);
+  el("polygon",{points:[x2,y2, bx-uy*hw,by+ux*hw, bx+uy*hw,by-ux*hw].join(" "),fill:color},g);
+}
+function stCol(C, s){ return s==="ok"?C("--ok"):(s==="warn"?C("--warn"):C("--bad")); }
+
+function drawSchema(){
+  var svg=$("schema"), C=colors(); clearSvg(svg);
+  var Y=90, n=params.n;
+  // transformateurs
+  var gap = n>1 ? 46 : 0, y0 = Y-(n-1)*gap/2, sc = n>2?0.7:1;
+  for (var i=0;i<n;i++){
+    var yy=y0+i*gap;
+    el("circle",{cx:38,cy:yy,r:20*sc,fill:"none",stroke:C("--wall"),"stroke-width":3},svg);
+    el("circle",{cx:60,cy:yy,r:20*sc,fill:"none",stroke:C("--wall"),"stroke-width":3},svg);
+    el("line",{x1:60+20*sc,y1:yy,x2:140,y2:Y,stroke:C("--phase"),"stroke-width":3},svg);
+  }
+  el("text",{x:10,y:24,"font-size":18,fill:C("--muted")},svg,t("tr"));
+  el("text",{x:10,y:Y+(n-1)*gap/2+50,"font-size":18,"font-weight":700,fill:C("--ink")},svg,(n>1?n+" × ":"")+String(params.Sn)+" kVA");
+  el("text",{x:10,y:Y+(n-1)*gap/2+72,"font-size":17,fill:C("--muted")},svg,"ucc "+fmt(params.ucc,1)+" % · "+fmt(params.U,0)+" V");
+  // TGBT
+  var col = stCol(C, res.status);
+  el("rect",{x:140,y:Y-50,width:170,height:100,rx:8,fill:C("--room"),stroke:C("--wall"),"stroke-width":3},svg);
+  el("text",{x:225,y:Y-58,"text-anchor":"middle","font-size":18,fill:C("--muted")},svg,t("tgbt"));
+  el("text",{x:225,y:Y-18,"text-anchor":"middle","font-size":21,"font-weight":800,fill:C("--cur")},svg,"Ik3 ≈ "+kA(res.Ik)+" kA");
+  el("rect",{x:160,y:Y-2,width:130,height:40,rx:5,fill:C("--panel"),stroke:col,"stroke-width":3},svg);
+  el("text",{x:225,y:Y+25,"text-anchor":"middle","font-size":18,"font-weight":700,fill:C("--ink")},svg,res.devName+" "+fmt(params.pdc,params.pdc%1?1:0)+" kA");
+  // moteurs
+  if (params.mot){
+    el("circle",{cx:225,cy:Y+88,r:18,fill:C("--panel"),stroke:res.motOn?C("--cur"):C("--muted"),"stroke-width":3},svg);
+    el("text",{x:225,y:Y+95,"text-anchor":"middle","font-size":18,"font-weight":700,fill:C("--ink")},svg,"M");
+    if (res.motOn) arrow(svg, 225, Y+70, 225, Y+52, 3, C("--cur"));
+    el("text",{x:252,y:Y+95,"font-size":17,fill:C("--muted")},svg,t("mot")+(res.motOn?" + "+kA(res.IkMot)+" kA":""));
+  }
+  // câble
+  var cw = 4+Math.sqrt(params.S)*0.9, matCol = params.mat==="al"?C("--al"):C("--cu");
+  el("line",{x1:310,y1:Y,x2:480,y2:Y,stroke:matCol,"stroke-width":cw,"stroke-linecap":"round","stroke-opacity":"0.6"},svg);
+  var w0 = Math.max(2, Math.min(9, Math.log10(1+res.c0.Ik)*2.2)), w1 = Math.max(2, Math.min(9, Math.log10(1+res.cL.Ik)*2.2));
+  arrow(svg, 318, Y, 388, Y, w0, C("--cur"), "flow"); arrow(svg, 402, Y, 472, Y, w1, C("--cur"), "flow");
+  el("text",{x:395,y:Y-cw/2-12,"text-anchor":"middle","font-size":18,"font-weight":700,fill:C("--ink")},svg,"L = "+fmt(params.L,0)+" m");
+  el("text",{x:395,y:Y+cw/2+24,"text-anchor":"middle","font-size":17,fill:C("--muted")},svg,fS(params.S)+" mm² "+(params.mat==="al"?"Al":"Cu"));
+  // aval
+  var p=params.pdcAval*1000, ac = res.c0.Ik<=p?C("--ok"):(res.cL.Ik<=p?C("--warn"):C("--bad"));
+  el("rect",{x:480,y:Y-50,width:172,height:100,rx:8,fill:C("--room"),stroke:C("--wall"),"stroke-width":3},svg);
+  el("text",{x:566,y:Y-58,"text-anchor":"middle","font-size":18,fill:C("--muted")},svg,t("aval"));
+  el("text",{x:566,y:Y-18,"text-anchor":"middle","font-size":21,"font-weight":800,fill:C("--cur")},svg,"≈ "+kA(res.cL.Ik)+" kA");
+  el("rect",{x:506,y:Y-2,width:120,height:40,rx:5,fill:C("--panel"),stroke:ac,"stroke-width":3},svg);
+  el("text",{x:566,y:Y+25,"text-anchor":"middle","font-size":18,"font-weight":700,fill:C("--ink")},svg,fmt(params.pdcAval,1)+" kA");
+  // échelle Ik vs pouvoir de coupure
+  var X0=20, X1=640, YS=262, pdc=params.pdc*1000, mx=Math.max(res.Ik, pdc)*1.2;
+  function sx(v){ return X0+(v/mx)*(X1-X0); }
+  el("text",{x:X0,y:YS-48,"font-size":18,fill:C("--muted")},svg,t("scale"));
+  var m80 = pdc*params.marge/100;
+  el("rect",{x:X0,y:YS-12,width:sx(m80)-X0,height:24,fill:C("--ok-bg"),stroke:C("--ok")},svg);
+  el("rect",{x:sx(m80),y:YS-12,width:sx(pdc)-sx(m80),height:24,fill:C("--warn-bg"),stroke:C("--warn")},svg);
+  el("rect",{x:sx(pdc),y:YS-12,width:X1-sx(pdc),height:24,fill:C("--bad-bg"),stroke:C("--bad")},svg);
+  var step = mx>100000?20000:(mx>40000?10000:(mx>15000?5000:(mx>6000?2000:1000)));
+  for (var v=0; v<=mx; v+=step){ el("line",{x1:sx(v),y1:YS+12,x2:sx(v),y2:YS+18,stroke:C("--muted")},svg); el("text",{x:sx(v),y:YS+34,"text-anchor":"middle","font-size":16,fill:C("--muted")},svg,String(v/1000)); }
+  el("line",{x1:sx(pdc),y1:YS-22,x2:sx(pdc),y2:YS+12,stroke:C("--ink"),"stroke-width":3},svg);
+  el("text",{x:sx(pdc),y:YS+58,"text-anchor":"middle","font-size":17,"font-weight":700,fill:C("--ink")},svg,res.devName+" "+fmt(params.pdc,params.pdc%1?1:0));
+  el("text",{x:sx(m80),y:YS+58,"text-anchor":Math.abs(sx(m80)-sx(pdc))<90?"end":"middle","font-size":17,fill:C("--warn")},svg,fmt(params.marge,0)+" %");
+  el("line",{x1:sx(res.Ik),y1:YS-26,x2:sx(res.Ik),y2:YS+12,stroke:C("--cur"),"stroke-width":4},svg);
+  el("polygon",{points:[sx(res.Ik),YS-14, sx(res.Ik)-7,YS-28, sx(res.Ik)+7,YS-28].join(" "),fill:C("--cur")},svg);
+  el("text",{x:Math.min(X1-10,Math.max(X0+40,sx(res.Ik))),y:YS-32,"text-anchor":"middle","font-size":18,"font-weight":800,fill:C("--cur")},svg,"Ik3 "+kA(res.Ik));
+  $("schDesc").textContent = t("schDesc",{n:params.n, sn:String(params.Sn), ucc:fmt(params.ucc,1), ik:kA(res.Ik), dev:res.devName, pdc:fmt(params.pdc,1), l:fmt(params.L,0), s:fS(params.S), ika:kA(res.cL.Ik)});
+}
+
+function niceCeil(x){ var steps=[10,20,25,50,100,150,200,250,300,400,500,600,800,1000]; for (var i=0;i<steps.length;i++) if (steps[i]>=x) return steps[i]; return Math.ceil(x/500)*500; }
+var CH={x0:58,x1:545,y0:22,y1:278};
+function drawChart(){
+  var svg=$("chart"), C=colors(); clearSvg(svg);
+  var xMax = niceCeil(Math.max(50, 2*params.L, Math.min(1.15*res.L200, 500)));
+  var ik0 = res.c0.Ik/1000, yMax = Math.max(1, ik0*1.12), ystep = yMax>40?10:(yMax>16?5:(yMax>6?2:1));
+  yMax = Math.ceil(yMax/ystep)*ystep;
+  function cx(l){ return CH.x0+(Math.min(l,xMax)/xMax)*(CH.x1-CH.x0); }
+  function cy(i){ return CH.y1-(Math.min(i,yMax)/yMax)*(CH.y1-CH.y0); }
+  // bandes de fiabilité de la mesure
+  el("rect",{x:CH.x0,y:CH.y0,width:cx(res.L50)-CH.x0,height:CH.y1-CH.y0,fill:C("--bad-bg")},svg);
+  el("rect",{x:cx(res.L50),y:CH.y0,width:cx(res.L200)-cx(res.L50),height:CH.y1-CH.y0,fill:C("--warn-bg")},svg);
+  el("rect",{x:cx(res.L200),y:CH.y0,width:CH.x1-cx(res.L200),height:CH.y1-CH.y0,fill:C("--ok-bg")},svg);
+  var xs = xMax<=100?10:(xMax<=250?50:(xMax<=600?100:200));
+  for (var l=0;l<=xMax;l+=xs){ el("line",{x1:cx(l),y1:CH.y0,x2:cx(l),y2:CH.y1,stroke:C("--line")},svg); el("text",{x:cx(l),y:CH.y1+16,"text-anchor":"middle","font-size":16,fill:C("--muted")},svg,String(l)); }
+  for (var u=0;u<=yMax+1e-9;u+=ystep){ el("line",{x1:CH.x0,y1:cy(u),x2:CH.x1,y2:cy(u),stroke:C("--line")},svg); el("text",{x:CH.x0-6,y:cy(u)+4,"text-anchor":"end","font-size":16,fill:C("--muted")},svg,String(u)); }
+  el("text",{x:(CH.x0+CH.x1)/2,y:CH.y1+38,"text-anchor":"middle","font-size":17,fill:C("--muted")},svg,t("axL"));
+  el("text",{x:14,y:(CH.y0+CH.y1)/2,"text-anchor":"middle","font-size":17,fill:C("--muted"),transform:"rotate(-90 14 "+((CH.y0+CH.y1)/2)+")"},svg,t("axI"));
+  // pouvoir de coupure aval
+  var p = params.pdcAval;
+  if (p<=yMax){
+    el("line",{x1:CH.x0,y1:cy(p),x2:CH.x1,y2:cy(p),stroke:C("--ink"),"stroke-width":2,"stroke-dasharray":"6 4"},svg);
+    el("text",{x:CH.x1-4,y:cy(p)-6,"text-anchor":"end","font-size":16,"font-weight":700,fill:C("--ink")},svg,t("pdcS")+" "+fmt(p,1)+" kA");
+  }
+  // courbe
+  var pts=[]; for (var k=0;k<=120;k++){ var L=xMax*k/120; pts.push(cx(L)+","+cy(cableAt(params,L).Ik/1000)); }
+  el("polyline",{points:pts.join(" "),fill:"none",stroke:C("--cur"),"stroke-width":3},svg);
+  var ika = res.cL.Ik/1000;
+  el("circle",{cx:cx(params.L),cy:cy(ika),r:7,fill:C("--accent"),stroke:C("--panel"),"stroke-width":2},svg);
+  var right = cx(params.L)>CH.x1-120;
+  el("text",{x:cx(params.L)+(right?-10:10),y:Math.max(CH.y0+14,cy(ika)-10),"text-anchor":right?"end":"start","font-size":17,"font-weight":700,fill:C("--accent")},svg,fmt(params.L,0)+" m : "+kA(res.cL.Ik)+" kA");
+  $("chartDesc").textContent = t("chartDesc",{ik0:kA(res.c0.Ik), ikx:kA(cableAt(params,xMax).Ik), xmax:xMax, l:fmt(params.L,0), ika:kA(res.cL.Ik), p:fmt(p,1)});
+}
+
+/* ---------- langue ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.dataset.i18n); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.dataset.lang!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"); $("lang-nl").setAttribute("aria-pressed", lang==="nl");
+  document.title = lang==="nl" ? "Ik achter een transformator" : "Icc derrière un transformateur";
+  if (params) recompute();
+}
+function setLang(l){ lang=l; try{ localStorage.setItem(LANG_KEY, l); }catch(e){} applyLang(); }
+
+$("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+$("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.dataset.scen); }); });
+ids.forEach(function(id){ var e=$(id); e.addEventListener((e.tagName==="SELECT"||e.type==="checkbox")?"change":"input", function(){ markScenario(null); recompute(); }); });
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recompute); } catch(e){}
+
+window.__elec = { compute:compute, cableAt:cableAt, scenarios:SCEN, applyScenario:applyScenario, get res(){ return res; }, get params(){ return params; } };
+
+applyLang();
+applyScenario("s630ok");
+})();
+</script>
+</body>
+</html>

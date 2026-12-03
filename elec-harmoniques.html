@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Les harmoniques</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5; --warn:#8a5300; --warn-bg:#fff2dc;
+  --focus:#f2a900; --grid:#e4e7eb;
+  --wave:#0b5cad; --fund:#8a929c; --l1:#8a4b16; --l2:#1b1f24; --l3:#7d8590; --neutral:#1f63b8; --hot:#d9480f; --h3:#c2410c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+    --grid:#2a2f36; --wave:#5aa4ec; --fund:#8f98a3; --l1:#d9965a; --l2:#e9ecef; --l3:#9aa3ad; --neutral:#6aa8f0; --hot:#ff7a3d; --h3:#ff9a5c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b35a; --warn-bg:#3a2a10;
+  --grid:#2a2f36; --wave:#5aa4ec; --fund:#8f98a3; --l1:#d9965a; --l2:#e9ecef; --l3:#9aa3ad; --neutral:#6aa8f0; --hot:#ff7a3d; --h3:#ff9a5c;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (max-width:900px){main{padding:12px 16px 32px}}
+.banner{margin:0;padding:10px 14px;border-radius:10px;border:2px solid var(--bad);background:var(--bad-bg);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel h3{font-size:.95rem;margin:14px 0 6px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+.cols{display:grid;gap:16px;grid-template-columns:320px minmax(0,1fr)}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:38px}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--line);padding-bottom:0}
+.tabs [role=tab]{border-radius:8px 8px 0 0;border-bottom:none;margin-bottom:-2px;padding:9px 14px;font-weight:600;background:var(--bg)}
+.tabs [role=tab][aria-selected="true"]{background:var(--panel);border-color:var(--line);border-bottom:2px solid var(--panel);color:var(--accent)}
+.tabs .num{display:inline-block;min-width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:var(--accent);color:var(--accent-ink);text-align:center;font-size:.8rem;margin-right:6px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 12px}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+.field.check label{justify-content:flex-start;align-items:center;gap:8px}
+.field.check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
+input[type=number],select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok)}
+.verdict.warn{background:var(--warn-bg);border-color:var(--warn)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad)}
+.verdict .tag{font-weight:800;letter-spacing:.02em;font-size:1.05rem}
+.verdict.ok .tag{color:var(--ok)} .verdict.warn .tag{color:var(--warn)} .verdict.bad .tag{color:var(--bad)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.checks li{padding-left:26px;position:relative;font-variant-numeric:tabular-nums}
+.checks li::before{position:absolute;left:0;top:0;font-weight:800}
+.checks li.ok::before{content:"\2713";color:var(--ok)}
+.checks li.bad::before{content:"\2717";color:var(--bad)}
+.checks li.warn::before{content:"!";color:var(--warn);left:6px}
+.checks li.info::before{content:"i";color:var(--accent);left:6px}
+.quote{margin:4px 0 0;padding:8px 10px;border-left:4px solid currentColor;background:var(--panel);border-radius:6px;font-size:.92rem}
+.quote .lbl{display:block;font-size:.78rem;color:var(--muted);font-weight:700;margin-bottom:2px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums;font-size:1.05rem}
+.ro.big .v{font-size:1.3rem}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li{font-size:.9rem}
+.model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)}
+.disclaimer{font-weight:700;color:var(--bad)}
+.meter{display:grid;gap:8px;margin-top:10px}
+.meter .row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:.88rem}
+.meter .bar{height:22px;border-radius:6px;background:var(--grid);overflow:hidden}
+.meter .fill{height:100%;border-radius:6px}
+.meter .val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.gap{margin-top:8px;font-weight:700}
+.bands{display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--line);position:relative;margin:6px 0 4px;font-size:.74rem;min-height:54px}
+.bands div{padding:4px 5px;line-height:1.15;border-right:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.bands div:last-child{border-right:none}
+.bands div.on{outline:3px solid var(--accent);outline-offset:-3px;font-weight:700}
+.bands .marker{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--hot);border:none;padding:0}
+.bandscale{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;min-height:38px;font-weight:600}
+.chips input{width:20px;height:20px;accent-color:var(--accent)}
+.steps{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:2px;font-size:.86rem;font-variant-numeric:tabular-nums}
+.steps li.near{color:var(--warn);font-weight:700}
+.rowbtn{display:flex;gap:8px;align-items:end}
+.rowbtn button{flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Les harmoniques : voir, mesurer, juger</h1>
+    <p class="sub" data-i18n="subtitle">Forme d'onde et pince TRMS, neutre surchargé par le rang 3, résonance d'une batterie de condensateurs</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+
+<main>
+  <p class="banner" role="note" data-i18n="qnote">Outil pédagogique et d'aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+
+  <div class="tabs" role="tablist" aria-label="Onglets" id="tablist">
+    <button type="button" role="tab" id="tab-a" aria-controls="pan-a" aria-selected="true"><span class="num">1</span><span data-i18n="tabA">Forme d'onde et pince</span></button>
+    <button type="button" role="tab" id="tab-b" aria-controls="pan-b" aria-selected="false" tabindex="-1"><span class="num">2</span><span data-i18n="tabB">Triphasé et neutre</span></button>
+    <button type="button" role="tab" id="tab-c" aria-controls="pan-c" aria-selected="false" tabindex="-1"><span class="num">3</span><span data-i18n="tabC">Résonance des condensateurs</span></button>
+  </div>
+
+  <!-- ============ ONGLET A ============ -->
+  <section id="pan-a" role="tabpanel" aria-labelledby="tab-a" class="cols">
+    <div class="stack">
+      <section class="panel" aria-labelledby="ha-scen">
+        <h2 id="ha-scen" data-i18n="scenarios">Préréglages (exemples)</h2>
+        <div class="scen">
+          <button type="button" data-scen-a="lin" data-i18n="aLin">Charge linéaire (chauffage, moteur direct)</button>
+          <button type="button" data-scen-a="pc" data-i18n="aPc">PC, petite LED : redresseur monophasé</button>
+          <button type="button" data-scen-a="vfd" data-i18n="aVfd">Variateur triphasé 6 pulses</button>
+          <button type="button" data-scen-a="led" data-i18n="aLed">Éclairage LED de bureau (mélange)</button>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="ha-ctrl">
+        <h2 id="ha-ctrl" data-i18n="aCtrl">Harmoniques (en % du fondamental)</h2>
+        <div id="a-sliders"></div>
+        <p class="note" data-i18n="aCtrlNote">Rangs impairs seulement : une charge normale ne produit pas de rangs pairs.</p>
+      </section>
+      <section class="panel">
+        <details>
+          <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+          <div class="hyp">
+            <div><label for="a-I1" data-i18n="aI1">Courant fondamental I1 (A eff.)</label><input type="number" id="a-I1" min="0.1" max="5000" step="0.1" value="10"></div>
+            <div><label for="a-shape" data-i18n="aShape">Calage des harmoniques</label>
+              <select id="a-shape">
+                <option value="peak" data-i18n="shPeak">Pointe au sommet (redresseur à condensateur)</option>
+                <option value="block" data-i18n="shBlock">Créneaux (pont 6 pulses)</option>
+              </select></div>
+          </div>
+          <p class="note" data-i18n="aHypNote">Même spectre, calage différent : la forme, le facteur de crête et l'erreur de la pince changent, pas la valeur efficace vraie.</p>
+        </details>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="panel" aria-labelledby="ha-res">
+        <h2 id="ha-res" data-i18n="aRes">Ce que l'on mesure</h2>
+        <div class="readouts" id="a-readouts" aria-live="polite"></div>
+        <div class="meter" id="a-meter"></div>
+        <p class="gap" id="a-gap" role="status" aria-live="polite"></p>
+        <p class="note" data-i18n="aMeterNote">Une pince « valeur moyenne » mesure la moyenne du courant redressé et la multiplie par 1,11 : juste pour une sinusoïde pure, fausse dès que l'onde est déformée. Il faut une pince TRMS (valeur efficace vraie).</p>
+      </section>
+      <div class="viz">
+        <section class="panel" aria-labelledby="ha-wave">
+          <h2 id="ha-wave" data-i18n="aWave">Courant i(t) sur deux périodes (40 ms)</h2>
+          <svg id="a-wave" viewBox="0 0 640 320" role="img" aria-labelledby="a-waveDesc"><desc id="a-waveDesc"></desc></svg>
+          <div class="legend">
+            <span style="color:var(--wave)" data-i18n="lgTotal">courant réel</span>
+            <span class="dash" style="color:var(--fund)" data-i18n="lgFund">fondamental 50 Hz seul</span>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="ha-spec">
+          <h2 id="ha-spec" data-i18n="aSpec">Spectre : la même onde, rang par rang</h2>
+          <svg id="a-spec" viewBox="0 0 520 320" role="img" aria-labelledby="a-specDesc"><desc id="a-specDesc"></desc></svg>
+          <p class="note" data-i18n="aSpecNote">Rang h = h × 50 Hz : rang 3 = 150 Hz, rang 5 = 250 Hz, rang 7 = 350 Hz.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ONGLET B ============ -->
+  <section id="pan-b" role="tabpanel" aria-labelledby="tab-b" class="cols" hidden>
+    <div class="stack">
+      <section class="panel" aria-labelledby="hb-scen">
+        <h2 id="hb-scen" data-i18n="scenarios">Préréglages (exemples)</h2>
+        <div class="scen">
+          <button type="button" data-scen-b="lin" data-i18n="bLin">Charges linéaires équilibrées</button>
+          <button type="button" data-scen-b="fiche" data-i18n="bFiche">Exemple de R-0165 : 100 A par phase dont 50 % de rang 3</button>
+          <button type="button" data-scen-b="it" data-i18n="bIt">TD informatique : 60 A par phase, neutre 16 mm² (Iz 70 A)</button>
+          <button type="button" data-scen-b="office" data-i18n="bOffice">Bureaux LED et PC : 25 % de rang 3</button>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="hb-ctrl">
+        <h2 id="hb-ctrl" data-i18n="controls">Paramètres</h2>
+        <div class="field">
+          <label for="b-t3"><span data-i18n="bT3">Taux de rang 3 (I3 / I phase)</span><output id="o-b-t3"></output></label>
+          <input type="range" id="b-t3" min="0" max="55" step="1" value="50">
+          <div class="hint" data-i18n="bT3h">Part du rang 3 dans le courant de phase efficace vrai (convention de l'IEC 60364-5-52)</div>
+        </div>
+        <div class="field">
+          <label for="b-t5"><span data-i18n="bT5">Taux de rang 5 (pour comparer)</span><output id="o-b-t5"></output></label>
+          <input type="range" id="b-t5" min="0" max="40" step="1" value="0">
+          <div class="hint" data-i18n="bT5h">Le rang 5 ne s'additionne pas : il s'annule dans le neutre</div>
+        </div>
+        <div class="field">
+          <label for="b-Iph" data-i18n="bIph">Courant de phase mesuré, TRMS en charge (A)</label>
+          <input type="number" id="b-Iph" min="1" max="5000" step="1" value="100">
+        </div>
+        <div class="field">
+          <label for="b-IzN" data-i18n="bIzN">Iz du neutre (A)</label>
+          <input type="number" id="b-IzN" min="1" max="5000" step="1" value="125">
+          <div class="hint" data-i18n="bIzNh">Courant admissible corrigé du conducteur neutre ; neutre dans le même câble : Iz du câble</div>
+        </div>
+        <div class="field check"><label for="b-det"><input type="checkbox" id="b-det"> <span data-i18n="bDet">Détection de surintensité sur le neutre</span></label></div>
+        <div class="field check"><label for="b-red"><input type="checkbox" id="b-red"> <span data-i18n="bRed">Neutre de section réduite</span></label></div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="panel" aria-labelledby="hb-res">
+        <h2 id="hb-res" class="sr" data-i18n="result">Résultat</h2>
+        <div id="b-verdict" class="verdict ok" role="status" aria-live="polite">
+          <div class="tag" id="b-tag"></div>
+          <ul class="checks" id="b-checks"></ul>
+          <div id="b-quote"></div>
+        </div>
+        <div class="readouts" id="b-readouts"></div>
+        <h3 data-i18n="bBands">Repères de l'IEC 60364-5-52 selon le taux de rang 3 (règle de l'art)</h3>
+        <div class="bands" id="b-bands" aria-hidden="true"></div>
+        <div class="bandscale" aria-hidden="true"><span>0 %</span><span>15 %</span><span>33 %</span><span>45 %</span><span>60 %</span></div>
+        <p class="note" id="b-bandtxt"></p>
+      </section>
+      <div class="viz">
+        <section class="panel" aria-labelledby="hb-wave">
+          <h2 id="hb-wave" data-i18n="bWave">Trois phases décalées de 120° et le neutre</h2>
+          <svg id="b-wave" viewBox="0 0 640 430" role="img" aria-labelledby="b-waveDesc"><desc id="b-waveDesc"></desc></svg>
+          <div class="legend">
+            <span style="color:var(--l1)">L1</span><span style="color:var(--l2)">L2</span><span style="color:var(--l3)">L3</span>
+            <span style="color:var(--neutral)" data-i18n="lgN">neutre = L1 + L2 + L3</span>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="hb-bars">
+          <h2 id="hb-bars" data-i18n="bBarsT">Rang par rang : dans une phase et dans le neutre</h2>
+          <svg id="b-bars" viewBox="0 0 520 330" role="img" aria-labelledby="b-barsDesc"><desc id="b-barsDesc"></desc></svg>
+          <p class="note" data-i18n="bBarsNote">Rangs 1 et 5 : les trois phases se compensent. Rang 3 (et 9, 15…) : les trois sont en phase et s'additionnent, I neutre = 3 × I3.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ONGLET C ============ -->
+  <section id="pan-c" role="tabpanel" aria-labelledby="tab-c" class="cols" hidden>
+    <div class="stack">
+      <section class="panel" aria-labelledby="hc-scen">
+        <h2 id="hc-scen" data-i18n="scenarios">Préréglages (exemples)</h2>
+        <div class="scen">
+          <button type="button" data-scen-c="fiche" data-i18n="cFiche">Exemple de R-0165 : 10 MVA, 350 kvar</button>
+          <button type="button" data-scen-c="steps" data-i18n="cSteps">Transfo 1000 kVA (6 %), 400 kvar en 8 gradins</button>
+          <button type="button" data-scen-c="det" data-i18n="cDet">Même batterie avec self (accord 4,3)</button>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="hc-ctrl">
+        <h2 id="hc-ctrl" data-i18n="controls">Paramètres</h2>
+        <div class="field">
+          <label for="c-scc" data-i18n="cScc">Puissance de court-circuit Scc au tableau (MVA)</label>
+          <input type="number" id="c-scc" min="0.5" max="500" step="0.1" value="10">
+          <div class="hint" data-i18n="cScch">Derrière un transformateur : Scc ≈ Sn / ucc (voir hypothèses)</div>
+        </div>
+        <div class="field">
+          <label for="c-q" data-i18n="cQ">Puissance de la batterie Q (kvar)</label>
+          <input type="number" id="c-q" min="5" max="20000" step="5" value="350">
+        </div>
+        <div class="field">
+          <label for="c-n" data-i18n="cN">Nombre de gradins</label>
+          <input type="number" id="c-n" min="1" max="16" step="1" value="1">
+        </div>
+        <div class="field">
+          <label for="c-self" data-i18n="cSelf">Self anti-harmoniques</label>
+          <select id="c-self">
+            <option value="0" data-i18n="cSelf0">Aucune (batterie standard)</option>
+            <option value="4.3" data-i18n="cSelf43">Accord vers le rang 4,3 (215 Hz)</option>
+            <option value="3.8" data-i18n="cSelf38">Accord vers le rang 3,8 (190 Hz)</option>
+          </select>
+        </div>
+        <fieldset class="field" style="border:none;padding:0;margin:0 0 12px">
+          <legend style="font-weight:600;font-size:.92rem;margin-bottom:4px" data-i18n="cRanks">Rangs présents dans l'installation</legend>
+          <div class="chips" id="c-ranks">
+            <label><input type="checkbox" value="5" checked> 5</label>
+            <label><input type="checkbox" value="7" checked> 7</label>
+            <label><input type="checkbox" value="11" checked> 11</label>
+            <label><input type="checkbox" value="13" checked> 13</label>
+          </div>
+        </fieldset>
+      </section>
+      <section class="panel">
+        <details>
+          <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+          <div class="hyp">
+            <div><label for="c-sn" data-i18n="cSn">Transformateur Sn (kVA)</label><input type="number" id="c-sn" min="50" max="10000" step="10" value="1000"></div>
+            <div><label for="c-ucc" data-i18n="cUcc">ucc du transformateur (%)</label><input type="number" id="c-ucc" min="2" max="12" step="0.5" value="6"></div>
+            <div class="rowbtn"><button type="button" id="c-est" data-i18n="cEst">Scc ≈ Sn / ucc</button></div>
+            <div><label for="c-qf" data-i18n="cQf">Amplification au pic (amortissement)</label><input type="number" id="c-qf" min="2" max="30" step="1" value="6"></div>
+          </div>
+          <p class="note" data-i18n="cHypNote">Scc ≈ Sn / ucc néglige le réseau amont (valeur un peu forte). L'amplification au pic dépend surtout de la charge résistive en service : peu de charge, pic plus haut. Courbe qualitative.</p>
+        </details>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="panel" aria-labelledby="hc-res">
+        <h2 id="hc-res" class="sr" data-i18n="result">Résultat</h2>
+        <div id="c-verdict" class="verdict ok" role="status" aria-live="polite">
+          <div class="tag" id="c-tag"></div>
+          <ul class="checks" id="c-checks"></ul>
+          <div id="c-quote"></div>
+        </div>
+        <div class="readouts" id="c-readouts"></div>
+      </section>
+      <section class="panel" aria-labelledby="hc-curve" style="max-width:860px;width:100%">
+        <h2 id="hc-curve" data-i18n="cCurve">Amplification des courants harmoniques selon le rang (qualitatif)</h2>
+        <svg id="c-curve" viewBox="0 0 640 340" role="img" aria-labelledby="c-curveDesc"><desc id="c-curveDesc"></desc></svg>
+        <div class="legend">
+          <span style="color:var(--bad)" data-i18n="lgNoSelf">batterie sans self</span>
+          <span style="color:var(--ok)" data-i18n="lgSelf">avec self anti-harmoniques</span>
+          <span style="color:var(--warn)" data-i18n="lgWin">rang présent ± 10 %</span>
+        </div>
+        <ul class="steps" id="c-steps"></ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ MÉTHODE ============ -->
+  <section class="panel model" aria-labelledby="h-model">
+    <h2 id="h-model" data-i18n="model">Méthode et sources</h2>
+    <p class="disclaimer" data-i18n="disclaimer">Outil pédagogique et d'aide au contre-calcul : vérifier les articles sur le texte en vigueur du RGIE et sur la norme avant tout usage en rapport. L'organisme ne réalise pas d'analyse harmonique : au-delà de ces ordres de grandeur, renvoyer vers une étude.</p>
+    <div data-lang="fr">
+      <h3>1. Forme d'onde</h3>
+      <ul>
+        <li><b>Décomposition (Fourier)</b> : un courant périodique déformé est la somme d'un fondamental à 50 Hz et d'harmoniques de rang h (fréquence h × 50 Hz) : <code>i(t) = √2·I1·[sin ωt + Σ s_h·a_h·sin hωt]</code>, a_h = I_h / I1.</li>
+        <li><b>Valeur efficace vraie</b> : <code>I = I1·√(1 + Σ a_h²)</code>. <b>THD-I</b> (rapporté au fondamental) : <code>THD = √(Σ a_h²)</code>. Certains appareils affichent le THD rapporté à la valeur efficace totale (THD-R) : <code>THD-R = THD / √(1 + THD²)</code>.</li>
+        <li><b>Facteur de crête</b> : valeur de pointe / valeur efficace ; √2 ≈ 1,41 pour une sinusoïde.</li>
+        <li><b>Pince à valeur moyenne</b> : lecture = <code>π / (2√2) × moyenne de |i|</code> ≈ 1,11 × moyenne redressée, calculée sur 2000 points. Juste pour une sinusoïde seulement.</li>
+        <li><b>Calage</b> : « pointe au sommet » : signes alternés (rang 3 en opposition, rang 5 en phase…) qui concentrent le courant au sommet de la tension ; « créneaux » : signes d'un pont redresseur 6 pulses. Les préréglages sont des ordres de grandeur d'illustration, pas des mesures.</li>
+      </ul>
+      <h3>2. Triphasé et neutre</h3>
+      <ul>
+        <li>Trois courants identiques décalés de 120°. Pour le rang h, le décalage devient h × 120° : rangs 1, 5, 7, 11, 13 décalés de 120° ou 240°, somme nulle ; rangs 3, 9, 15 (multiples de 3) décalés de 360°, en phase : <code>I neutre = 3 × I3</code> (charges équilibrées).</li>
+        <li><b>Taux de rang 3</b> rapporté au courant de phase efficace vrai : <code>I1 = I phase·√(1 − t3² − t5²)</code>.</li>
+        <li><b>Repères de l'IEC 60364-5-52</b> (annexe sur les harmoniques de rang 3, règle de l'art, tels que résumés dans la fiche R-0165) : jusqu'à 15 %, pas de correction ; de 15 à 33 %, facteur 0,86 sur le courant de phase ; de 33 à 45 %, câble choisi sur le courant du neutre avec 0,86 ; au-delà de 45 %, choisi sur le courant du neutre. L'outil compare le courant ainsi corrigé à l'Iz saisi (neutre de même section dans un câble à 4 ou 5 conducteurs).</li>
+        <li><b>Règles du RGIE</b> (Livre 1, version en vigueur) reprises de la fiche R-0165 : dispositions contre les effets nuisibles des harmoniques (3.3.2) ; neutre de même section que les phases, pas de détection propre, sous réserve du 4.4.4.8 (4.4.4.4) ; neutre réduit, détection sur le neutre sauf conditions du 4.4.4.4 ; harmoniques qui font dépasser la température du neutre : détection sur le neutre, coupure de tous les conducteurs actifs (4.4.4.8). Vérification : courant du neutre en TRMS, en charge, comparé à l'Iz du neutre.</li>
+        <li><b>Verdict</b> : non-conformité si I neutre &gt; Iz du neutre sans détection sur le neutre ; point d'attention si la détection existe (réglage à vérifier) ou si seul le repère de l'IEC n'est pas atteint.</li>
+      </ul>
+      <h3>3. Résonance d'une batterie de condensateurs</h3>
+      <ul>
+        <li><b>Rang de résonance parallèle</b> (fiche R-0165) : <code>h0 ≈ √(Scc / Q)</code>, Scc et Q dans la même unité (kVA et kvar). Exemple : 10 MVA et 350 kvar donnent h0 ≈ 5,3.</li>
+        <li><b>Gradins</b> : chaque gradin enclenché change Q, donc h0. L'outil liste h0 pour chaque nombre de gradins enclenchés.</li>
+        <li><b>Courbe</b> : modèle réduit en per unit, réactance du réseau h·X, condensateur −X·h0²/h, charge résistive R = (amplification au pic) × h0·X. Amplification = |Z avec batterie| / |Z sans batterie|. Elle montre la forme du phénomène, pas une valeur à reporter.</li>
+        <li><b>Self anti-harmoniques</b> : accord fr (ordre de grandeur 4,3 ou 3,8, soit p = 1/fr² ≈ 5,4 % ou 6,9 %) ; au-dessus de fr la branche devient inductive et la résonance parallèle descend à <code>h ≈ 1/√(1/h0² + 1/fr²)</code>, sous le rang 5.</li>
+        <li><b>Alerte</b> : rang de résonance à moins de ± 10 % d'un rang présent. Position de l'organisme (R-0165) : pas d'analyse harmonique ; renvoyer vers une étude.</li>
+      </ul>
+      <p><b>Limites</b> : régime établi, charges équilibrées, rangs impairs jusqu'à 13, pas d'interharmoniques ni de composante continue ; réseau amont, câbles et autres batteries ignorés. Numéros d'articles à confirmer sur les textes en vigueur lors de la validation de l'outil. Fiches liées : B-0045 (les harmoniques), R-0165 (condensateurs et harmoniques).</p>
+    </div>
+    <div data-lang="nl" hidden>
+      <h3>1. Golfvorm</h3>
+      <ul>
+        <li><b>Ontbinding (Fourier)</b>: een vervormde periodieke stroom is de som van een grondgolf van 50 Hz en harmonischen van rang h (frequentie h × 50 Hz): <code>i(t) = √2·I1·[sin ωt + Σ s_h·a_h·sin hωt]</code>, a_h = I_h / I1.</li>
+        <li><b>Echte effectieve waarde</b>: <code>I = I1·√(1 + Σ a_h²)</code>. <b>THD-I</b> (t.o.v. de grondgolf): <code>THD = √(Σ a_h²)</code>. Sommige toestellen tonen de THD t.o.v. de totale effectieve waarde (THD-R): <code>THD-R = THD / √(1 + THD²)</code>.</li>
+        <li><b>Piekfactor</b>: piekwaarde / effectieve waarde; √2 ≈ 1,41 voor een sinus.</li>
+        <li><b>Stroomtang op gemiddelde waarde</b>: aflezing = <code>π / (2√2) × gemiddelde van |i|</code> ≈ 1,11 × gelijkgericht gemiddelde, berekend op 2000 punten. Enkel juist voor een zuivere sinus.</li>
+        <li><b>Fasering</b>: « piek bovenaan »: afwisselende tekens (rang 3 in tegenfase, rang 5 in fase…) die de stroom op de top van de spanning concentreren; « blokgolf »: tekens van een 6-pulsgelijkrichter. De voorinstellingen zijn illustratieve grootteordes, geen metingen.</li>
+      </ul>
+      <h3>2. Driefasig en nulgeleider</h3>
+      <ul>
+        <li>Drie identieke stromen, 120° verschoven. Voor rang h wordt de verschuiving h × 120°: rangen 1, 5, 7, 11, 13 verschoven over 120° of 240°, som nul; rangen 3, 9, 15 (veelvouden van 3) verschoven over 360°, in fase: <code>I nulgeleider = 3 × I3</code> (evenwichtige belasting).</li>
+        <li><b>Aandeel rang 3</b> t.o.v. de echte effectieve fasestroom: <code>I1 = I fase·√(1 − t3² − t5²)</code>.</li>
+        <li><b>Richtwaarden van IEC 60364-5-52</b> (bijlage over harmonischen van rang 3, regel van goed vakmanschap, zoals samengevat in fiche R-0165): tot 15 %, geen correctie; van 15 tot 33 %, factor 0,86 op de fasestroom; van 33 tot 45 %, kabel gekozen op de stroom in de nulgeleider met 0,86; boven 45 %, gekozen op de stroom in de nulgeleider. Het hulpmiddel vergelijkt de zo gecorrigeerde stroom met de ingevoerde Iz (nulgeleider met dezelfde doorsnede in een kabel met 4 of 5 geleiders).</li>
+        <li><b>Regels van het AREI</b> (Boek 1, geldende versie), overgenomen uit fiche R-0165: maatregelen tegen de schadelijke gevolgen van harmonischen (3.3.2); nulgeleider met dezelfde doorsnede als de fasen, geen eigen detectie, onder voorbehoud van 4.4.4.8 (4.4.4.4); verminderde nulgeleider, detectie op de nulgeleider behalve onder de voorwaarden van 4.4.4.4; harmonischen die de temperatuur van de nulgeleider doen overschrijden: detectie op de nulgeleider, onderbreking van alle actieve geleiders (4.4.4.8). Controle: stroom in de nulgeleider in TRMS, onder belasting, vergeleken met de Iz van de nulgeleider.</li>
+        <li><b>Oordeel</b>: niet-conformiteit als I nulgeleider &gt; Iz van de nulgeleider zonder detectie op de nulgeleider; aandachtspunt als de detectie bestaat (instelling na te gaan) of als enkel de IEC-richtwaarde niet gehaald wordt.</li>
+      </ul>
+      <h3>3. Resonantie van een condensatorbatterij</h3>
+      <ul>
+        <li><b>Rang van parallelresonantie</b> (fiche R-0165): <code>h0 ≈ √(Scc / Q)</code>, Scc en Q in dezelfde eenheid (kVA en kvar). Voorbeeld: 10 MVA en 350 kvar geven h0 ≈ 5,3.</li>
+        <li><b>Trappen</b>: elke ingeschakelde trap verandert Q, dus h0. Het hulpmiddel toont h0 voor elk aantal ingeschakelde trappen.</li>
+        <li><b>Curve</b>: vereenvoudigd model in per unit, reactantie van het net h·X, condensator −X·h0²/h, resistieve belasting R = (versterking aan de piek) × h0·X. Versterking = |Z met batterij| / |Z zonder batterij|. Ze toont de vorm van het verschijnsel, geen waarde voor een verslag.</li>
+        <li><b>Anti-harmonische smoorspoel</b>: afstemming fr (grootteorde 4,3 of 3,8, d.w.z. p = 1/fr² ≈ 5,4 % of 6,9 %); boven fr wordt de tak inductief en zakt de parallelresonantie naar <code>h ≈ 1/√(1/h0² + 1/fr²)</code>, onder rang 5.</li>
+        <li><b>Waarschuwing</b>: resonantierang op minder dan ± 10 % van een aanwezige rang. Standpunt van de instelling (R-0165): geen harmonische analyse; doorverwijzen naar een studie.</li>
+      </ul>
+      <p><b>Beperkingen</b>: stationaire toestand, evenwichtige belasting, oneven rangen tot 13, geen interharmonischen of gelijkstroomcomponent; voedend net, kabels en andere batterijen genegeerd. Artikelnummers bij de validatie van het hulpmiddel op de geldende teksten te bevestigen. Verwante fiches: B-0045 (harmonischen), R-0165 (condensatoren en harmonischen).</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var I18N = {
+ fr:{
+  title:"Les harmoniques : voir, mesurer, juger", subtitle:"Forme d'onde et pince TRMS, neutre surchargé par le rang 3, résonance d'une batterie de condensateurs",
+  qnote:"Outil pédagogique et d'aide au contre-calcul : le résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  tabA:"Forme d'onde et pince", tabB:"Triphasé et neutre", tabC:"Résonance des condensateurs", tabsLbl:"Onglets",
+  scenarios:"Préréglages (exemples)", controls:"Paramètres", hyp:"Hypothèses (modifiables)", result:"Résultat",
+  aLin:"Charge linéaire (chauffage, moteur direct)", aPc:"PC, petite LED : redresseur monophasé", aVfd:"Variateur triphasé 6 pulses", aLed:"Éclairage LED de bureau (mélange)",
+  aCtrl:"Harmoniques (en % du fondamental)", aCtrlNote:"Rangs impairs seulement : une charge normale ne produit pas de rangs pairs.",
+  rank:"Rang", aI1:"Courant fondamental I1 (A eff.)", aShape:"Calage des harmoniques", shPeak:"Pointe au sommet (redresseur à condensateur)", shBlock:"Créneaux (pont 6 pulses)",
+  aHypNote:"Même spectre, calage différent : la forme, le facteur de crête et l'erreur de la pince changent, pas la valeur efficace vraie.",
+  aRes:"Ce que l'on mesure", aWave:"Courant i(t) sur deux périodes (40 ms)", aSpec:"Spectre : la même onde, rang par rang",
+  aSpecNote:"Rang h = h × 50 Hz : rang 3 = 150 Hz, rang 5 = 250 Hz, rang 7 = 350 Hz.",
+  aMeterNote:"Une pince « valeur moyenne » mesure la moyenne du courant redressé et la multiplie par 1,11 : juste pour une sinusoïde pure, fausse dès que l'onde est déformée. Il faut une pince TRMS (valeur efficace vraie).",
+  lgTotal:"courant réel", lgFund:"fondamental 50 Hz seul",
+  rTrms:"I efficace vrai (TRMS)", rI1:"I fondamental", rThd:"THD-I", rCf:"Facteur de crête", rAvg:"Pince « valeur moyenne »", rPeak:"Valeur de pointe",
+  mTrms:"Pince TRMS", mAvg:"Pince valeur moyenne",
+  gapOk:"Onde sinusoïdale : les deux pinces affichent la même valeur.",
+  gapLow:"La pince « valeur moyenne » lit {gap} % de moins que la valeur vraie : elle sous-estime le courant.",
+  gapHigh:"La pince « valeur moyenne » lit {gap} % de plus que la valeur vraie : elle surestime le courant.",
+  axT:"temps (ms)", axA:"A", axRank:"rang", fund:"fond.",
+  aWaveDesc:"Courant déformé : valeur efficace {trms} A, pointe {pk} A, THD {thd} %. Le fondamental seul est en pointillé.",
+  aSpecDesc:"Spectre : fondamental 100 % ; {list}.",
+  bLin:"Charges linéaires équilibrées", bFiche:"Exemple de R-0165 : 100 A par phase dont 50 % de rang 3", bIt:"TD informatique : 60 A par phase, neutre 16 mm² (Iz 70 A)", bOffice:"Bureaux LED et PC : 25 % de rang 3",
+  bT3:"Taux de rang 3 (I3 / I phase)", bT3h:"Part du rang 3 dans le courant de phase efficace vrai (convention de l'IEC 60364-5-52)",
+  bT5:"Taux de rang 5 (pour comparer)", bT5h:"Le rang 5 ne s'additionne pas : il s'annule dans le neutre",
+  bIph:"Courant de phase mesuré, TRMS en charge (A)", bIzN:"Iz du neutre (A)", bIzNh:"Courant admissible corrigé du conducteur neutre ; neutre dans le même câble : Iz du câble",
+  bDet:"Détection de surintensité sur le neutre", bRed:"Neutre de section réduite",
+  bBands:"Repères de l'IEC 60364-5-52 selon le taux de rang 3 (règle de l'art)",
+  band1:"≤ 15 % : pas de correction", band2:"15 à 33 % : 0,86 sur I phase", band3:"33 à 45 % : I neutre avec 0,86", band4:"> 45 % : I neutre",
+  bandTxt:"Taux {t} % : courant de dimensionnement {base} = {ib} A{f} ; Iz nécessaire ≈ {req} A ; Iz saisi {iz} A.",
+  baseIph:"I phase", baseIn:"I neutre", fTxt:" ÷ 0,86",
+  bWave:"Trois phases décalées de 120° et le neutre", lgN:"neutre = L1 + L2 + L3",
+  bBarsT:"Rang par rang : dans une phase et dans le neutre", bBarsNote:"Rangs 1 et 5 : les trois phases se compensent. Rang 3 (et 9, 15…) : les trois sont en phase et s'additionnent, I neutre = 3 × I3.",
+  barPhase:"dans une phase", barN:"dans le neutre", phases:"phases", neutre:"neutre",
+  rIn:"I neutre (TRMS)", rI3:"I3 par phase", rI1b:"I1 par phase", rRatio:"I neutre / I phase", rReq:"Iz nécessaire (repère IEC)",
+  vNC:"NON-CONFORMITÉ", vPA:"POINT D'ATTENTION", vOK:"RIEN À SIGNALER (sur ce calcul)",
+  ckIn:"Courant du neutre {in} A {op} Iz du neutre {iz} A",
+  ckDetY:"Détection de surintensité présente sur le neutre : son réglage doit rester sous l'Iz du neutre",
+  ckDetN:"Pas de détection de surintensité sur le neutre",
+  ckIec:"Repère IEC 60364-5-52 : Iz nécessaire ≈ {req} A {op} Iz saisi {iz} A",
+  ckRedOk:"Neutre réduit sans détection : admis seulement aux conditions du 4.4.4.4 (protégé contre les courts-circuits par la protection des phases, courant normal sous son Iz) : à vérifier",
+  ckRedBad:"Neutre réduit sans détection et courant du neutre supérieur à son Iz : conditions du 4.4.4.4 non remplies",
+  ckLoaded:"Neutre chargé (rang 3 > 15 %) : mesurer en TRMS, en charge normale, jamais un jour d'arrêt",
+  ckLin:"Le neutre ne porte que le déséquilibre : ici, presque rien",
+  qNC:"Proposition de libellé (non-conformité)", qPA:"Proposition de libellé (point d'attention)",
+  libNC:"« Départ [repère] : courant du neutre {in} A (TRMS, charge normale) pour {iph} A par phase ; Iz du neutre {iz} A, sans détection de surintensité sur le neutre (Livre 1, 4.4.4.8). »",
+  libNCred:"« Départ [repère] : neutre de section réduite (Iz {iz} A) parcouru par {in} A (TRMS, charge normale) pour {iph} A par phase, sans détection de surintensité sur le neutre (Livre 1, 4.4.4.4 ; 4.4.4.8). »",
+  libDet:"« Départ [repère] : courant du neutre {in} A (TRMS, charge normale) supérieur à l'Iz du neutre ({iz} A) ; détection de surintensité présente sur le neutre, réglage à vérifier. »",
+  libIec:"« Départ [repère] : charge majoritairement électronique ; courant du neutre {in} A (TRMS) pour {iph} A par phase, taux de rang 3 d'environ {t} % ; Iz du câble ({iz} A) en deçà du repère de l'IEC 60364-5-52 (environ {req} A). »",
+  bWaveDesc:"Phases de {iph} A avec {t} % de rang 3 : neutre de {in} A, soit {r} fois le courant de phase.",
+  bBarsDesc:"Rang 1 : {i1} A par phase, 0 A dans le neutre. Rang 3 : {i3} A par phase, {in} A dans le neutre. Rang 5 : {i5} A par phase, 0 A dans le neutre.",
+  cFiche:"Exemple de R-0165 : 10 MVA, 350 kvar", cSteps:"Transfo 1000 kVA (6 %), 400 kvar en 8 gradins", cDet:"Même batterie avec self (accord 4,3)",
+  cScc:"Puissance de court-circuit Scc au tableau (MVA)", cScch:"Derrière un transformateur : Scc ≈ Sn / ucc (voir hypothèses)",
+  cQ:"Puissance de la batterie Q (kvar)", cN:"Nombre de gradins", cSelf:"Self anti-harmoniques",
+  cSelf0:"Aucune (batterie standard)", cSelf43:"Accord vers le rang 4,3 (215 Hz)", cSelf38:"Accord vers le rang 3,8 (190 Hz)",
+  cRanks:"Rangs présents dans l'installation", cSn:"Transformateur Sn (kVA)", cUcc:"ucc du transformateur (%)", cEst:"Scc ≈ Sn / ucc", cQf:"Amplification au pic (amortissement)",
+  cHypNote:"Scc ≈ Sn / ucc néglige le réseau amont (valeur un peu forte). L'amplification au pic dépend surtout de la charge résistive en service : peu de charge, pic plus haut. Courbe qualitative.",
+  cCurve:"Amplification des courants harmoniques selon le rang (qualitatif)",
+  lgNoSelf:"batterie sans self", lgSelf:"avec self anti-harmoniques", lgWin:"rang présent ± 10 %",
+  rH0:"Rang de résonance h0", rF0:"Fréquence de résonance", rHres:"Résonance avec self", rFr:"Accord de la self", rP:"Facteur p = 1/fr²", rAmp:"Amplification au rang {h}",
+  ckH0:"h0 = √({scc} kVA / {q} kvar) = {h0}",
+  ckNear:"h0 ≈ {h0} à {d} % du rang {h} présent : risque de résonance (surintensité dans la batterie, fusibles qui fondent, tension déformée)",
+  ckFar:"h0 ≈ {h0} : pas de rang présent à moins de 10 %",
+  ckStepNear:"Gradins : avec {k} gradin(s) sur {n}, h0 ≈ {h} tombe près du rang {r}",
+  ckSelf:"Self accordée vers {fr} : résonance déplacée vers h ≈ {hr}, sous le rang 5 ; les rangs 5 et plus ne sont plus amplifiés (ordre de grandeur, à confirmer par une étude)",
+  ckSelfNear:"Résonance avec self h ≈ {hr} proche du rang {h} présent",
+  ckStudy:"Position de l'organisme : pas d'analyse harmonique ; renvoyer l'exploitant vers une étude",
+  libRes:"« Batterie de condensateurs [repère] ({q} kvar, sans self anti-harmoniques) : rang de résonance estimé h0 ≈ {h0} (Scc ≈ {scc} MVA), proche du rang {h} présent dans l'installation ; étude harmonique recommandée. »",
+  stepsT:"h0 selon le nombre de gradins enclenchés :", stepLine:"{k}/{n} gradin(s), {q} kvar : h0 ≈ {h}",
+  axAmp:"amplification", none:"aucun", here:"h0",
+  cCurveDesc:"Courbe d'amplification : pic vers le rang {h0} sans self{self} ; rangs présents marqués : {ranks}.", cSelfDesc:", vers {hr} avec self",
+  model:"Méthode et sources",
+  disclaimer:"Outil pédagogique et d'aide au contre-calcul : vérifier les articles sur le texte en vigueur du RGIE et sur la norme avant tout usage en rapport. L'organisme ne réalise pas d'analyse harmonique : au-delà de ces ordres de grandeur, renvoyer vers une étude.",
+  docTitle:"Les harmoniques"
+ },
+ nl:{
+  title:"Harmonischen: zien, meten, beoordelen", subtitle:"Golfvorm en TRMS-stroomtang, nulgeleider overbelast door rang 3, resonantie van een condensatorbatterij",
+  qnote:"Didactisch hulpmiddel en hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).",
+  tabA:"Golfvorm en stroomtang", tabB:"Driefasig en nulgeleider", tabC:"Resonantie van condensatoren", tabsLbl:"Tabbladen",
+  scenarios:"Voorinstellingen (voorbeelden)", controls:"Parameters", hyp:"Aannames (aanpasbaar)", result:"Resultaat",
+  aLin:"Lineaire belasting (verwarming, rechtstreekse motor)", aPc:"Pc, kleine led: eenfasige gelijkrichter", aVfd:"Driefasige frequentieregelaar 6-puls", aLed:"Led-verlichting in kantoren (mix)",
+  aCtrl:"Harmonischen (in % van de grondgolf)", aCtrlNote:"Enkel oneven rangen: een normale belasting geeft geen even rangen.",
+  rank:"Rang", aI1:"Grondgolfstroom I1 (A eff.)", aShape:"Fasering van de harmonischen", shPeak:"Piek bovenaan (gelijkrichter met condensator)", shBlock:"Blokgolf (6-pulsbrug)",
+  aHypNote:"Zelfde spectrum, andere fasering: de vorm, de piekfactor en de fout van de stroomtang veranderen, niet de echte effectieve waarde.",
+  aRes:"Wat men meet", aWave:"Stroom i(t) over twee perioden (40 ms)", aSpec:"Spectrum: dezelfde golf, rang per rang",
+  aSpecNote:"Rang h = h × 50 Hz: rang 3 = 150 Hz, rang 5 = 250 Hz, rang 7 = 350 Hz.",
+  aMeterNote:"Een stroomtang op « gemiddelde waarde » meet het gemiddelde van de gelijkgerichte stroom en vermenigvuldigt het met 1,11: juist voor een zuivere sinus, fout zodra de golf vervormd is. Een TRMS-stroomtang (echte effectieve waarde) is nodig.",
+  lgTotal:"werkelijke stroom", lgFund:"enkel grondgolf 50 Hz",
+  rTrms:"Echte effectieve waarde (TRMS)", rI1:"I grondgolf", rThd:"THD-I", rCf:"Piekfactor", rAvg:"Tang op « gemiddelde waarde »", rPeak:"Piekwaarde",
+  mTrms:"TRMS-tang", mAvg:"Tang gemiddelde waarde",
+  gapOk:"Sinusvormige golf: beide tangen tonen dezelfde waarde.",
+  gapLow:"De tang op « gemiddelde waarde » leest {gap} % minder dan de echte waarde: ze onderschat de stroom.",
+  gapHigh:"De tang op « gemiddelde waarde » leest {gap} % meer dan de echte waarde: ze overschat de stroom.",
+  axT:"tijd (ms)", axA:"A", axRank:"rang", fund:"grondg.",
+  aWaveDesc:"Vervormde stroom: effectieve waarde {trms} A, piek {pk} A, THD {thd} %. De grondgolf alleen is gestippeld.",
+  aSpecDesc:"Spectrum: grondgolf 100 %; {list}.",
+  bLin:"Evenwichtige lineaire belastingen", bFiche:"Voorbeeld uit R-0165: 100 A per fase waarvan 50 % rang 3", bIt:"Verdeelbord IT: 60 A per fase, nulgeleider 16 mm² (Iz 70 A)", bOffice:"Kantoren led en pc: 25 % rang 3",
+  bT3:"Aandeel rang 3 (I3 / I fase)", bT3h:"Aandeel van rang 3 in de echte effectieve fasestroom (conventie van IEC 60364-5-52)",
+  bT5:"Aandeel rang 5 (ter vergelijking)", bT5h:"Rang 5 telt niet op: hij heft zich op in de nulgeleider",
+  bIph:"Gemeten fasestroom, TRMS onder belasting (A)", bIzN:"Iz van de nulgeleider (A)", bIzNh:"Gecorrigeerde toelaatbare stroom van de nulgeleider; nulgeleider in dezelfde kabel: Iz van de kabel",
+  bDet:"Overstroomdetectie op de nulgeleider", bRed:"Nulgeleider met verminderde doorsnede",
+  bBands:"Richtwaarden van IEC 60364-5-52 volgens het aandeel rang 3 (regel van goed vakmanschap)",
+  band1:"≤ 15 %: geen correctie", band2:"15 tot 33 %: 0,86 op I fase", band3:"33 tot 45 %: I nulgeleider met 0,86", band4:"> 45 %: I nulgeleider",
+  bandTxt:"Aandeel {t} %: dimensioneringsstroom {base} = {ib} A{f}; vereiste Iz ≈ {req} A; ingevoerde Iz {iz} A.",
+  baseIph:"I fase", baseIn:"I nulgeleider", fTxt:" ÷ 0,86",
+  bWave:"Drie fasen 120° verschoven en de nulgeleider", lgN:"nulgeleider = L1 + L2 + L3",
+  bBarsT:"Rang per rang: in een fase en in de nulgeleider", bBarsNote:"Rangen 1 en 5: de drie fasen heffen elkaar op. Rang 3 (en 9, 15…): de drie zijn in fase en tellen op, I nulgeleider = 3 × I3.",
+  barPhase:"in een fase", barN:"in de nulgeleider", phases:"fasen", neutre:"nulgeleider",
+  rIn:"I nulgeleider (TRMS)", rI3:"I3 per fase", rI1b:"I1 per fase", rRatio:"I nulgeleider / I fase", rReq:"Vereiste Iz (IEC-richtwaarde)",
+  vNC:"NIET-CONFORMITEIT", vPA:"AANDACHTSPUNT", vOK:"NIETS TE MELDEN (voor deze berekening)",
+  ckIn:"Stroom in de nulgeleider {in} A {op} Iz van de nulgeleider {iz} A",
+  ckDetY:"Overstroomdetectie aanwezig op de nulgeleider: de instelling moet onder de Iz van de nulgeleider blijven",
+  ckDetN:"Geen overstroomdetectie op de nulgeleider",
+  ckIec:"IEC 60364-5-52-richtwaarde: vereiste Iz ≈ {req} A {op} ingevoerde Iz {iz} A",
+  ckRedOk:"Verminderde nulgeleider zonder detectie: enkel toegelaten onder de voorwaarden van 4.4.4.4 (beschermd tegen kortsluiting door de beveiliging van de fasen, normale stroom onder zijn Iz): na te gaan",
+  ckRedBad:"Verminderde nulgeleider zonder detectie en stroom in de nulgeleider boven zijn Iz: voorwaarden van 4.4.4.4 niet vervuld",
+  ckLoaded:"Belaste nulgeleider (rang 3 > 15 %): meten in TRMS, onder normale belasting, nooit op een stilstanddag",
+  ckLin:"De nulgeleider draagt enkel het onevenwicht: hier bijna niets",
+  qNC:"Voorstel van formulering (niet-conformiteit)", qPA:"Voorstel van formulering (aandachtspunt)",
+  libNC:"« Vertrek [kenmerk]: stroom in de nulgeleider {in} A (TRMS, normale belasting) voor {iph} A per fase; Iz van de nulgeleider {iz} A, zonder overstroomdetectie op de nulgeleider (Boek 1, 4.4.4.8). »",
+  libNCred:"« Vertrek [kenmerk]: nulgeleider met verminderde doorsnede (Iz {iz} A) doorlopen door {in} A (TRMS, normale belasting) voor {iph} A per fase, zonder overstroomdetectie op de nulgeleider (Boek 1, 4.4.4.4; 4.4.4.8). »",
+  libDet:"« Vertrek [kenmerk]: stroom in de nulgeleider {in} A (TRMS, normale belasting) hoger dan de Iz van de nulgeleider ({iz} A); overstroomdetectie aanwezig op de nulgeleider, instelling na te gaan. »",
+  libIec:"« Vertrek [kenmerk]: overwegend elektronische belasting; stroom in de nulgeleider {in} A (TRMS) voor {iph} A per fase, aandeel rang 3 ongeveer {t} %; Iz van de kabel ({iz} A) onder de richtwaarde van IEC 60364-5-52 (ongeveer {req} A). »",
+  bWaveDesc:"Fasen van {iph} A met {t} % rang 3: nulgeleider {in} A, of {r} keer de fasestroom.",
+  bBarsDesc:"Rang 1: {i1} A per fase, 0 A in de nulgeleider. Rang 3: {i3} A per fase, {in} A in de nulgeleider. Rang 5: {i5} A per fase, 0 A in de nulgeleider.",
+  cFiche:"Voorbeeld uit R-0165: 10 MVA, 350 kvar", cSteps:"Transfo 1000 kVA (6 %), 400 kvar in 8 trappen", cDet:"Zelfde batterij met smoorspoel (afstemming 4,3)",
+  cScc:"Kortsluitvermogen Scc aan het bord (MVA)", cScch:"Achter een transformator: Scc ≈ Sn / ucc (zie aannames)",
+  cQ:"Vermogen van de batterij Q (kvar)", cN:"Aantal trappen", cSelf:"Anti-harmonische smoorspoel",
+  cSelf0:"Geen (standaardbatterij)", cSelf43:"Afstemming op rang 4,3 (215 Hz)", cSelf38:"Afstemming op rang 3,8 (190 Hz)",
+  cRanks:"Aanwezige rangen in de installatie", cSn:"Transformator Sn (kVA)", cUcc:"ucc van de transformator (%)", cEst:"Scc ≈ Sn / ucc", cQf:"Versterking aan de piek (demping)",
+  cHypNote:"Scc ≈ Sn / ucc verwaarloost het voedende net (iets te hoge waarde). De versterking aan de piek hangt vooral af van de resistieve belasting in bedrijf: weinig belasting, hogere piek. Kwalitatieve curve.",
+  cCurve:"Versterking van de harmonische stromen volgens de rang (kwalitatief)",
+  lgNoSelf:"batterij zonder smoorspoel", lgSelf:"met anti-harmonische smoorspoel", lgWin:"aanwezige rang ± 10 %",
+  rH0:"Resonantierang h0", rF0:"Resonantiefrequentie", rHres:"Resonantie met smoorspoel", rFr:"Afstemming smoorspoel", rP:"Factor p = 1/fr²", rAmp:"Versterking bij rang {h}",
+  ckH0:"h0 = √({scc} kVA / {q} kvar) = {h0}",
+  ckNear:"h0 ≈ {h0} op {d} % van de aanwezige rang {h}: risico op resonantie (overstroom in de batterij, smeltveiligheden die doorslaan, vervormde spanning)",
+  ckFar:"h0 ≈ {h0}: geen aanwezige rang op minder dan 10 %",
+  ckStepNear:"Trappen: met {k} trap(pen) op {n} valt h0 ≈ {h} dicht bij rang {r}",
+  ckSelf:"Smoorspoel afgestemd op {fr}: resonantie verschoven naar h ≈ {hr}, onder rang 5; rangen 5 en hoger worden niet meer versterkt (grootteorde, door een studie te bevestigen)",
+  ckSelfNear:"Resonantie met smoorspoel h ≈ {hr} dicht bij de aanwezige rang {h}",
+  ckStudy:"Standpunt van de instelling: geen harmonische analyse; de uitbater doorverwijzen naar een studie",
+  libRes:"« Condensatorbatterij [kenmerk] ({q} kvar, zonder anti-harmonische smoorspoel): geschatte resonantierang h0 ≈ {h0} (Scc ≈ {scc} MVA), dicht bij rang {h} die in de installatie aanwezig is; harmonische studie aanbevolen. »",
+  stepsT:"h0 volgens het aantal ingeschakelde trappen:", stepLine:"{k}/{n} trap(pen), {q} kvar: h0 ≈ {h}",
+  axAmp:"versterking", none:"geen", here:"h0",
+  cCurveDesc:"Versterkingscurve: piek bij rang {h0} zonder smoorspoel{self}; aanwezige rangen gemarkeerd: {ranks}.", cSelfDesc:", bij {hr} met smoorspoel",
+  model:"Methode en bronnen",
+  disclaimer:"Didactisch hulpmiddel en hulp bij tegenberekening: de artikels nakijken in de geldende tekst van het AREI en in de norm vóór gebruik in een verslag. De instelling voert geen harmonische analyse uit: voorbij deze grootteordes doorverwijzen naar een studie.",
+  docTitle:"Harmonischen"
+ }
+};
+var LANG_KEY="seco-elec-lang", lang="fr";
+try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+try { var st = localStorage.getItem(LANG_KEY); if (st==="nl"||st==="fr") lang = st; } catch(e){}
+try { var qs = new URLSearchParams(location.search).get("lang"); if (qs==="nl"||qs==="fr") lang = qs; } catch(e){}
+function t(k, vars){ var s = (I18N[lang][k]!==undefined)?I18N[lang][k]:k; if(vars){ for(var p in vars) s = s.split("{"+p+"}").join(vars[p]); } return s; }
+function fmt(x, n){ return Number(x).toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+var $ = function(id){ return document.getElementById(id); };
+function num(id, lo, hi, def){ var v=parseFloat($(id).value); if(!isFinite(v)) v=def; return Math.min(hi, Math.max(lo, v)); }
+
+/* ---------- SVG ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for(var a in attrs) e.setAttribute(a, attrs[a]); if(text!==undefined) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ Array.prototype.slice.call(svg.childNodes).forEach(function(n){ if(n.nodeName.toLowerCase()!=="desc") svg.removeChild(n); }); }
+function colors(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+/* texte lisible sur petit écran : agrandit les polices quand le SVG est rendu étroit */
+function scaleText(svg){
+  var vbw=svg.viewBox.baseVal.width, cw=svg.getBoundingClientRect().width;
+  if (!cw) return;
+  var k=Math.max(1, Math.min(1.7, 11/(13*cw/vbw)));
+  if (k<=1.01) return;
+  svg.querySelectorAll("text").forEach(function(tx){ tx.setAttribute("font-size", (parseFloat(tx.getAttribute("font-size"))*k).toFixed(1)); });
+}
+function niceStep(max){ var raw=max/4, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p; }
+
+/* ================= A : forme d'onde ================= */
+var RANKS=[3,5,7,9,11,13];
+var SIGN={ peak:{3:-1,5:1,7:-1,9:1,11:-1,13:1}, block:{3:1,5:-1,7:-1,9:1,11:1,13:1} };
+var SCEN_A={
+  lin:{a:{3:0,5:0,7:0,9:0,11:0,13:0}, shape:"peak"},
+  pc:{a:{3:85,5:65,7:45,9:25,11:12,13:8}, shape:"peak"},
+  vfd:{a:{3:0,5:38,7:22,9:0,11:8,13:5}, shape:"block"},
+  led:{a:{3:30,5:15,7:8,9:5,11:3,13:2}, shape:"peak"}
+};
+function buildSliders(){
+  var box=$("a-sliders"); box.innerHTML="";
+  RANKS.forEach(function(h){
+    var d=document.createElement("div"); d.className="field";
+    d.innerHTML='<label for="a-h'+h+'"><span><span data-i18n="rank">'+t("rank")+'</span> '+h+' ('+(h*50)+' Hz)</span><output id="o-a-h'+h+'"></output></label>'+
+      '<input type="range" id="a-h'+h+'" min="0" max="100" step="1" value="0">';
+    box.appendChild(d);
+  });
+}
+function computeA(p){
+  var s=SIGN[p.shape], sum2=0, N=2000, mx=0, mean=0;
+  RANKS.forEach(function(h){ var a=p.a[h]/100; sum2+=a*a; });
+  for (var k=0;k<N;k++){
+    var x=2*Math.PI*k/N, f=Math.sin(x);
+    RANKS.forEach(function(h){ f+=s[h]*(p.a[h]/100)*Math.sin(h*x); });
+    mx=Math.max(mx,Math.abs(f)); mean+=Math.abs(f);
+  }
+  mean/=N;
+  var I1=p.I1, trms=I1*Math.sqrt(1+sum2), peak=Math.SQRT2*I1*mx, avg=Math.PI/(2*Math.SQRT2)*Math.SQRT2*I1*mean;
+  return {I1:I1, trms:trms, thd:100*Math.sqrt(sum2), cf:peak/trms, peak:peak, avg:avg, gap:100*(avg-trms)/trms};
+}
+var pA=null, rA=null;
+function readA(){
+  var a={}; RANKS.forEach(function(h){ a[h]=num("a-h"+h,0,100,0); });
+  return {a:a, I1:num("a-I1",0.1,5000,10), shape:$("a-shape").value};
+}
+function recomputeA(){
+  pA=readA(); rA=computeA(pA);
+  RANKS.forEach(function(h){ $("o-a-h"+h).textContent=fmt(pA.a[h],0)+" %"; });
+  var ro=[[t("rTrms"),fmt(rA.trms,1)+" A",1],[t("rI1"),fmt(rA.I1,1)+" A"],[t("rThd"),fmt(rA.thd,0)+" %",1],[t("rCf"),fmt(rA.cf,2)],[t("rPeak"),fmt(rA.peak,1)+" A"],[t("rAvg"),fmt(rA.avg,1)+" A",1]];
+  $("a-readouts").innerHTML=ro.map(function(x){ return '<div class="ro'+(x[2]?' big':'')+'"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
+  var mx=Math.max(rA.trms,rA.avg)*1.05;
+  var bad=Math.abs(rA.gap)>=1;
+  $("a-meter").innerHTML=
+    '<div class="row"><span>'+t("mTrms")+'</span><div class="bar"><div class="fill" style="width:'+(100*rA.trms/mx).toFixed(1)+'%;background:var(--ok)"></div></div><span class="val">'+fmt(rA.trms,1)+' A</span></div>'+
+    '<div class="row"><span>'+t("mAvg")+'</span><div class="bar"><div class="fill" style="width:'+(100*rA.avg/mx).toFixed(1)+'%;background:'+(bad?'var(--bad)':'var(--ok)')+'"></div></div><span class="val">'+fmt(rA.avg,1)+' A</span></div>';
+  var g=$("a-gap");
+  if (!bad){ g.textContent=t("gapOk"); g.style.color="var(--ok)"; }
+  else { g.textContent=t(rA.gap<0?"gapLow":"gapHigh",{gap:fmt(Math.abs(rA.gap),0)}); g.style.color="var(--bad)"; }
+  drawWaveA(); drawSpecA();
+}
+function drawWaveA(){
+  var svg=$("a-wave"), C=colors(); clearSvg(svg);
+  var X0=58,X1=628,Y0=16,Y1=284, ym=(Y0+Y1)/2;
+  var s=SIGN[pA.shape], amax=Math.max(rA.peak, Math.SQRT2*pA.I1)*1.1;
+  var step=niceStep(amax);
+  function cy(v){ return ym-(v/amax)*(Y1-Y0)/2; }
+  function cx(ms){ return X0+(ms/40)*(X1-X0); }
+  for (var v=-Math.floor(amax/step)*step; v<=amax; v+=step){
+    el("line",{x1:X0,y1:cy(v),x2:X1,y2:cy(v),stroke:C(Math.abs(v)<1e-9?"--muted":"--grid"),"stroke-width":Math.abs(v)<1e-9?1.5:1},svg);
+    el("text",{x:X0-6,y:cy(v)+5,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,fmt(v,step<1?1:0));
+  }
+  for (var ms=0; ms<=40; ms+=10){
+    el("line",{x1:cx(ms),y1:Y0,x2:cx(ms),y2:Y1,stroke:C("--grid"),"stroke-width":1},svg);
+    el("text",{x:cx(ms),y:Y1+20,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,String(ms));
+  }
+  el("text",{x:(X0+X1)/2,y:Y1+36,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,t("axT"));
+  el("text",{x:X0-6,y:Y0-2,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,t("axA"));
+  var pf=[], pt=[], N=400;
+  for (var k=0;k<=N;k++){
+    var ms2=40*k/N, x=2*Math.PI*ms2/20, f=Math.sin(x);
+    RANKS.forEach(function(h){ f+=s[h]*(pA.a[h]/100)*Math.sin(h*x); });
+    pf.push(cx(ms2).toFixed(1)+","+cy(Math.SQRT2*pA.I1*Math.sin(x)).toFixed(1));
+    pt.push(cx(ms2).toFixed(1)+","+cy(Math.SQRT2*pA.I1*f).toFixed(1));
+  }
+  el("polyline",{points:pf.join(" "),fill:"none",stroke:C("--fund"),"stroke-width":2,"stroke-dasharray":"6 5"},svg);
+  el("polyline",{points:pt.join(" "),fill:"none",stroke:C("--wave"),"stroke-width":3,"stroke-linejoin":"round"},svg);
+  scaleText(svg);
+  $("a-waveDesc").textContent=t("aWaveDesc",{trms:fmt(rA.trms,1), pk:fmt(rA.peak,1), thd:fmt(rA.thd,0)});
+}
+function drawSpecA(){
+  var svg=$("a-spec"), C=colors(); clearSvg(svg);
+  var X0=52,X1=510,Y0=24,Y1=270, ranks=[1].concat(RANKS), vmax=100;
+  function cy(v){ return Y1-(v/vmax)*(Y1-Y0); }
+  [0,25,50,75,100].forEach(function(v){
+    el("line",{x1:X0,y1:cy(v),x2:X1,y2:cy(v),stroke:C("--grid"),"stroke-width":1},svg);
+    el("text",{x:X0-6,y:cy(v)+5,"text-anchor":"end","font-size":14,fill:C("--muted")},svg,v+" %");
+  });
+  var w=(X1-X0)/ranks.length;
+  ranks.forEach(function(h,i){
+    var v=h===1?100:pA.a[h], x=X0+i*w+w*0.18, bw=w*0.64;
+    var col = h===1?C("--fund"):(h%3===0?C("--h3"):C("--wave"));
+    el("rect",{x:x,y:cy(v),width:bw,height:Math.max(0,Y1-cy(v)),fill:col,rx:3},svg);
+    if (h!==1 && v>0) el("text",{x:x+bw/2,y:cy(v)-6,"text-anchor":"middle","font-size":14,"font-weight":700,fill:C("--ink")},svg,fmt(v,0));
+    el("text",{x:x+bw/2,y:Y1+20,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--ink")},svg,String(h));
+    el("text",{x:x+bw/2,y:Y1+38,"text-anchor":"middle","font-size":12,fill:C("--muted")},svg,(h*50)+" Hz");
+  });
+  scaleText(svg);
+  $("a-specDesc").textContent=t("aSpecDesc",{list:RANKS.map(function(h){ return t("rank")+" "+h+" : "+fmt(pA.a[h],0)+" %"; }).join(" ; ")});
+}
+function markA(key){ document.querySelectorAll("[data-scen-a]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scenA===key?"true":"false"); }); }
+function applyA(key){ var s=SCEN_A[key]; RANKS.forEach(function(h){ $("a-h"+h).value=s.a[h]; }); $("a-shape").value=s.shape; markA(key); recomputeA(); }
+
+/* ================= B : neutre ================= */
+var SCEN_B={
+  lin:{t3:0,t5:0,Iph:100,IzN:125,det:false,red:false},
+  fiche:{t3:50,t5:0,Iph:100,IzN:125,det:false,red:false},
+  it:{t3:51,t5:10,Iph:60,IzN:70,det:false,red:true},
+  office:{t3:25,t5:10,Iph:80,IzN:85,det:false,red:false}
+};
+function computeB(p){
+  var t3=p.t3/100, t5=p.t5/100, r=Math.max(0,1-t3*t3-t5*t5);
+  var I1=p.Iph*Math.sqrt(r), I3=p.Iph*t3, I5=p.Iph*t5, In=3*I3;
+  var base, f, band;
+  if (p.t3<=15){ band=1; base=p.Iph; f=1; }
+  else if (p.t3<=33){ band=2; base=p.Iph; f=0.86; }
+  else if (p.t3<=45){ band=3; base=In; f=0.86; }
+  else { band=4; base=In; f=1; }
+  var req=base/f;
+  var over=In>p.IzN+1e-9, iecBad=req>p.IzN+1e-9;
+  var checks=[], level="ok", lib=null;
+  checks.push({c:over?"bad":"ok", txt:t("ckIn",{"in":fmt(In,0), op:over?">":"≤", iz:fmt(p.IzN,0)})});
+  checks.push({c:p.det?"info":(over?"bad":"info"), txt:p.det?t("ckDetY"):t("ckDetN")});
+  checks.push({c:iecBad?"warn":"ok", txt:t("ckIec",{req:fmt(req,0), op:iecBad?">":"≤", iz:fmt(p.IzN,0)})});
+  if (p.red && !p.det) checks.push({c:over?"bad":"info", txt:over?t("ckRedBad"):t("ckRedOk")});
+  if (p.t3>15) checks.push({c:"info", txt:t("ckLoaded")});
+  else if (p.t3===0 && p.t5===0) checks.push({c:"info", txt:t("ckLin")});
+  var v={"in":fmt(In,0), iph:fmt(p.Iph,0), iz:fmt(p.IzN,0), t:fmt(p.t3,0), req:fmt(req,0)};
+  if (over && !p.det){ level="bad"; lib={k:"qNC", txt:t(p.red?"libNCred":"libNC",v)}; }
+  else if (over && p.det){ level="warn"; lib={k:"qPA", txt:t("libDet",v)}; }
+  else if (iecBad){ level="warn"; lib={k:"qPA", txt:t("libIec",v)}; }
+  return {I1:I1,I3:I3,I5:I5,In:In,band:band,base:base,f:f,req:req,over:over,iecBad:iecBad,checks:checks,level:level,lib:lib};
+}
+var pB=null, rB=null;
+function readB(){ return {t3:num("b-t3",0,55,0), t5:num("b-t5",0,40,0), Iph:num("b-Iph",1,5000,100), IzN:num("b-IzN",1,5000,100), det:$("b-det").checked, red:$("b-red").checked}; }
+function recomputeB(){
+  pB=readB(); rB=computeB(pB);
+  $("o-b-t3").textContent=fmt(pB.t3,0)+" %"; $("o-b-t5").textContent=fmt(pB.t5,0)+" %";
+  var vd=$("b-verdict"); vd.className="verdict "+rB.level;
+  $("b-tag").textContent=rB.level==="bad"?t("vNC"):rB.level==="warn"?t("vPA"):t("vOK");
+  $("b-checks").innerHTML=rB.checks.map(function(c){ return '<li class="'+c.c+'">'+c.txt+'</li>'; }).join("");
+  $("b-quote").innerHTML=rB.lib?'<p class="quote" style="color:'+(rB.level==="bad"?"var(--bad)":"var(--warn)")+'"><span class="lbl">'+t(rB.lib.k)+'</span><span style="color:var(--ink)">'+rB.lib.txt+'</span></p>':"";
+  var ro=[[t("rIn"),fmt(rB.In,0)+" A",1],[t("rRatio"),fmt(rB.In/pB.Iph,2)+" ×",1],[t("rI1b"),fmt(rB.I1,0)+" A"],[t("rI3"),fmt(rB.I3,0)+" A"],[t("rReq"),fmt(rB.req,0)+" A"]];
+  $("b-readouts").innerHTML=ro.map(function(x){ return '<div class="ro'+(x[2]?' big':'')+'"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
+  var bands=[[15,"band1","var(--ok-bg)"],[18,"band2","var(--warn-bg)"],[12,"band3","var(--warn-bg)"],[15,"band4","var(--bad-bg)"]];
+  var bb=$("b-bands"); bb.innerHTML=bands.map(function(b,i){ return '<div style="flex:'+b[0]+';background:'+b[2]+'" class="'+(rB.band===i+1?"on":"")+'">'+t(b[1])+'</div>'; }).join("")+'<span class="marker" style="left:calc('+(100*Math.min(pB.t3,60)/60).toFixed(2)+'% - 1px)"></span>';
+  $("b-bandtxt").textContent=t("bandTxt",{t:fmt(pB.t3,0), base:rB.band<=2?t("baseIph"):t("baseIn"), ib:fmt(rB.base,0), f:rB.f<1?t("fTxt"):"", req:fmt(rB.req,0), iz:fmt(pB.IzN,0)});
+  drawWaveB(); drawBarsB();
+}
+function drawWaveB(){
+  var svg=$("b-wave"), C=colors(); clearSvg(svg);
+  var X0=58,X1=628, top={y0:34,y1:200}, bot={y0:252,y1:396};
+  var I1=rB.I1, I3=rB.I3, I5=rB.I5;
+  function ph(x,k){ var th=k*2*Math.PI/3; return Math.SQRT2*(I1*Math.sin(x-th) - I3*Math.sin(3*(x-th)) + I5*Math.sin(5*(x-th))); }
+  var N=360, pk=0, pkN=0, k, i;
+  for (i=0;i<=N;i++){ var xx=2*Math.PI*i/N; for(k=0;k<3;k++) pk=Math.max(pk,Math.abs(ph(xx,k))); pkN=Math.max(pkN,Math.abs(ph(xx,0)+ph(xx,1)+ph(xx,2))); }
+  var amax=Math.max(pk,pkN,1)*1.08;
+  function cx(i2){ return X0+(i2/N)*(X1-X0); }
+  function axis(b, label){
+    var ym=(b.y0+b.y1)/2, step=niceStep(amax);
+    for (var v=-Math.floor(amax/step)*step; v<=amax; v+=step){
+      var y=ym-(v/amax)*(b.y1-b.y0)/2;
+      el("line",{x1:X0,y1:y,x2:X1,y2:y,stroke:C(Math.abs(v)<1e-9?"--muted":"--grid"),"stroke-width":1},svg);
+      el("text",{x:X0-6,y:y+5,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,fmt(v,0));
+    }
+    el("text",{x:X0,y:b.y0-12,"text-anchor":"start","font-size":15,"font-weight":700,fill:C("--ink")},svg,label);
+    return function(v){ return ym-(v/amax)*(b.y1-b.y0)/2; };
+  }
+  var cyT=axis(top,"L1, L2, L3"), cyB=axis(bot,t("neutre"));
+  var cols=[C("--l1"),C("--l2"),C("--l3")];
+  for (k=0;k<3;k++){
+    var pts=[]; for (i=0;i<=N;i++){ pts.push(cx(i).toFixed(1)+","+cyT(ph(2*Math.PI*i/N,k)).toFixed(1)); }
+    el("polyline",{points:pts.join(" "),fill:"none",stroke:cols[k],"stroke-width":2.5},svg);
+  }
+  var pn=[]; for (i=0;i<=N;i++){ var x2=2*Math.PI*i/N; pn.push(cx(i).toFixed(1)+","+cyB(ph(x2,0)+ph(x2,1)+ph(x2,2)).toFixed(1)); }
+  el("polyline",{points:pn.join(" "),fill:"none",stroke:C("--neutral"),"stroke-width":3.5},svg);
+  el("text",{x:(X0+X1)/2,y:420,"text-anchor":"middle","font-size":15,"font-weight":700,fill:rB.In>pB.Iph?C("--bad"):C("--ink")},svg,"I N = 3 × "+fmt(rB.I3,0)+" = "+fmt(rB.In,0)+" A   ·   "+t("baseIph")+" = "+fmt(pB.Iph,0)+" A");
+  scaleText(svg);
+  $("b-waveDesc").textContent=t("bWaveDesc",{iph:fmt(pB.Iph,0), t:fmt(pB.t3,0), "in":fmt(rB.In,0), r:fmt(rB.In/pB.Iph,2)});
+}
+function drawBarsB(){
+  var svg=$("b-bars"), C=colors(); clearSvg(svg);
+  var X0=52,X1=510,Y0=40,Y1=262;
+  var data=[["1",rB.I1,0],["3",rB.I3,rB.In],["5",rB.I5,0]];
+  var vmax=Math.max(rB.I1,rB.In,1)*1.12, step=niceStep(vmax);
+  function cy(v){ return Y1-(v/vmax)*(Y1-Y0); }
+  for (var v=0; v<=vmax; v+=step){
+    el("line",{x1:X0,y1:cy(v),x2:X1,y2:cy(v),stroke:C("--grid"),"stroke-width":1},svg);
+    el("text",{x:X0-6,y:cy(v)+5,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,fmt(v,0));
+  }
+  el("rect",{x:X0,y:6,width:14,height:14,fill:C("--l1")},svg); el("text",{x:X0+20,y:18,"font-size":14,fill:C("--ink")},svg,t("barPhase"));
+  el("rect",{x:X0+200,y:6,width:14,height:14,fill:C("--neutral")},svg); el("text",{x:X0+220,y:18,"font-size":14,fill:C("--ink")},svg,t("barN"));
+  var gw=(X1-X0)/3;
+  data.forEach(function(d,i){
+    var gx=X0+i*gw, bw=gw*0.3;
+    el("rect",{x:gx+gw*0.15,y:cy(d[1]),width:bw,height:Y1-cy(d[1]),fill:C("--l1"),rx:3},svg);
+    el("rect",{x:gx+gw*0.55,y:cy(d[2]),width:bw,height:Math.max(0,Y1-cy(d[2])),fill:C("--neutral"),rx:3},svg);
+    el("text",{x:gx+gw*0.15+bw/2,y:cy(d[1])-6,"text-anchor":"middle","font-size":13,"font-weight":700,fill:C("--ink")},svg,fmt(d[1],0));
+    el("text",{x:gx+gw*0.55+bw/2,y:cy(d[2])-6,"text-anchor":"middle","font-size":13,"font-weight":700,fill:d[2]>0?C("--bad"):C("--ok")},svg,d[2]>0?fmt(d[2],0):"0");
+    el("text",{x:gx+gw/2,y:Y1+22,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--ink")},svg,t("rank")+" "+d[0]);
+    el("text",{x:gx+gw/2,y:Y1+42,"text-anchor":"middle","font-size":13,fill:d[0]==="3"?C("--bad"):C("--ok")},svg,d[0]==="3"?"× 3":"→ 0");
+  });
+  scaleText(svg);
+  $("b-barsDesc").textContent=t("bBarsDesc",{i1:fmt(rB.I1,0), i3:fmt(rB.I3,0), "in":fmt(rB.In,0), i5:fmt(rB.I5,0)});
+}
+function markB(key){ document.querySelectorAll("[data-scen-b]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scenB===key?"true":"false"); }); }
+function applyB(key){ var s=SCEN_B[key]; $("b-t3").value=s.t3; $("b-t5").value=s.t5; $("b-Iph").value=s.Iph; $("b-IzN").value=s.IzN; $("b-det").checked=s.det; $("b-red").checked=s.red; markB(key); recomputeB(); }
+
+/* ================= C : résonance ================= */
+var SCEN_C={
+  fiche:{scc:10,q:350,n:1,self:"0",ranks:[5,7,11,13]},
+  steps:{scc:16.7,q:400,n:8,self:"0",ranks:[5,7,11,13]},
+  det:{scc:16.7,q:400,n:8,self:"4.3",ranks:[5,7,11,13]}
+};
+function cinv(a,b){ var d=a*a+b*b; return [a/d,-b/d]; }
+function amp(h,h0,fr,Qf){
+  var R=Qf*h0, rb=0.01*h0;
+  var yn=[0,-1/h]; // 1/(j h)
+  var xc=-h0*h0/h + (fr>0? h*h0*h0/(fr*fr) : 0);
+  var yc=cinv(rb,xc), yr=[1/R,0];
+  var yt=[yn[0]+yc[0]+yr[0], yn[1]+yc[1]+yr[1]], yref=[yn[0]+yr[0], yn[1]+yr[1]];
+  return Math.hypot(yref[0],yref[1])/Math.hypot(yt[0],yt[1]);
+}
+function computeC(p){
+  var h0=Math.sqrt(p.scc*1000/p.q), hres=p.fr>0?1/Math.sqrt(1/(h0*h0)+1/(p.fr*p.fr)):h0;
+  var near=null, best=1e9;
+  p.ranks.forEach(function(h){ var d=Math.abs(h0-h)/h; if (d<=0.10 && d<best){ best=d; near={h:h,d:100*d}; } });
+  var nearSelf=null;
+  if (p.fr>0) p.ranks.forEach(function(h){ if (Math.abs(hres-h)/h<=0.10) nearSelf=h; });
+  var steps=[];
+  for (var k=1;k<=p.n;k++){
+    var q=p.q*k/p.n, hk=Math.sqrt(p.scc*1000/q), r=null;
+    p.ranks.forEach(function(h){ if (Math.abs(hk-h)/h<=0.10) r=h; });
+    steps.push({k:k,q:q,h:hk,near:r});
+  }
+  var checks=[], level="ok", lib=null;
+  checks.push({c:"info", txt:t("ckH0",{scc:fmt(p.scc*1000,0), q:fmt(p.q,0), h0:fmt(h0,2)})});
+  if (p.fr>0){
+    checks.push({c:nearSelf?"warn":"ok", txt:nearSelf?t("ckSelfNear",{hr:fmt(hres,2),h:nearSelf}):t("ckSelf",{fr:fmt(p.fr,1),hr:fmt(hres,2)})});
+    if (nearSelf) level="warn";
+  } else {
+    if (near){ level="warn"; checks.push({c:"warn", txt:t("ckNear",{h0:fmt(h0,2),d:fmt(near.d,0),h:near.h})});
+      lib={k:"qPA", txt:t("libRes",{q:fmt(p.q,0),h0:fmt(h0,1),scc:fmt(p.scc,1),h:near.h})}; }
+    else checks.push({c:"ok", txt:t("ckFar",{h0:fmt(h0,2)})});
+    var sn=steps.filter(function(s){ return s.near && s.k<p.n; });
+    if (sn.length){ if(level==="ok") level="warn"; checks.push({c:"warn", txt:t("ckStepNear",{k:sn[0].k,n:p.n,h:fmt(sn[0].h,2),r:sn[0].near})});
+      if(!lib) lib={k:"qPA", txt:t("libRes",{q:fmt(p.q,0),h0:fmt(sn[0].h,1),scc:fmt(p.scc,1),h:sn[0].near})}; }
+  }
+  if (level!=="ok") checks.push({c:"info", txt:t("ckStudy")});
+  return {h0:h0,hres:hres,near:near,steps:steps,checks:checks,level:level,lib:lib};
+}
+var pC=null, rC=null;
+function readC(){
+  var ranks=[]; document.querySelectorAll("#c-ranks input").forEach(function(c){ if(c.checked) ranks.push(parseInt(c.value,10)); });
+  return {scc:num("c-scc",0.5,500,10), q:num("c-q",5,20000,350), n:Math.round(num("c-n",1,16,1)), fr:parseFloat($("c-self").value)||0, ranks:ranks, Qf:num("c-qf",2,30,6)};
+}
+function recomputeC(){
+  pC=readC(); rC=computeC(pC);
+  $("c-verdict").className="verdict "+rC.level;
+  $("c-tag").textContent=rC.level==="warn"?t("vPA"):t("vOK");
+  $("c-checks").innerHTML=rC.checks.map(function(c){ return '<li class="'+c.c+'">'+c.txt+'</li>'; }).join("");
+  $("c-quote").innerHTML=rC.lib?'<p class="quote" style="color:var(--warn)"><span class="lbl">'+t(rC.lib.k)+'</span><span style="color:var(--ink)">'+rC.lib.txt+'</span></p>':"";
+  var ro=[[t("rH0"),fmt(rC.h0,2),1],[t("rF0"),fmt(rC.h0*50,0)+" Hz"]];
+  if (pC.fr>0){ ro.push([t("rFr"),fmt(pC.fr,1)+" ("+fmt(pC.fr*50,0)+" Hz)"]); ro.push([t("rP"),fmt(100/(pC.fr*pC.fr),1)+" %"]); ro.push([t("rHres"),fmt(rC.hres,2),1]); }
+  pC.ranks.forEach(function(h){ ro.push([t("rAmp",{h:h}), "× "+fmt(amp(h,rC.h0,pC.fr,pC.Qf),1)]); });
+  $("c-readouts").innerHTML=ro.map(function(x){ return '<div class="ro'+(x[2]?' big':'')+'"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
+  $("c-steps").innerHTML=pC.n>1?('<li><b>'+t("stepsT")+'</b></li>'+rC.steps.map(function(s){ return '<li class="'+(s.near&&pC.fr===0?"near":"")+'">'+t("stepLine",{k:s.k,n:pC.n,q:fmt(s.q,0),h:fmt(s.h,2)})+(s.near&&pC.fr===0?" ⚠ "+t("rank")+" "+s.near:"")+'</li>'; }).join("")):"";
+  drawCurveC();
+}
+function drawCurveC(){
+  var svg=$("c-curve"), C=colors(); clearSvg(svg);
+  var X0=56,X1=626,Y0=22,Y1=290, hmin=1, hmax=15;
+  var ymax=Math.max(pC.Qf*1.15,3);
+  function cx(h){ return X0+(h-hmin)/(hmax-hmin)*(X1-X0); }
+  function cy(v){ return Y1-Math.min(v,ymax)/ymax*(Y1-Y0); }
+  pC.ranks.forEach(function(h){
+    el("rect",{x:cx(h*0.9),y:Y0,width:cx(h*1.1)-cx(h*0.9),height:Y1-Y0,fill:C("--warn-bg")},svg);
+  });
+  var step=niceStep(ymax);
+  for (var v=0; v<=ymax; v+=step){
+    el("line",{x1:X0,y1:cy(v),x2:X1,y2:cy(v),stroke:C("--grid"),"stroke-width":1},svg);
+    el("text",{x:X0-6,y:cy(v)+5,"text-anchor":"end","font-size":13,fill:C("--muted")},svg,fmt(v,0));
+  }
+  el("line",{x1:X0,y1:cy(1),x2:X1,y2:cy(1),stroke:C("--muted"),"stroke-width":1.5,"stroke-dasharray":"3 4"},svg);
+  for (var h=1; h<=15; h++){
+    var pres=pC.ranks.indexOf(h)>=0;
+    el("text",{x:cx(h),y:Y1+20,"text-anchor":"middle","font-size":pres?15:12,"font-weight":pres?700:400,fill:pres?C("--warn"):C("--muted")},svg,String(h));
+    if (pres) el("line",{x1:cx(h),y1:Y0,x2:cx(h),y2:Y1,stroke:C("--warn"),"stroke-width":2},svg);
+  }
+  el("text",{x:(X0+X1)/2,y:Y1+40,"text-anchor":"middle","font-size":14,fill:C("--muted")},svg,t("axRank")+" (× 50 Hz)");
+  el("text",{x:X0+4,y:Y0-6,"font-size":13,fill:C("--muted")},svg,t("axAmp"));
+  function curve(fr,col,w,dash){
+    var pts=[]; for (var i=0;i<=560;i++){ var hh=hmin+(hmax-hmin)*i/560; pts.push(cx(hh).toFixed(1)+","+cy(amp(hh,rC.h0,fr,pC.Qf)).toFixed(1)); }
+    var a={points:pts.join(" "),fill:"none",stroke:col,"stroke-width":w,"stroke-linejoin":"round"}; if(dash) a["stroke-dasharray"]=dash;
+    el("polyline",a,svg);
+  }
+  curve(0, C("--bad"), pC.fr>0?2:3.5, pC.fr>0?"7 5":null);
+  if (pC.fr>0) curve(pC.fr, C("--ok"), 3.5, null);
+  if (rC.h0>=hmin && rC.h0<=hmax){
+    el("line",{x1:cx(rC.h0),y1:Y0,x2:cx(rC.h0),y2:Y1,stroke:C("--bad"),"stroke-width":1.5,"stroke-dasharray":"2 3"},svg);
+    var right=cx(rC.h0)>X1-110;
+    el("text",{x:cx(rC.h0)+(right?-6:6),y:Y0+14,"text-anchor":right?"end":"start","font-size":14,"font-weight":700,fill:C("--bad")},svg,"h0 ≈ "+fmt(rC.h0,2));
+  }
+  if (pC.fr>0){
+    el("text",{x:cx(rC.hres)+6,y:Y0+34,"font-size":14,"font-weight":700,fill:C("--ok")},svg,"≈ "+fmt(rC.hres,2));
+  }
+  scaleText(svg);
+  $("c-curveDesc").textContent=t("cCurveDesc",{h0:fmt(rC.h0,2), self:pC.fr>0?t("cSelfDesc",{hr:fmt(rC.hres,2)}):"", ranks:pC.ranks.length?pC.ranks.join(", "):t("none")});
+}
+function markC(key){ document.querySelectorAll("[data-scen-c]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scenC===key?"true":"false"); }); }
+function applyC(key){ var s=SCEN_C[key]; $("c-scc").value=s.scc; $("c-q").value=s.q; $("c-n").value=s.n; $("c-self").value=s.self;
+  document.querySelectorAll("#c-ranks input").forEach(function(c){ c.checked=s.ranks.indexOf(parseInt(c.value,10))>=0; }); markC(key); recomputeC(); }
+
+/* ---------- onglets ---------- */
+var TABS=["a","b","c"], HASH={a:"onde",b:"neutre",c:"resonance"};
+function selectTab(k, focus){
+  TABS.forEach(function(x){
+    var b=$("tab-"+x), on=x===k;
+    b.setAttribute("aria-selected", on?"true":"false"); b.tabIndex=on?0:-1;
+    $("pan-"+x).hidden=!on;
+  });
+  if (focus) $("tab-"+k).focus();
+  try { history.replaceState(null,"","#"+HASH[k]); } catch(e){}
+  if (k==="a") recomputeA(); else if (k==="b") recomputeB(); else recomputeC();
+}
+TABS.forEach(function(x,i){
+  var b=$("tab-"+x);
+  b.addEventListener("click", function(){ selectTab(x,false); });
+  b.addEventListener("keydown", function(e){
+    var j=null;
+    if (e.key==="ArrowRight") j=(i+1)%3; else if (e.key==="ArrowLeft") j=(i+2)%3; else if (e.key==="Home") j=0; else if (e.key==="End") j=2;
+    if (j!==null){ e.preventDefault(); selectTab(TABS[j],true); }
+  });
+});
+
+/* ---------- langue ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.dataset.i18n); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.dataset.lang!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"); $("lang-nl").setAttribute("aria-pressed", lang==="nl");
+  $("tablist").setAttribute("aria-label", t("tabsLbl"));
+  document.title = t("docTitle");
+  if (pA) recomputeA(); if (pB) recomputeB(); if (pC) recomputeC();
+}
+function setLang(l){ lang=l; try{ localStorage.setItem(LANG_KEY, l); }catch(e){} applyLang(); }
+
+/* ---------- init ---------- */
+buildSliders();
+$("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+$("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+document.querySelectorAll("[data-scen-a]").forEach(function(b){ b.addEventListener("click", function(){ applyA(b.dataset.scenA); }); });
+document.querySelectorAll("[data-scen-b]").forEach(function(b){ b.addEventListener("click", function(){ applyB(b.dataset.scenB); }); });
+document.querySelectorAll("[data-scen-c]").forEach(function(b){ b.addEventListener("click", function(){ applyC(b.dataset.scenC); }); });
+RANKS.forEach(function(h){ $("a-h"+h).addEventListener("input", function(){ markA(null); recomputeA(); }); });
+$("a-I1").addEventListener("input", recomputeA); $("a-shape").addEventListener("change", function(){ markA(null); recomputeA(); });
+["b-t3","b-t5","b-Iph","b-IzN"].forEach(function(id){ $(id).addEventListener("input", function(){ markB(null); recomputeB(); }); });
+["b-det","b-red"].forEach(function(id){ $(id).addEventListener("change", function(){ markB(null); recomputeB(); }); });
+["c-scc","c-q","c-n","c-qf"].forEach(function(id){ $(id).addEventListener("input", function(){ markC(null); recomputeC(); }); });
+$("c-self").addEventListener("change", function(){ markC(null); recomputeC(); });
+document.querySelectorAll("#c-ranks input").forEach(function(c){ c.addEventListener("change", function(){ markC(null); recomputeC(); }); });
+$("c-est").addEventListener("click", function(){ var sn=num("c-sn",50,10000,1000), u=num("c-ucc",2,12,6); $("c-scc").value=(sn/(u/100)/1000).toFixed(1); markC(null); recomputeC(); });
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ recomputeA(); recomputeB(); recomputeC(); }); } catch(e){}
+
+var rsT=null; window.addEventListener("resize", function(){ clearTimeout(rsT); rsT=setTimeout(function(){ if(!$("pan-a").hidden) recomputeA(); if(!$("pan-b").hidden) recomputeB(); if(!$("pan-c").hidden) recomputeC(); },150); });
+window.__harm = { computeA:computeA, computeB:computeB, computeC:computeC, amp:amp, applyA:applyA, applyB:applyB, applyC:applyC, selectTab:selectTab,
+  get rA(){ return rA; }, get rB(){ return rB; }, get rC(){ return rC; } };
+
+applyLang();
+applyA("pc"); applyB("fiche"); applyC("fiche");
+var start="a"; try { var hh=(location.hash||"").replace("#",""); for (var k in HASH) if (HASH[k]===hh) start=k; } catch(e){}
+selectTab(start,false);
+})();
+</script>
+</body>
+</html>

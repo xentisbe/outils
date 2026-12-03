@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chute de tension</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5; --warn:#9a5b00; --warn-bg:#fdf0d8;
+  --room:#fbfbfc; --wall:#3c434d; --focus:#f2a900;
+  --cur:#d9480f; --phase:#8a4b16; --cu:#c27a3a; --al:#8d96a1; --amont:#7d8794;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b450; --warn-bg:#3a2c12;
+    --room:#191c20; --wall:#c3c9d1;
+    --cur:#ff7a3d; --phase:#d9965a; --cu:#e0a060; --al:#b8bec6; --amont:#8f99a6;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916; --warn:#f0b450; --warn-bg:#3a2c12;
+  --room:#191c20; --wall:#c3c9d1;
+  --cur:#ff7a3d; --phase:#d9965a; --cu:#e0a060; --al:#b8bec6; --amont:#8f99a6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px;grid-template-columns:330px minmax(0,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 32px}}
+.banner{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:10px;border:2px solid var(--bad);background:var(--bad-bg);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel h3{font-size:.92rem;margin:14px 0 8px;color:var(--muted)}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:38px}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scen{display:grid;gap:8px}
+.scen button{text-align:left}
+.field{margin:0 0 14px}
+.field[hidden]{display:none}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.92rem}
+.field output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;white-space:nowrap}
+.field .hint{color:var(--muted);font-size:.8rem;margin-top:2px}
+.field input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:.92rem;margin:0 0 12px}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
+select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
+.hyp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}
+.hyp label{display:block;font-size:.85rem;font-weight:600}
+.hyp input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:36px}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viz{display:grid;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:1180px){.viz{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.verdict{border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:6px}
+.verdict.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.verdict.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--ink)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+.verdict .tag{font-weight:800;letter-spacing:.02em;font-size:1.05rem}
+.verdict.ok .tag{color:var(--ok)} .verdict.warn .tag{color:var(--warn)} .verdict.bad .tag{color:var(--bad)}
+.big{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.checks li{padding-left:26px;position:relative;font-variant-numeric:tabular-nums}
+.checks li::before{position:absolute;left:0;top:0;font-weight:800}
+.checks li.ok::before{content:"\2713";color:var(--ok)}
+.checks li.bad::before{content:"\2717";color:var(--bad)}
+.checks li.warn::before{content:"!";color:var(--warn);left:6px}
+.checks li.info::before{content:"i";color:var(--accent);left:6px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.ro{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ro .k{font-size:.78rem;color:var(--muted)}
+.ro .v{font-weight:700;font-variant-numeric:tabular-nums}
+.constat{margin-top:12px;display:grid;gap:8px}
+.constat h3{margin:0;font-size:.92rem;color:var(--muted)}
+.cst{border-left:4px solid var(--line);padding:6px 10px;background:var(--bg);border-radius:0 8px 8px 0;font-size:.92rem}
+.cst b{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
+.cst.bad{border-color:var(--bad)} .cst.bad b{color:var(--bad)}
+.cst.warn{border-color:var(--warn)} .cst.warn b{color:var(--warn)}
+.cst.info{border-color:var(--accent)} .cst.info b{color:var(--accent)}
+.note{font-size:.88rem;color:var(--muted)}
+.model p,.model li,.model td,.model th{font-size:.9rem}
+.model code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.model table{border-collapse:collapse;margin:6px 0 10px;max-width:100%}
+.model th,.model td{border:1px solid var(--line);padding:3px 8px;text-align:left}
+.disclaimer{font-weight:700;color:var(--bad)}
+.flow{stroke-dasharray:8 6;animation:dash 0.9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion: reduce){.flow{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">Chute de tension d'un circuit BT</h1>
+    <p class="sub" data-i18n="subtitle">ΔU en volts et en pour cent, comparée à la valeur retenue selon l'origine de l'alimentation et l'usage</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Langue / Taal">
+    <button id="lang-fr" type="button" aria-pressed="true" lang="fr">FR</button>
+    <button id="lang-nl" type="button" aria-pressed="false" lang="nl">NL</button>
+  </div>
+</header>
+
+<main>
+  <p class="banner" role="note" data-i18n="qnote">Outil pédagogique et d'aide au contre-calcul : son résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).</p>
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-scen">
+      <h2 id="h-scen" data-i18n="scenarios">Exemples des fiches</h2>
+      <div class="scen" id="scenList"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-ctrl">
+      <h2 id="h-ctrl" data-i18n="controls">Circuit</h2>
+      <div class="row2">
+        <div class="field">
+          <label for="sys" data-i18n="lSys">Réseau</label>
+          <select id="sys">
+            <option value="mono" data-i18n="sMono">Monophasé</option>
+            <option value="tri" data-i18n="sTri">Triphasé équilibré</option>
+            <option value="dc" data-i18n="sDc">Continu (2 conducteurs)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="U" data-i18n="lU">U de référence (V)</label>
+          <input type="number" id="U" min="12" max="1500" step="1" value="230">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="S" data-i18n="lS">Section S (mm²)</label>
+          <select id="S"></select>
+        </div>
+        <div class="field">
+          <label for="mat" data-i18n="lMat">Matériau</label>
+          <select id="mat">
+            <option value="cu" data-i18n="mCu">Cuivre</option>
+            <option value="al" data-i18n="mAl">Aluminium</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="L"><span data-i18n="lL">Longueur aller L</span><output for="L" id="o-L"></output></label>
+        <input type="range" id="L" min="1" max="500" step="1" value="25">
+        <div class="hint" data-i18n="hL">Longueur du câble, pas l'aller-retour : le facteur 2 ou √3 est dans la formule.</div>
+      </div>
+      <div class="field">
+        <label for="IB" data-i18n="lIB">Courant d'emploi IB (A)</label>
+        <input type="number" id="IB" min="0.1" max="1000" step="0.01" value="16">
+      </div>
+      <div class="field" id="f-cos">
+        <label for="cos"><span>cos φ</span><output for="cos" id="o-cos"></output></label>
+        <input type="range" id="cos" min="0.5" max="1" step="0.01" value="1">
+        <div class="hint" data-i18n="hCos">À défaut d'information : cos φ = 0,8 (sin φ = 0,6).</div>
+      </div>
+      <label class="check"><input type="checkbox" id="reac"><span data-i18n="lReac">Inclure le terme réactif λ × L × sin φ</span></label>
+
+      <h3 data-i18n="hLim">Valeur de comparaison</h3>
+      <div class="field">
+        <label for="orig" data-i18n="lOrig">Origine de l'alimentation</label>
+        <select id="orig">
+          <option value="pub" data-i18n="oPub">Réseau public BT, branchement GRD (domestique ou non domestique)</option>
+          <option value="priv" data-i18n="oPriv">Poste privé HT/BT (non domestique)</option>
+          <option value="pv" data-i18n="oPv">Câbles DC d'un photovoltaïque</option>
+          <option value="note" data-i18n="oNote">Valeur retenue par la note de calcul</option>
+        </select>
+      </div>
+      <div class="field" id="f-use">
+        <label for="use" data-i18n="lUse">Usage du circuit</label>
+        <select id="use">
+          <option value="ecl" data-i18n="uEcl">Éclairage</option>
+          <option value="aut" data-i18n="uAut">Autres usages</option>
+        </select>
+      </div>
+      <div class="field" id="f-limNote">
+        <label for="limNote" data-i18n="lLimNote">Limite de la note (%)</label>
+        <input type="number" id="limNote" min="0.5" max="20" step="0.1" value="5">
+      </div>
+      <div class="field">
+        <label for="amont" data-i18n="lAmont">Chute déjà cumulée en amont, depuis l'origine (%)</label>
+        <input type="number" id="amont" min="0" max="20" step="0.01" value="0">
+        <div class="hint" data-i18n="hAmont">La valeur se compare depuis l'origine de l'installation : additionner les tronçons (transformateur → TGBT → tableau → récepteur).</div>
+      </div>
+      <label class="check"><input type="checkbox" id="dem"><span data-i18n="lDem">Moteur en démarrage direct</span></label>
+    </section>
+
+    <section class="panel">
+      <details id="hypBox">
+        <summary data-i18n="hyp">Hypothèses (modifiables)</summary>
+        <div class="hyp">
+          <div><label for="rhoCu" data-i18n="lRhoCu">ρ cuivre en service (Ω·mm²/m)</label><input type="number" id="rhoCu" min="0.01" max="0.05" step="0.0001" value="0.0225"></div>
+          <div><label for="rhoAl" data-i18n="lRhoAl">ρ aluminium en service (Ω·mm²/m)</label><input type="number" id="rhoAl" min="0.02" max="0.08" step="0.0001" value="0.036"></div>
+          <div><label for="lam" data-i18n="lLam">Réactance linéique λ (mΩ/m)</label><input type="number" id="lam" min="0" max="0.3" step="0.01" value="0.08"></div>
+          <div><label for="kd" data-i18n="lKd">Courant de démarrage (× IB)</label><input type="number" id="kd" min="1" max="10" step="0.5" value="6"></div>
+          <div><label for="limDem" data-i18n="lLimDem">Chute admise au démarrage (%)</label><input type="number" id="limDem" min="5" max="30" step="0.5" value="15"></div>
+          <div><label for="marge" data-i18n="lMarge">Marge faible au-delà de (% de la limite)</label><input type="number" id="marge" min="50" max="100" step="1" value="95"></div>
+        </div>
+        <p class="note" data-i18n="hypNote">ρ = 1,25 × ρ à 20 °C (IEC 60364-5-52, annexe G) : les valeurs 0,017, 0,0178 ou 0,029 ne s'utilisent pas pour la chute de tension. λ = 0,08 mΩ/m : valeur de guide constructeur, à confirmer. Démarrage direct : 6 IB et 15 % à défaut de donnée du fournisseur, même cos φ qu'en service (ordre de grandeur). La « marge faible » est un repère de l'outil (exemple de la fiche I-0040 : 4,8 % pour 5 %).</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res">
+      <h2 id="h-res" data-i18n="result">Résultat</h2>
+      <div id="verdict" class="verdict ok" role="status" aria-live="polite">
+        <div class="tag" id="vTag"></div>
+        <div class="big" id="vBig"></div>
+        <svg id="bar" style="max-width:440px" viewBox="0 0 400 84" role="img" aria-labelledby="barDesc"><desc id="barDesc"></desc></svg>
+        <ul class="checks" id="vChecks"></ul>
+      </div>
+      <div class="readouts" id="readouts"></div>
+      <div class="constat" aria-live="polite">
+        <h3 data-i18n="hConstat">Libellés au format de la fiche</h3>
+        <div id="constats"></div>
+      </div>
+    </section>
+
+    <div class="viz">
+      <section class="panel" aria-labelledby="h-sch">
+        <h2 id="h-sch" data-i18n="schema">Tension le long du circuit</h2>
+        <svg id="schema" viewBox="0 0 660 330" role="img" aria-labelledby="schDesc"><desc id="schDesc"></desc></svg>
+      </section>
+      <section class="panel" aria-labelledby="h-chart">
+        <h2 id="h-chart" data-i18n="chartTitle">Chute de tension en fonction de la longueur</h2>
+        <svg id="chart" viewBox="0 0 560 330" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <p class="note" data-i18n="chartNote">Chute totale depuis l'origine (amont compris) ; Lmax = longueur du circuit qui atteint la valeur retenue.</p>
+      </section>
+    </div>
+
+    <section class="panel model" aria-labelledby="h-model">
+      <h2 id="h-model" data-i18n="model">Méthode et sources</h2>
+      <p class="disclaimer" data-i18n="disclaimer">Outil pédagogique et d'aide au contre-calcul : son résultat n'entre pas dans un rapport sans validation de l'outil. Formules, résistivités et valeurs de comparaison : fiches I-0040, B-0008 et I-0175.</p>
+      <div data-lang="fr">
+        <ul>
+          <li><b>Ce que dit le Livre 1</b> : une chute de tension compatible avec un fonctionnement sûr (5.2.1.2 b), limitée selon les règles de l'art (5.2.5). Il ne fixe pas de pourcentage. Circuits de sécurité : chute avec l'échauffement en incendie (5.5.6.4 b), hors champ de cet outil.</li>
+          <li><b>Formule</b> (IEC 60364-5-52, annexe G) : <code>ΔU = b × IB × (ρ × L / S × cos φ + λ × L × sin φ)</code> ; b = 2 en monophasé (U = 230 V) et en continu (cos φ = 1, U = tension DC), b = √3 en triphasé équilibré (U = 400 V entre phases) ; <code>ΔU % = 100 × ΔU / U</code>. L = longueur aller.</li>
+          <li><b>Terme réactif</b> : négligé par la calculette I-0040 ; sensible à partir de 50 mm², où la formule sans réactance sous-estime (cas 2 : 4,64 % → 5,26 %). λ ≈ 0,08 mΩ/m à défaut de donnée.</li>
+          <li><b>Résistivité en service</b> : ρ = 0,0225 (Cu) et 0,036 (Al) Ω·mm²/m, soit 1,25 × ρ à 20 °C.</li>
+          <li><b>Origine</b> : la chute s'additionne depuis l'origine de l'installation, tronçon par tronçon (I-0175).</li>
+        </ul>
+        <table><tr><th>Alimentation</th><th>Éclairage</th><th>Autres usages</th></tr><tr><td>Réseau public BT (branchement GRD)</td><td>3 %</td><td>5 %</td></tr><tr><td>Poste privé HT/BT</td><td>6 %</td><td>8 %</td></tr><tr><td>Câbles DC d'un photovoltaïque</td><td colspan="2">5 %</td></tr><tr><td>Démarrage direct d'un moteur (6 IB)</td><td colspan="2">15 %</td></tr></table>
+        <p>Valeurs indicatives de l'annexe G, pas des seuils réglementaires : la note fixe et justifie sa limite. Un dépassement des valeurs usuelles est un point d'attention, sauf si l'Icc minimal ou le fonctionnement de l'appareil est compromis ; quand la chute s'accompagne d'un Icc insuffisant, c'est l'Icc qui fonde la non-conformité (B-0008, I-0006).</p>
+        <p><b>Limites</b> : charge concentrée en bout de ligne ; triphasé équilibré ; pas d'harmoniques ni de neutre chargé ; démarrage de moteur en ordre de grandeur ; circuits de sécurité en incendie non traités ; à confirmer par une mesure de tension en charge au point le plus éloigné.</p>
+      </div>
+      <div data-lang="nl" hidden>
+        <ul>
+          <li><b>Wat Boek 1 zegt</b>: een spanningsval die een veilige werking toelaat (5.2.1.2 b), beperkt volgens de regels van goed vakmanschap (5.2.5). Er wordt geen percentage opgelegd. Veiligheidskringen: spanningsval met de opwarming bij brand (5.5.6.4 b), buiten het bereik van dit hulpmiddel.</li>
+          <li><b>Formule</b> (IEC 60364-5-52, bijlage G): <code>ΔU = b × IB × (ρ × L / S × cos φ + λ × L × sin φ)</code>; b = 2 eenfasig (U = 230 V) en bij gelijkstroom (cos φ = 1, U = DC-spanning), b = √3 driefasig evenwichtig (U = 400 V tussen fasen); <code>ΔU % = 100 × ΔU / U</code>. L = enkele lengte.</li>
+          <li><b>Reactieve term</b>: verwaarloosd door de rekentool I-0040; merkbaar vanaf 50 mm², waar de formule zonder reactantie onderschat (geval 2: 4,64 % → 5,26 %). λ ≈ 0,08 mΩ/m bij gebrek aan gegevens.</li>
+          <li><b>Resistiviteit in bedrijf</b>: ρ = 0,0225 (Cu) en 0,036 (Al) Ω·mm²/m, d.w.z. 1,25 × ρ bij 20 °C.</li>
+          <li><b>Oorsprong</b>: de spanningsval telt op vanaf de oorsprong van de installatie, stuk per stuk (I-0175).</li>
+        </ul>
+        <table><tr><th>Voeding</th><th>Verlichting</th><th>Andere toepassingen</th></tr><tr><td>Openbaar LS-net (aansluiting DNB)</td><td>3 %</td><td>5 %</td></tr><tr><td>Eigen HS/LS-cabine</td><td>6 %</td><td>8 %</td></tr><tr><td>DC-kabels van een fotovoltaïsche installatie</td><td colspan="2">5 %</td></tr><tr><td>Directe start van een motor (6 IB)</td><td colspan="2">15 %</td></tr></table>
+        <p>Indicatieve waarden uit bijlage G, geen reglementaire grenzen: de nota legt haar grens vast en verantwoordt ze. Een overschrijding van de gebruikelijke waarden is een aandachtspunt, behalve als de minimale Ik of de werking van het toestel in het gedrang komt; gaat de spanningsval samen met een onvoldoende Ik, dan steunt de niet-conformiteit op de Ik (B-0008, I-0006).</p>
+        <p><b>Beperkingen</b>: belasting geconcentreerd aan het einde van de lijn; driefasig evenwichtig; geen harmonischen of belaste nulgeleider; motorstart als grootteorde; veiligheidskringen bij brand niet behandeld; te bevestigen met een spanningsmeting onder belasting op het verst gelegen punt.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+var I18N = {
+ fr:{
+  title:"Chute de tension d'un circuit BT", subtitle:"ΔU en volts et en pour cent, comparée à la valeur retenue selon l'origine de l'alimentation et l'usage",
+  qnote:"Outil pédagogique et d'aide au contre-calcul : son résultat n'entre pas dans un rapport sans validation de l'outil (Q-6.2.9).",
+  scenarios:"Exemples des fiches",
+  sc_c1:"Cas 1 (I-0040) : prises 2,5 mm², 25 m, 16 A → 7,2 V ; 3,13 %",
+  sc_c2:"Cas 2 (I-0040) : moteur tri 85 A, 350 m, 50 mm² → 18,55 V ; 4,64 %",
+  sc_c2x:"Cas 2 avec réactance → 21,0 V ; 5,26 %",
+  sc_c3:"Cas 3 (I-0040) : départ tri alu 100 A, 80 m, 50 mm² → 8,98 V ; 2,24 %",
+  sc_c4:"Cas 4 (I-0040) : borne 32 A, 40 m, 6 mm² → 9,6 V ; 4,17 %",
+  sc_abri:"Abri de jardin (B-0008) : 50 m de 2,5 mm², 16 A → 14,4 V ; 6,3 %",
+  sc_b74:"Borne 7,4 kW (B-0008) : 45 m de 6 mm², 32 A → 10,8 V ; 4,7 %",
+  sc_b11:"Borne 11 kW en 3N400 (B-0008) : 40 m de 6 mm² → 4,1 V ; 1,0 %",
+  sc_mot:"Moteur 1,5 kW à 200 m en 1,5 mm² (I-0175) → 14,1 V ; 3,5 %",
+  sc_pv:"Chaîne PV (B-0008) : 40 m de 4 mm², 10 A, 400 V DC → 4,5 V ; 1,1 %",
+  controls:"Circuit", lSys:"Réseau", sMono:"Monophasé", sTri:"Triphasé équilibré", sDc:"Continu (2 conducteurs)", lU:"U de référence (V)",
+  lS:"Section S (mm²)", lMat:"Matériau", mCu:"Cuivre", mAl:"Aluminium", lL:"Longueur aller L", hL:"Longueur du câble, pas l'aller-retour : le facteur 2 ou √3 est dans la formule.",
+  lIB:"Courant d'emploi IB (A)", hCos:"À défaut d'information : cos φ = 0,8 (sin φ = 0,6).", lReac:"Inclure le terme réactif λ × L × sin φ",
+  hLim:"Valeur de comparaison", lOrig:"Origine de l'alimentation", oPub:"Réseau public BT, branchement GRD (domestique ou non domestique)", oPriv:"Poste privé HT/BT (non domestique)", oPv:"Câbles DC d'un photovoltaïque", oNote:"Valeur retenue par la note de calcul",
+  lUse:"Usage du circuit", uEcl:"Éclairage", uAut:"Autres usages", lLimNote:"Limite de la note (%)",
+  lAmont:"Chute déjà cumulée en amont, depuis l'origine (%)", hAmont:"La valeur se compare depuis l'origine de l'installation : additionner les tronçons (transformateur → TGBT → tableau → récepteur).",
+  lDem:"Moteur en démarrage direct",
+  hyp:"Hypothèses (modifiables)", lRhoCu:"ρ cuivre en service (Ω·mm²/m)", lRhoAl:"ρ aluminium en service (Ω·mm²/m)", lLam:"Réactance linéique λ (mΩ/m)", lKd:"Courant de démarrage (× IB)", lLimDem:"Chute admise au démarrage (%)", lMarge:"Marge faible au-delà de (% de la limite)",
+  hypNote:"ρ = 1,25 × ρ à 20 °C (IEC 60364-5-52, annexe G) : les valeurs 0,017, 0,0178 ou 0,029 ne s'utilisent pas pour la chute de tension. λ = 0,08 mΩ/m : valeur de guide constructeur, à confirmer. Démarrage direct : 6 IB et 15 % à défaut de donnée du fournisseur, même cos φ qu'en service (ordre de grandeur). La « marge faible » est un repère de l'outil (exemple de la fiche I-0040 : 4,8 % pour 5 %).",
+  result:"Résultat", hConstat:"Libellés au format de la fiche", schema:"Tension le long du circuit", chartTitle:"Chute de tension en fonction de la longueur",
+  chartNote:"Chute totale depuis l'origine (amont compris) ; Lmax = longueur du circuit qui atteint la valeur retenue.",
+  model:"Méthode et sources", disclaimer:"Outil pédagogique et d'aide au contre-calcul : son résultat n'entre pas dans un rapport sans validation de l'outil. Formules, résistivités et valeurs de comparaison : fiches I-0040, B-0008 et I-0175.",
+  vOk:"VERT : chute de tension dans la valeur retenue", vWarn:"ORANGE : dans la valeur retenue, marge faible", vBad:"ROUGE : au-delà de la valeur retenue (point d'attention, règles de l'art)",
+  big:"ΔU = {v} V ; {p} %", bigA:"ΔU = {v} V ; {p} % (total depuis l'origine : {tot} %)",
+  ck1:"Chute totale {tot} % {op} {lim} % ({src})",
+  srcPub:"réseau public BT, {use}", srcPriv:"poste privé HT/BT, {use}", srcPv:"câbles DC photovoltaïques", srcNote:"valeur de la note de calcul", useE:"éclairage", useA:"autres usages",
+  ckReac:"S ≥ 50 mm² sans terme réactif : la formule sous-estime ; avec λ = {lam} mΩ/m : {p} %. La note doit intégrer la réactance (I-0040).",
+  ckReacOn:"Terme réactif inclus : {x} V sur {v} V",
+  ckDem:"Démarrage direct ({kd} IB) : chute ≈ {p} % {op} {lim} %",
+  ckIcc:"Même câble, même résistance : en cas de dépassement, vérifier aussi l'Icc minimal en bout de circuit (I-0006)",
+  ckLmax:"Longueur maximale pour {lim} % : {l}",
+  rDUV:"ΔU du circuit", rDUP:"ΔU du circuit (%)", rTot:"Chute totale depuis l'origine", rUend:"Tension au récepteur", rLim:"Valeur retenue", rLmax:"Longueur maximale", rR:"Résistance d'un conducteur", rPerM:"Chute par mètre",
+  cPA:"Point d'attention", cNT:"Note de calcul ou notes de travail", cRem:"Remarque, si la note ne calcule pas la chute",
+  tOver:"« Circuit : chute de tension calculée d'environ {p} %, supérieure aux valeurs usuelles des règles de l'art (Livre 1, 5.2.5). »",
+  tMarge:"« Chute de tension calculée {p} % pour une limite de {lim} % : marge faible. »",
+  tNT:"« ΔU = {v} V ({p} %), ρ {mat} {rho} Ω·mm²/m, L aller {l} m. »",
+  tRem:"« Note de calcul : chute de tension au récepteur ({l} m) non calculée ; tension mesurée en charge … V. »",
+  origin:"origine", board:"départ", load:"récepteur", amont:"amont",
+  barDesc:"Chute totale {tot} % pour une valeur retenue de {lim} %.",
+  axL:"longueur du circuit (m)", axDU:"chute totale (%)", limit:"limite",
+  schDesc:"Circuit {sys} {s} mm² {mat}, {l} m, {ib} A : {u0} V au départ, {u1} V au récepteur ; ΔU {p} %.",
+  chartDesc:"Chute totale croissante avec la longueur ; limite {lim} % ; point actuel {l} m, {tot} % ; longueur maximale {lmax}."
+ },
+ nl:{
+  title:"Spanningsval van een LS-kring", subtitle:"ΔU in volt en in procent, vergeleken met de gekozen waarde volgens de oorsprong van de voeding en het gebruik",
+  qnote:"Didactisch hulpmiddel en hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).",
+  scenarios:"Voorbeelden uit de fiches",
+  sc_c1:"Geval 1 (I-0040): stopcontacten 2,5 mm², 25 m, 16 A → 7,2 V; 3,13 %",
+  sc_c2:"Geval 2 (I-0040): driefasige motor 85 A, 350 m, 50 mm² → 18,55 V; 4,64 %",
+  sc_c2x:"Geval 2 met reactantie → 21,0 V; 5,26 %",
+  sc_c3:"Geval 3 (I-0040): driefasig vertrek alu 100 A, 80 m, 50 mm² → 8,98 V; 2,24 %",
+  sc_c4:"Geval 4 (I-0040): laadpaal 32 A, 40 m, 6 mm² → 9,6 V; 4,17 %",
+  sc_abri:"Tuinhuis (B-0008): 50 m van 2,5 mm², 16 A → 14,4 V; 6,3 %",
+  sc_b74:"Laadpaal 7,4 kW (B-0008): 45 m van 6 mm², 32 A → 10,8 V; 4,7 %",
+  sc_b11:"Laadpaal 11 kW in 3N400 (B-0008): 40 m van 6 mm² → 4,1 V; 1,0 %",
+  sc_mot:"Motor 1,5 kW op 200 m in 1,5 mm² (I-0175) → 14,1 V; 3,5 %",
+  sc_pv:"PV-streng (B-0008): 40 m van 4 mm², 10 A, 400 V DC → 4,5 V; 1,1 %",
+  controls:"Kring", lSys:"Net", sMono:"Eenfasig", sTri:"Driefasig evenwichtig", sDc:"Gelijkstroom (2 geleiders)", lU:"Referentiespanning U (V)",
+  lS:"Sectie S (mm²)", lMat:"Materiaal", mCu:"Koper", mAl:"Aluminium", lL:"Enkele lengte L", hL:"Lengte van de kabel, niet heen en terug: de factor 2 of √3 zit in de formule.",
+  lIB:"Bedrijfsstroom IB (A)", hCos:"Bij gebrek aan informatie: cos φ = 0,8 (sin φ = 0,6).", lReac:"Reactieve term λ × L × sin φ meerekenen",
+  hLim:"Vergelijkingswaarde", lOrig:"Oorsprong van de voeding", oPub:"Openbaar LS-net, aansluiting DNB (huishoudelijk of niet-huishoudelijk)", oPriv:"Eigen HS/LS-cabine (niet-huishoudelijk)", oPv:"DC-kabels van een fotovoltaïsche installatie", oNote:"Waarde gekozen in de berekeningsnota",
+  lUse:"Gebruik van de kring", uEcl:"Verlichting", uAut:"Andere toepassingen", lLimNote:"Grens van de nota (%)",
+  lAmont:"Spanningsval al opgebouwd stroomopwaarts, vanaf de oorsprong (%)", hAmont:"De waarde wordt vergeleken vanaf de oorsprong van de installatie: de stukken optellen (transformator → hoofdbord → bord → verbruiker).",
+  lDem:"Motor met directe start",
+  hyp:"Aannames (aanpasbaar)", lRhoCu:"ρ koper in bedrijf (Ω·mm²/m)", lRhoAl:"ρ aluminium in bedrijf (Ω·mm²/m)", lLam:"Lineaire reactantie λ (mΩ/m)", lKd:"Aanloopstroom (× IB)", lLimDem:"Toegelaten val bij de start (%)", lMarge:"Kleine marge boven (% van de grens)",
+  hypNote:"ρ = 1,25 × ρ bij 20 °C (IEC 60364-5-52, bijlage G): de waarden 0,017, 0,0178 of 0,029 worden niet gebruikt voor de spanningsval. λ = 0,08 mΩ/m: waarde uit een constructeursgids, te bevestigen. Directe start: 6 IB en 15 % bij gebrek aan gegevens van de leverancier, zelfde cos φ als in bedrijf (grootteorde). De « kleine marge » is een richtwaarde van het hulpmiddel (voorbeeld uit fiche I-0040: 4,8 % voor 5 %).",
+  result:"Resultaat", hConstat:"Formuleringen volgens de fiche", schema:"Spanning langs de kring", chartTitle:"Spanningsval in functie van de lengte",
+  chartNote:"Totale spanningsval vanaf de oorsprong (stroomopwaarts inbegrepen); Lmax = lengte van de kring die de gekozen waarde bereikt.",
+  model:"Methode en bronnen", disclaimer:"Didactisch hulpmiddel en hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel. Formules, resistiviteiten en vergelijkingswaarden: fiches I-0040, B-0008 en I-0175.",
+  vOk:"GROEN: spanningsval binnen de gekozen waarde", vWarn:"ORANJE: binnen de gekozen waarde, kleine marge", vBad:"ROOD: boven de gekozen waarde (aandachtspunt, regels van goed vakmanschap)",
+  big:"ΔU = {v} V; {p} %", bigA:"ΔU = {v} V; {p} % (totaal vanaf de oorsprong: {tot} %)",
+  ck1:"Totale spanningsval {tot} % {op} {lim} % ({src})",
+  srcPub:"openbaar LS-net, {use}", srcPriv:"eigen HS/LS-cabine, {use}", srcPv:"DC-kabels fotovoltaïsch", srcNote:"waarde van de berekeningsnota", useE:"verlichting", useA:"andere toepassingen",
+  ckReac:"S ≥ 50 mm² zonder reactieve term: de formule onderschat; met λ = {lam} mΩ/m: {p} %. De nota moet de reactantie meerekenen (I-0040).",
+  ckReacOn:"Reactieve term inbegrepen: {x} V op {v} V",
+  ckDem:"Directe start ({kd} IB): spanningsval ≈ {p} % {op} {lim} %",
+  ckIcc:"Zelfde kabel, zelfde weerstand: bij overschrijding ook de minimale Ik aan het einde van de kring controleren (I-0006)",
+  ckLmax:"Maximale lengte voor {lim} %: {l}",
+  rDUV:"ΔU van de kring", rDUP:"ΔU van de kring (%)", rTot:"Totale val vanaf de oorsprong", rUend:"Spanning aan de verbruiker", rLim:"Gekozen waarde", rLmax:"Maximale lengte", rR:"Weerstand van één geleider", rPerM:"Val per meter",
+  cPA:"Aandachtspunt", cNT:"Berekeningsnota of werknota's", cRem:"Opmerking, als de nota de spanningsval niet berekent",
+  tOver:"« Kring: berekende spanningsval van ongeveer {p} %, hoger dan de gebruikelijke waarden van de regels van goed vakmanschap (Boek 1, 5.2.5). »",
+  tMarge:"« Berekende spanningsval {p} % voor een grens van {lim} %: kleine marge. »",
+  tNT:"« ΔU = {v} V ({p} %), ρ {mat} {rho} Ω·mm²/m, enkele lengte {l} m. »",
+  tRem:"« Berekeningsnota: spanningsval aan de verbruiker ({l} m) niet berekend; gemeten spanning onder belasting … V. »",
+  origin:"oorsprong", board:"vertrek", load:"verbruiker", amont:"stroomop",
+  barDesc:"Totale spanningsval {tot} % voor een gekozen waarde van {lim} %.",
+  axL:"lengte van de kring (m)", axDU:"totale spanningsval (%)", limit:"grens",
+  schDesc:"Kring {sys} {s} mm² {mat}, {l} m, {ib} A: {u0} V aan het vertrek, {u1} V aan de verbruiker; ΔU {p} %.",
+  chartDesc:"Totale spanningsval stijgend met de lengte; grens {lim} %; huidig punt {l} m, {tot} %; maximale lengte {lmax}."
+ }
+};
+var LANG_KEY="seco-elec-lang", lang="fr";
+try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+try { var st = localStorage.getItem(LANG_KEY); if (st==="nl"||st==="fr") lang = st; } catch(e){}
+try { var qs = new URLSearchParams(location.search).get("lang"); if (qs==="nl"||qs==="fr") lang = qs; } catch(e){}
+function t(k, vars){ var s = (I18N[lang][k]!==undefined)?I18N[lang][k]:k; if(vars){ for(var p in vars) s = s.split("{"+p+"}").join(vars[p]); } return s; }
+function fmt(x, n){ return Number(x).toLocaleString(lang==="nl"?"nl-BE":"fr-BE",{minimumFractionDigits:n,maximumFractionDigits:n}); }
+function fS(s){ return fmt(s, s<10&&s%1?1:0); }
+function fV(v){ return fmt(v, 2); }
+
+var SECTIONS=[1,1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300];
+var SQ3=Math.sqrt(3);
+var LIMITS={pub:{ecl:3,aut:5}, priv:{ecl:6,aut:8}, pv:5};
+
+/* ---------- calcul ---------- */
+function perMetre(p, withReac){
+  var rho = p.mat==="al"?p.rhoAl:p.rhoCu, lam = p.lam/1000;
+  var cos = p.sys==="dc"?1:p.cos, sin = Math.sqrt(Math.max(0,1-cos*cos));
+  var b = p.sys==="tri"?SQ3:2;
+  var res = b*p.IB*rho*cos/p.S, rea = b*p.IB*lam*sin;
+  return {r:res, x:rea, tot: res + (withReac?rea:0)};
+}
+function limitOf(p){
+  if (p.orig==="note") return p.limNote;
+  if (p.orig==="pv") return LIMITS.pv;
+  return LIMITS[p.orig][p.use];
+}
+function compute(p){
+  var pm = perMetre(p, p.reac);
+  var dU = pm.tot*p.L, dUp = 100*dU/p.U, tot = p.amont + dUp;
+  var lim = limitOf(p);
+  var Lmax = pm.tot>0 ? Math.max(0,(lim-p.amont))*p.U/100/pm.tot : Infinity;
+  var withX = perMetre(p, true), dUpX = 100*withX.tot*p.L/p.U;
+  var status = tot>lim+1e-9 ? "bad" : (tot >= lim*p.marge/100 ? "warn" : "ok");
+  var demP = p.amont + p.kd*dUp;
+  var rho = p.mat==="al"?p.rhoAl:p.rhoCu;
+  return {dU:dU, dUp:dUp, tot:tot, lim:lim, Lmax:Lmax, status:status, pm:pm, dUpX:dUpX, xV:pm.x*p.L, demP:demP, R:rho*p.L/p.S, Uend:p.U*(1-tot/100), U0:p.U*(1-p.amont/100)};
+}
+
+/* ---------- état ---------- */
+var $ = function(id){ return document.getElementById(id); };
+$("S").innerHTML = SECTIONS.map(function(v){ return '<option value="'+v+'">'+String(v).replace(".", ",")+'</option>'; }).join("");
+var ids = ["sys","U","S","mat","L","IB","cos","reac","orig","use","limNote","amont","dem","rhoCu","rhoAl","lam","kd","limDem","marge"];
+var BASE = {mat:"cu", reac:false, orig:"pub", use:"aut", limNote:5, amont:0, dem:false, rhoCu:0.0225, rhoAl:0.036, lam:0.08, kd:6, limDem:15, marge:95};
+function sc(o){ var r={}; for (var k in BASE) r[k]=BASE[k]; for (var j in o) r[j]=o[j]; return r; }
+var SCEN = {
+  c1:   sc({sys:"mono", U:230, S:"2.5", L:25, IB:16, cos:1}),
+  c2:   sc({sys:"tri", U:400, S:"50", L:350, IB:85, cos:0.8}),
+  c2x:  sc({sys:"tri", U:400, S:"50", L:350, IB:85, cos:0.8, reac:true}),
+  c3:   sc({sys:"tri", U:400, S:"50", mat:"al", L:80, IB:100, cos:0.9}),
+  c4:   sc({sys:"mono", U:230, S:"6", L:40, IB:32, cos:1}),
+  abri: sc({sys:"mono", U:230, S:"2.5", L:50, IB:16, cos:1}),
+  b74:  sc({sys:"mono", U:230, S:"6", L:45, IB:32, cos:1}),
+  b11:  sc({sys:"tri", U:400, S:"6", L:40, IB:15.9, cos:1}),
+  mot:  sc({sys:"tri", U:400, S:"1.5", L:200, IB:3.38, cos:0.8, orig:"note", limNote:5}),
+  pv:   sc({sys:"dc", U:400, S:"4", L:40, IB:10, cos:1, orig:"pv"})
+};
+var SCEN_ORDER=["c1","c2","c2x","c3","c4","abri","b74","b11","mot","pv"];
+$("scenList").innerHTML = SCEN_ORDER.map(function(k){ return '<button type="button" data-scen="'+k+'" data-i18n="sc_'+k+'"></button>'; }).join("");
+
+var params=null, res=null;
+function num(id, lo, hi){ var v=parseFloat($(id).value); if(!isFinite(v)) v=lo; return Math.min(hi, Math.max(lo, v)); }
+function readParams(){
+  return {sys:$("sys").value, U:num("U",12,1500), S:parseFloat($("S").value), mat:$("mat").value, L:num("L",1,500), IB:num("IB",0.1,1000), cos:num("cos",0.5,1),
+    reac:$("reac").checked, orig:$("orig").value, use:$("use").value, limNote:num("limNote",0.5,20), amont:num("amont",0,20), dem:$("dem").checked,
+    rhoCu:num("rhoCu",0.01,0.05), rhoAl:num("rhoAl",0.02,0.08), lam:num("lam",0,0.3), kd:num("kd",1,10), limDem:num("limDem",5,30), marge:num("marge",50,100)};
+}
+function recompute(){
+  params = readParams(); res = compute(params);
+  $("o-L").textContent = fmt(params.L,0)+" m";
+  $("o-cos").textContent = fmt(params.cos,2);
+  $("f-cos").hidden = params.sys==="dc";
+  $("f-use").hidden = params.orig==="pv"||params.orig==="note";
+  $("f-limNote").hidden = params.orig!=="note";
+  renderVerdict(); drawBar(); drawSchema(); drawChart();
+}
+function markScenario(key){ document.querySelectorAll("[data-scen]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scen===key?"true":"false"); }); }
+function setVal(id, v){ var e=$(id); if (e.type==="checkbox") e.checked=!!v; else e.value=v; }
+function applyScenario(key){ var s=SCEN[key]; for (var k in s) setVal(k, s[k]); markScenario(key); recompute(); }
+function srcTxt(){
+  var u = t(params.use==="ecl"?"useE":"useA");
+  return params.orig==="pub"?t("srcPub",{use:u}):(params.orig==="priv"?t("srcPriv",{use:u}):(params.orig==="pv"?t("srcPv"):t("srcNote")));
+}
+function lmaxTxt(){ return isFinite(res.Lmax) ? fmt(res.Lmax,0)+" m" : "∞"; }
+function renderVerdict(){
+  $("verdict").className = "verdict "+res.status;
+  $("vTag").textContent = t(res.status==="ok"?"vOk":(res.status==="warn"?"vWarn":"vBad"));
+  $("vBig").textContent = params.amont>0 ? t("bigA",{v:fV(res.dU), p:fmt(res.dUp,2), tot:fmt(res.tot,2)}) : t("big",{v:fV(res.dU), p:fmt(res.dUp,2)});
+  var c=[], limS = fmt(res.lim,1);
+  c.push({cls:res.status==="bad"?"bad":"ok", txt:t("ck1",{tot:fmt(res.tot,2), op:res.status==="bad"?">":"≤", lim:limS, src:srcTxt()})});
+  c.push({cls:"info", txt:t("ckLmax",{lim:limS, l:lmaxTxt()})});
+  if (params.reac && res.xV>0) c.push({cls:"info", txt:t("ckReacOn",{x:fV(res.xV), v:fV(res.dU)})});
+  if (!params.reac && params.S>=50 && params.sys!=="dc" && params.cos<1) c.push({cls:"warn", txt:t("ckReac",{lam:fmt(params.lam,2), p:fmt(params.amont+res.dUpX,2)})});
+  if (params.dem && params.sys!=="dc"){ var okD = res.demP<=params.limDem; c.push({cls:okD?"ok":"bad", txt:t("ckDem",{kd:fmt(params.kd,1), p:fmt(res.demP,1), op:okD?"≤":">", lim:fmt(params.limDem,0)})}); }
+  if (res.status!=="ok") c.push({cls:"info", txt:t("ckIcc")});
+  $("vChecks").innerHTML = c.map(function(x){ return '<li class="'+x.cls+'">'+x.txt+'</li>'; }).join("");
+  var ro=[
+    [t("rDUV"), fV(res.dU)+" V"], [t("rDUP"), fmt(res.dUp,2)+" %"], [t("rTot"), fmt(res.tot,2)+" %"], [t("rLim"), limS+" %"],
+    [t("rUend"), fmt(res.Uend,1)+" V"], [t("rLmax"), lmaxTxt()], [t("rR"), fmt(res.R*1000, res.R<1?1:0)+" mΩ"], [t("rPerM"), fmt(1000*res.pm.tot,1)+" mV/m"]
+  ];
+  $("readouts").innerHTML = ro.map(function(x){ return '<div class="ro"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'; }).join("");
+  var rho = params.mat==="al"?params.rhoAl:params.rhoCu, out=[];
+  if (res.status==="bad") out.push(["warn", t("cPA"), t("tOver",{p:fmt(res.tot,1)})]);
+  else if (res.status==="warn") out.push(["warn", t("cPA"), t("tMarge",{p:fmt(res.tot,1), lim:limS})]);
+  out.push(["info", t("cNT"), t("tNT",{v:fV(res.dU), p:fmt(res.dUp,2), mat:params.mat==="al"?"Al":"Cu", rho:fmt(rho,4), l:fmt(params.L,0)})]);
+  out.push(["info", t("cRem"), t("tRem",{l:fmt(params.L,0)})]);
+  $("constats").innerHTML = out.map(function(x){ return '<div class="cst '+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</div>'; }).join("");
+}
+
+/* ---------- SVG ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ var e=document.createElementNS(NS,tag); for(var a in attrs) e.setAttribute(a, attrs[a]); if(text!==undefined) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function clearSvg(svg){ Array.prototype.slice.call(svg.childNodes).forEach(function(n){ if(n.nodeName.toLowerCase()!=="desc") svg.removeChild(n); }); }
+function colors(){ var cs=getComputedStyle(document.documentElement); return function(n){ return cs.getPropertyValue(n).trim(); }; }
+function stCol(C){ return res.status==="ok"?C("--ok"):(res.status==="warn"?C("--warn"):C("--bad")); }
+
+function drawBar(){
+  var svg=$("bar"), C=colors(); clearSvg(svg);
+  var X0=10, X1=390, Y=24, H=24, mx=Math.max(res.lim*1.5, res.tot*1.1, 1);
+  function sx(v){ return X0+(Math.min(v,mx)/mx)*(X1-X0); }
+  el("rect",{x:X0,y:Y,width:X1-X0,height:H,rx:6,fill:C("--panel"),stroke:C("--line")},svg);
+  if (params.amont>0) el("rect",{x:X0,y:Y,width:sx(params.amont)-X0,height:H,rx:4,fill:C("--amont")},svg);
+  el("rect",{x:sx(params.amont),y:Y,width:Math.max(0,sx(res.tot)-sx(params.amont)),height:H,rx:4,fill:stCol(C)},svg);
+  el("line",{x1:sx(res.lim),y1:Y-10,x2:sx(res.lim),y2:Y+H+10,stroke:C("--ink"),"stroke-width":3},svg);
+  el("text",{x:sx(res.lim),y:Y+H+28,"text-anchor":"middle","font-size":15,"font-weight":700,fill:C("--ink")},svg,t("limit")+" "+fmt(res.lim,1)+" %");
+  var m=res.lim*params.marge/100;
+  el("line",{x1:sx(m),y1:Y-4,x2:sx(m),y2:Y+H+4,stroke:C("--warn"),"stroke-width":2,"stroke-dasharray":"4 3"},svg);
+  var lx = sx(res.tot), anchor = lx>X1-60?"end":(lx<X0+60?"start":"middle");
+  el("text",{x:lx,y:Y-6,"text-anchor":anchor,"font-size":15,"font-weight":800,fill:C("--ink")},svg,fmt(res.tot,2)+" %");
+  el("text",{x:X0,y:Y+H+28,"font-size":14,fill:C("--muted")},svg,"0");
+  $("barDesc").textContent = t("barDesc",{tot:fmt(res.tot,2), lim:fmt(res.lim,1)});
+}
+
+function sysLabel(){ return params.sys==="mono"?t("sMono"):(params.sys==="tri"?t("sTri"):t("sDc")); }
+function drawSchema(){
+  var svg=$("schema"), C=colors(); clearSvg(svg);
+  var Y=80, xo=40, xb=200, xl=600;
+  // origine
+  el("rect",{x:xo-26,y:Y-26,width:52,height:52,rx:6,fill:C("--panel"),stroke:C("--wall"),"stroke-width":3},svg);
+  var sym = params.orig==="priv"?"HT/BT":(params.orig==="pv"?"PV":(params.orig==="note"?"…":"GRD"));
+  el("text",{x:xo,y:Y+5,"text-anchor":"middle","font-size":16,"font-weight":700,fill:C("--ink")},svg,sym);
+  el("text",{x:xo,y:Y-34,"text-anchor":"middle","font-size":16,fill:C("--muted")},svg,t("origin"));
+  // amont
+  el("line",{x1:xo+26,y1:Y,x2:xb,y2:Y,stroke:C("--amont"),"stroke-width":4,"stroke-dasharray":params.amont>0?"none":"6 5"},svg);
+  el("text",{x:(xo+26+xb)/2,y:Y-10,"text-anchor":"middle","font-size":16,fill:C("--muted")},svg,t("amont")+" "+fmt(params.amont,2)+" %");
+  // départ
+  el("rect",{x:xb,y:Y-24,width:40,height:48,rx:5,fill:C("--room"),stroke:C("--wall"),"stroke-width":3},svg);
+  el("text",{x:xb+20,y:Y-32,"text-anchor":"middle","font-size":16,fill:C("--muted")},svg,t("board"));
+  // câble
+  var cw = 4+Math.sqrt(params.S)*1.2, matCol=params.mat==="al"?C("--al"):C("--cu");
+  el("line",{x1:xb+40,y1:Y,x2:xl-30,y2:Y,stroke:matCol,"stroke-width":cw,"stroke-linecap":"round","stroke-opacity":"0.6"},svg);
+  var nA = Math.max(1, Math.min(4, Math.round(params.IB/25)+1));
+  for (var i=0;i<nA;i++){ var x0=xb+60+i*(300/nA); el("line",{x1:x0,y1:Y,x2:x0+50,y2:Y,stroke:C("--cur"),"stroke-width":3,"class":"flow"},svg); el("polygon",{points:[x0+60,Y, x0+48,Y-6, x0+48,Y+6].join(" "),fill:C("--cur")},svg); }
+  el("text",{x:(xb+xl)/2,y:Y-cw/2-10,"text-anchor":"middle","font-size":17,"font-weight":700,fill:C("--ink")},svg,"L = "+fmt(params.L,0)+" m · "+fS(params.S)+" mm² "+(params.mat==="al"?"Al":"Cu"));
+  el("text",{x:(xb+xl)/2,y:Y+cw/2+20,"text-anchor":"middle","font-size":16,fill:C("--muted")},svg,"IB = "+fmt(params.IB, params.IB<10?2:1)+" A"+(params.sys!=="dc"?" · cos φ "+fmt(params.cos,2):""));
+  // récepteur
+  el("rect",{x:xl-30,y:Y-26,width:60,height:52,rx:6,fill:C("--panel"),stroke:stCol(C),"stroke-width":3},svg);
+  el("text",{x:xl,y:Y+5,"text-anchor":"middle","font-size":16,"font-weight":700,fill:C("--ink")},svg,params.dem?"M":(params.use==="ecl"&&params.orig!=="pv"&&params.orig!=="note"?"⊗":(params.sys==="dc"?"=":"~")));
+  el("text",{x:xl,y:Y-34,"text-anchor":"middle","font-size":16,fill:C("--muted")},svg,t("load"));
+  // profil de tension
+  var P0=180, P1=300, Umin = params.U*(1-Math.max(res.lim*1.4, res.tot*1.15)/100);
+  function py(u){ return P1-((u-Umin)/(params.U-Umin))*(P1-P0); }
+  el("line",{x1:xo,y1:P1,x2:xl+30,y2:P1,stroke:C("--line")},svg);
+  var uLim = params.U*(1-res.lim/100);
+  el("rect",{x:xo,y:py(uLim),width:xl+30-xo,height:P1-py(uLim),fill:C("--bad-bg")},svg);
+  el("line",{x1:xo,y1:py(uLim),x2:xl+30,y2:py(uLim),stroke:C("--bad"),"stroke-width":2,"stroke-dasharray":"6 4"},svg);
+  el("text",{x:xo+4,y:py(uLim)+20,"text-anchor":"start","font-size":16,"font-weight":700,fill:C("--bad")},svg,fmt(uLim,1)+" V ("+t("limit")+")");
+  el("line",{x1:xo,y1:py(params.U),x2:xl+30,y2:py(params.U),stroke:C("--line"),"stroke-dasharray":"2 4"},svg);
+  el("polyline",{points:[xo,py(params.U), xb+20,py(res.U0), xl,py(res.Uend)].join(" "),fill:"none",stroke:C("--accent"),"stroke-width":3},svg);
+  [[xo,params.U],[xb+20,res.U0],[xl,res.Uend]].forEach(function(q,i){
+    el("circle",{cx:q[0],cy:py(q[1]),r:5,fill:C("--accent")},svg);
+    el("text",{x:q[0]+(i===2?-8:8),y:py(q[1])-8,"text-anchor":i===2?"end":"start","font-size":17,"font-weight":700,fill:C("--ink")},svg,fmt(q[1],1)+" V");
+  });
+  $("schDesc").textContent = t("schDesc",{sys:sysLabel(), s:fS(params.S), mat:params.mat==="al"?"Al":"Cu", l:fmt(params.L,0), ib:fmt(params.IB,2), u0:fmt(res.U0,1), u1:fmt(res.Uend,1), p:fmt(res.dUp,2)});
+}
+
+function niceCeil(x){ var s=[20,40,50,60,80,100,150,200,250,300,400,500,600,800,1000]; for (var i=0;i<s.length;i++) if (s[i]>=x) return s[i]; return Math.ceil(x/500)*500; }
+var CH={x0:58,x1:545,y0:24,y1:276};
+function drawChart(){
+  var svg=$("chart"), C=colors(); clearSvg(svg);
+  var xMax = Math.min(1000, niceCeil(Math.max(20, params.L*1.3, isFinite(res.Lmax)?res.Lmax*1.2:0)));
+  var yMax = Math.max(res.lim*1.6, Math.min(res.tot*1.15, res.lim*4), params.amont+1);
+  var st = yMax<=5?0.5:(yMax<=10?1:(yMax<=20?2:5)); yMax = Math.ceil(yMax/st)*st;
+  function cx(l){ return CH.x0+(Math.min(l,xMax)/xMax)*(CH.x1-CH.x0); }
+  function cy(u){ return CH.y1-(Math.min(u,yMax)/yMax)*(CH.y1-CH.y0); }
+  el("rect",{x:CH.x0,y:CH.y0,width:CH.x1-CH.x0,height:cy(res.lim)-CH.y0,fill:C("--bad-bg")},svg);
+  el("rect",{x:CH.x0,y:cy(res.lim),width:CH.x1-CH.x0,height:CH.y1-cy(res.lim),fill:C("--ok-bg")},svg);
+  var stL = xMax<=60?10:(xMax<=200?20:(xMax<=500?50:100));
+  for (var l=0;l<=xMax;l+=stL){ el("line",{x1:cx(l),y1:CH.y0,x2:cx(l),y2:CH.y1,stroke:C("--line")},svg); el("text",{x:cx(l),y:CH.y1+16,"text-anchor":"middle","font-size":16,fill:C("--muted")},svg,String(l)); }
+  for (var u=0;u<=yMax+1e-9;u+=st){ el("line",{x1:CH.x0,y1:cy(u),x2:CH.x1,y2:cy(u),stroke:C("--line")},svg); el("text",{x:CH.x0-6,y:cy(u)+4,"text-anchor":"end","font-size":16,fill:C("--muted")},svg,fmt(u, st<1?1:0)); }
+  el("text",{x:(CH.x0+CH.x1)/2,y:CH.y1+36,"text-anchor":"middle","font-size":17,fill:C("--muted")},svg,t("axL"));
+  el("text",{x:14,y:(CH.y0+CH.y1)/2,"text-anchor":"middle","font-size":17,fill:C("--muted"),transform:"rotate(-90 14 "+((CH.y0+CH.y1)/2)+")"},svg,t("axDU"));
+  el("line",{x1:CH.x0,y1:cy(res.lim),x2:CH.x1,y2:cy(res.lim),stroke:C("--bad"),"stroke-width":2},svg);
+  el("text",{x:CH.x0+6,y:cy(res.lim)-6,"text-anchor":"start","font-size":16,"font-weight":700,fill:C("--bad")},svg,t("limit")+" "+fmt(res.lim,1)+" %");
+  var slope = 100*res.pm.tot/params.U, lEnd = slope>0 ? Math.min(xMax, (yMax-params.amont)/slope) : xMax;
+  el("line",{x1:cx(0),y1:cy(params.amont),x2:cx(lEnd),y2:cy(params.amont+lEnd*slope),stroke:C("--cur"),"stroke-width":3},svg);
+  if (isFinite(res.Lmax) && res.Lmax<=xMax){
+    el("line",{x1:cx(res.Lmax),y1:CH.y0,x2:cx(res.Lmax),y2:CH.y1,stroke:C("--ink"),"stroke-width":2,"stroke-dasharray":"3 4"},svg);
+    var nr = cx(res.Lmax)>CH.x1-110;
+    el("text",{x:nr?cx(res.Lmax)-4:cx(res.Lmax)+4,y:CH.y1-8,"text-anchor":nr?"end":"start","font-size":16,"font-weight":700,fill:C("--ink")},svg,"Lmax "+fmt(res.Lmax,0)+" m");
+  }
+  var col = stCol(C);
+  el("circle",{cx:cx(params.L),cy:cy(res.tot),r:7,fill:col,stroke:C("--panel"),"stroke-width":2},svg);
+  var right = cx(params.L)>CH.x1-100;
+  el("text",{x:cx(params.L)+(right?-10:10),y:Math.max(CH.y0+16,cy(res.tot)-10),"text-anchor":right?"end":"start","font-size":17,"font-weight":700,fill:col},svg,fmt(res.tot,2)+" %"+(res.tot>yMax?" ↑":""));
+  $("chartDesc").textContent = t("chartDesc",{lim:fmt(res.lim,1), l:fmt(params.L,0), tot:fmt(res.tot,2), lmax:lmaxTxt()});
+}
+
+/* ---------- langue ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(e){ e.textContent=t(e.dataset.i18n); });
+  document.querySelectorAll("[data-lang]").forEach(function(e){ e.hidden = e.dataset.lang!==lang; });
+  $("lang-fr").setAttribute("aria-pressed", lang==="fr"); $("lang-nl").setAttribute("aria-pressed", lang==="nl");
+  document.title = lang==="nl" ? "Spanningsval" : "Chute de tension";
+  if (params) recompute();
+}
+function setLang(l){ lang=l; try{ localStorage.setItem(LANG_KEY, l); }catch(e){} applyLang(); }
+
+$("lang-fr").addEventListener("click", function(){ setLang("fr"); });
+$("lang-nl").addEventListener("click", function(){ setLang("nl"); });
+document.querySelectorAll("[data-scen]").forEach(function(b){ b.addEventListener("click", function(){ applyScenario(b.dataset.scen); }); });
+ids.forEach(function(id){ var e=$(id); e.addEventListener((e.tagName==="SELECT"||e.type==="checkbox")?"change":"input", function(){
+  if (id==="sys"){ if (e.value==="mono") $("U").value=230; else if (e.value==="tri") $("U").value=400; }
+  markScenario(null); recompute(); }); });
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recompute); } catch(e){}
+
+window.__elec = { compute:compute, scenarios:SCEN, applyScenario:applyScenario, get res(){ return res; }, get params(){ return params; } };
+
+applyLang();
+applyScenario("c1");
+})();
+</script>
+</body>
+</html>
