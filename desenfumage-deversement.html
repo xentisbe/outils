@@ -167,7 +167,7 @@ main[hidden],[data-showe][hidden]{display:none}
         <div class="hint" data-i18n="hs">Pris au moins égal à w (les écrans encadrent l'ouverture).</div>
       </div>
       <div class="field">
-        <label for="zb"><span data-i18n="lzb">Hauteur de montée visée z_b</span><output for="zb" id="o-zb"></output></label>
+        <label for="zb"><span data-i18n="lzb">Hauteur de montée visée X</span><output for="zb" id="o-zb"></output></label>
         <input type="range" id="zb" min="1" max="25" step="0.5" value="6">
         <div class="hint" data-i18n="hzb">Du bord de déversement à la base de la couche de fumée visée dans l'atrium.</div>
       </div>
@@ -251,13 +251,13 @@ main[hidden],[data-showe][hidden]{display:none}
         <ul>
           <li><b>Critère</b> : un calcul empirique suppose que le régime établi dure ; le verdict porte sur la hauteur à laquelle la couche se stabilise dans l'atrium, comparée à la hauteur visée. Il n'y a pas de temps dans ce modèle.</li>
           <li><b>Feu</b> : Q<sub>c</sub> = χ·Q (kW), χ = part du flux convectif qui sort du local : 50 % sans sprinkleurs et 25 % avec sprinkleurs selon le CEN/TR 12101-5, 6.3.2.3 et 6.3.2.4 (pertes dans le local, 6.3.1), ou valeur du tableau 3 (6.3.2.2). Régime établi.</li>
-          <li><b>Panache déversé (balcon) — formule de Law (1986), reprise dans NFPA 92, § 5.5.2 (panaches déversés de balcon)</b> : <code>Ṁ = C·(Qc·W²)^(1/3)·(z_b + d_b)</code> (kg/s), avec <code>d_b = 0,25·H</code> (hauteur virtuelle liée au trajet sous le balcon), H = hauteur du bord de déversement au-dessus du foyer (m), z_b = hauteur de montée au-dessus du bord (m), W = largeur du panache au bord (m).</li>
+          <li><b>Panache déversé (balcon) — formule de Law (1986), reprise dans NFPA 92, § 5.5.2 (panaches déversés de balcon)</b> : <code>Ṁ = C·(Qc·W²)^(1/3)·(X + 0,25·H)</code> (kg/s), le terme 0,25·H étant une hauteur virtuelle liée au trajet sous le balcon, H = hauteur du bord de déversement au-dessus du foyer (m), X = hauteur de montée au-dessus du bord (m), notation du CEN/TR 12101-5 (z_b dans NFPA 92), W = largeur du panache au bord (m).</li>
           <li><b>Coefficient C</b> : 0,36 pour un panache libre qui entraîne de l'air sur ses deux faces (valeur de Law / NFPA 92) ; environ 0,18 pour un panache adossé à une paroi qui n'entraîne que d'un côté (approximation : moitié de l'entraînement, à justifier au cas par cas). Les deux formes sont définies au CEN/TR 12101-5, 6.5.1 (figures 3a et 3b) ; pour le calcul, le TR renvoie au BRE BR 368 (annexe E.1), dont la méthode du mode NBN utilise α = 0,16 (libre) et 0,077 (adossé), soit un rapport d'environ 0,48, cohérent avec la moitié retenue ici.</li>
           <li><b>Largeur W</b> : avec écrans de canalisation, W = écartement des écrans (au moins w) ; sans écrans, la fumée s'étale sous le balcon : <code>W = w + b</code> (NFPA 92, § 5.5.2) ; sans balcon (b = 0), W = w.</li>
-          <li><b>Comparaison axisymétrique</b> (Heskestad, NFPA 92, § 5.5.1) pour le même flux convectif posé au sol de l'atrium, z = H + z_b : <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> au-dessus de la flamme (z &gt; 0,166·Qc^(2/5)), sinon <code>ṁ = 0,032·Qc^(3/5)·z</code>. C'est l'éq. B.6 du CEN/TR 12101-5 sans origine virtuelle (petit foyer) ; pour un grand foyer (z ≤ 10·√Af, B.1), le TR utilise B.2, qui donne davantage d'entraînement : cette courbe sert seulement de repère.</li>
+          <li><b>Comparaison axisymétrique</b> (Heskestad, NFPA 92, § 5.5.1) pour le même flux convectif posé au sol de l'atrium, z = H + X : <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> au-dessus de la flamme (z &gt; 0,166·Qc^(2/5)), sinon <code>ṁ = 0,032·Qc^(3/5)·z</code>. C'est l'éq. B.6 du CEN/TR 12101-5 sans origine virtuelle (petit foyer) ; pour un grand foyer (z ≤ 10·√Af, B.1), le TR utilise B.2, qui donne davantage d'entraînement : cette courbe sert seulement de repère.</li>
           <li><b>Couche dans l'atrium (régime établi)</b> : la couche se stabilise là où le débit extrait égale le débit amené par le panache. Température de couche <code>T = T₀ + Qc/(cp·Ṁ)</code> ; débit volumique à extraire <code>V = Ṁ·T/(ρ₀·T₀) = Ṁ/ρ₀ + Qc/(ρ₀·cp·T₀)</code>.</li>
-          <li><b>Hauteur d'équilibre</b> pour une extraction V donnée : <code>Ṁ_eq = ρ₀·V − Qc/(cp·T₀)</code>, puis <code>z_eq = Ṁ_eq / (C·(Qc·W²)^(1/3)) − 0,25·H</code>.</li>
-          <li><b>Verdict</b> : VERT si la couche se stabilise à z_eq ≥ z_b visée, ROUGE sinon.</li>
+          <li><b>Hauteur d'équilibre</b> pour une extraction V donnée : <code>Ṁ_eq = ρ₀·V − Qc/(cp·T₀)</code>, puis <code>X_eq = Ṁ_eq / (C·(Qc·W²)^(1/3)) − 0,25·H</code>.</li>
+          <li><b>Verdict</b> : VERT si la couche se stabilise à X_eq ≥ X visée, ROUGE sinon.</li>
           <li><b>Repères du CEN/TR 12101-5</b> (affichés en avertissement, sans changer le verdict) : échauffement de la couche stabilisée ≥ 20 K (6.6.2.5) ; sous 50 K, + 0,5 m de hauteur libre (6.5.2.3) ; écrans de canalisation au moins 0,1 m plus profonds que la couche qui s'écoule sous le balcon (6.4.2.3, D.2) et inutiles si le balcon dépasse de moins de 1,5 m (6.4.2.2, note) ; montée ≤ 9/10 de la hauteur du bord au plafond (6.5.2.1) ; balcons servant d'évacuation au-dessus d'un bord de déversement : saillie de plus de 4,5 m (6.5.2.5) ; réservoir et local sinistré ≤ 1 000 m² en naturel, 1 300 m² en mécanique (6.6.2.8).</li>
         </ul>
         <p><b>Limites</b> : formule de Law établie pour des hauteurs de montée modérées (de l'ordre de 15 m au plus) et des panaches de largeur raisonnable ; au-delà, le panache tend vers un comportement axisymétrique et la formule devient majorante ou incertaine. Le débit qui sort du local n'est pas calculé séparément (feu supposé contrôlé par le combustible, ouverture assez grande) ; pas de retombée ni de « plug-holing » sous les extracteurs ; pas de pertes de chaleur aux parois (couche plus chaude que la réalité) ; pas de stratification ; pas de vent ni d'interaction avec les amenées d'air (à vérifier séparément). Un échauffement de couche faible (quelques kelvins) rend la couche peu stable : signalé par un avertissement. Ordres de grandeur et tendances seulement.</p>
@@ -266,13 +266,13 @@ main[hidden],[data-showe][hidden]{display:none}
         <ul>
           <li><b>Criterium</b>: een empirische berekening veronderstelt dat de stationaire toestand blijft duren; het oordeel gaat over de hoogte waarop de rooklaag in het atrium stabiliseert, vergeleken met de beoogde hoogte. Dit model kent geen tijd.</li>
           <li><b>Brand</b>: Q<sub>c</sub> = χ·Q (kW), χ = deel van de convectieve stroom dat de ruimte verlaat: 50 % zonder sprinklers en 25 % met sprinklers volgens CEN/TR 12101-5, 6.3.2.3 en 6.3.2.4 (verliezen in de ruimte, 6.3.1), of waarde uit tabel 3 (6.3.2.2). Stationaire toestand.</li>
-          <li><b>Overlooppluim (balkonpluim) — formule van Law (1986), overgenomen in NFPA 92, § 5.5.2 (balcony spill plumes)</b>: <code>Ṁ = C·(Qc·W²)^(1/3)·(z_b + d_b)</code> (kg/s), met <code>d_b = 0,25·H</code> (virtuele hoogte voor het traject onder het balkon), H = hoogte van de overlooprand boven de brandhaard (m), z_b = stijghoogte boven de rand (m), W = breedte van de pluim aan de rand (m).</li>
+          <li><b>Overlooppluim (balkonpluim) — formule van Law (1986), overgenomen in NFPA 92, § 5.5.2 (balcony spill plumes)</b>: <code>Ṁ = C·(Qc·W²)^(1/3)·(X + 0,25·H)</code> (kg/s), met 0,25·H (virtuele hoogte voor het traject onder het balkon), H = hoogte van de overlooprand boven de brandhaard (m), X = stijghoogte boven de rand (m), notatie van CEN/TR 12101-5 (z_b in NFPA 92), W = breedte van de pluim aan de rand (m).</li>
           <li><b>Coëfficiënt C</b>: 0,36 voor een vrije pluim die aan beide zijden lucht aanzuigt (waarde van Law / NFPA 92); ongeveer 0,18 voor een pluim tegen een wand die maar aan één zijde aanzuigt (benadering: de helft van de aanzuiging, geval per geval te verantwoorden). Beide vormen worden gedefinieerd in CEN/TR 12101-5, 6.5.1 (afbeeldingen 3a en 3b); voor de berekening verwijst het TR naar BRE BR 368 (bijlage E.1), waarvan de methode van de NBN-modus α = 0,16 (vrij) en 0,077 (tegen een wand) gebruikt, een verhouding van ongeveer 0,48, in lijn met de hier gebruikte helft.</li>
           <li><b>Breedte W</b>: met geleideschermen is W = de afstand tussen de schermen (minstens w); zonder schermen spreidt de rook zich onder het balkon: <code>W = w + b</code> (NFPA 92, § 5.5.2); zonder balkon (b = 0) is W = w.</li>
-          <li><b>Vergelijking met een axisymmetrische pluim</b> (Heskestad, NFPA 92, § 5.5.1) voor dezelfde convectieve stroom op de vloer van het atrium, z = H + z_b: <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> boven de vlam (z &gt; 0,166·Qc^(2/5)), anders <code>ṁ = 0,032·Qc^(3/5)·z</code>. Dat is vgl. B.6 van CEN/TR 12101-5 zonder virtuele oorsprong (kleine vuurhaard); voor een grote vuurhaard (z ≤ 10·√Af, B.1) gebruikt het TR vgl. B.2, die meer aanzuiging geeft: deze curve dient enkel als referentie.</li>
+          <li><b>Vergelijking met een axisymmetrische pluim</b> (Heskestad, NFPA 92, § 5.5.1) voor dezelfde convectieve stroom op de vloer van het atrium, z = H + X: <code>ṁ = 0,071·Qc^(1/3)·z^(5/3) + 0,0018·Qc</code> boven de vlam (z &gt; 0,166·Qc^(2/5)), anders <code>ṁ = 0,032·Qc^(3/5)·z</code>. Dat is vgl. B.6 van CEN/TR 12101-5 zonder virtuele oorsprong (kleine vuurhaard); voor een grote vuurhaard (z ≤ 10·√Af, B.1) gebruikt het TR vgl. B.2, die meer aanzuiging geeft: deze curve dient enkel als referentie.</li>
           <li><b>Rooklaag in het atrium (stationair)</b>: de rooklaag stabiliseert waar het afgezogen debiet gelijk is aan het debiet dat de pluim aanvoert. Temperatuur van de rooklaag <code>T = T₀ + Qc/(cp·Ṁ)</code>; af te zuigen volumedebiet <code>V = Ṁ·T/(ρ₀·T₀) = Ṁ/ρ₀ + Qc/(ρ₀·cp·T₀)</code>.</li>
-          <li><b>Evenwichtshoogte</b> voor een gegeven afzuiging V: <code>Ṁ_ev = ρ₀·V − Qc/(cp·T₀)</code>, daarna <code>z_ev = Ṁ_ev / (C·(Qc·W²)^(1/3)) − 0,25·H</code>.</li>
-          <li><b>Oordeel</b>: GROEN als de rooklaag stabiliseert op z_ev ≥ de beoogde z_b, anders ROOD.</li>
+          <li><b>Evenwichtshoogte</b> voor een gegeven afzuiging V: <code>Ṁ_ev = ρ₀·V − Qc/(cp·T₀)</code>, daarna <code>X_ev = Ṁ_ev / (C·(Qc·W²)^(1/3)) − 0,25·H</code>.</li>
+          <li><b>Oordeel</b>: GROEN als de rooklaag stabiliseert op X_ev ≥ de beoogde X, anders ROOD.</li>
           <li><b>Referenties uit CEN/TR 12101-5</b> (als waarschuwing getoond, zonder het oordeel te wijzigen): opwarming van de gestabiliseerde rooklaag ≥ 20 K (6.6.2.5); onder 50 K + 0,5 m rookvrije hoogte (6.5.2.3); geleideschermen minstens 0,1 m dieper dan de laag die onder het balkon stroomt (6.4.2.3, D.2) en overbodig als het balkon minder dan 1,5 m uitsteekt (6.4.2.2, noot); stijging ≤ 9/10 van de hoogte van de rand tot het plafond (6.5.2.1); balkons die als vluchtweg dienen boven een overlooprand: uitsprong van meer dan 4,5 m (6.5.2.5); rookreservoir en brandruimte ≤ 1 000 m² bij natuurlijke afvoer, 1 300 m² bij mechanische (6.6.2.8).</li>
         </ul>
         <p><b>Beperkingen</b>: de formule van Law is opgesteld voor matige stijghoogtes (orde van grootte hoogstens 15 m) en pluimen van redelijke breedte; daarboven gedraagt de pluim zich meer axisymmetrisch en wordt de formule conservatief of onzeker. Het debiet dat uit de ruimte stroomt, wordt niet apart berekend (brandstofgecontroleerde brand, voldoende grote opening); geen terugval of « plug-holing » onder de afzuigers; geen warmteverliezen aan de wanden (rooklaag warmer dan in werkelijkheid); geen stratificatie; geen wind of interactie met de luchttoevoer (apart na te gaan). Een kleine opwarming van de rooklaag (enkele kelvin) maakt de laag weinig stabiel: dit wordt gemeld. Enkel grootteordes en tendensen.</p>
@@ -418,7 +418,7 @@ var I18N = {
   controls:"Paramètres", lQ:"Puissance du feu (totale)", hQ:"Feu de dimensionnement dans le local (part convective : voir hypothèses).",
   lw:"Largeur de l'ouverture w", lb:"Profondeur du balcon b", hb:"0 m : pas de balcon, la fumée se déverse directement depuis l'ouverture.",
   lScr:"Écrans de canalisation sous le balcon", ls:"Écartement des écrans", hs:"Pris au moins égal à w (les écrans encadrent l'ouverture).",
-  lzb:"Hauteur de montée visée z_b", hzb:"Du bord de déversement à la base de la couche de fumée visée dans l'atrium.",
+  lzb:"Hauteur de montée visée X", hzb:"Du bord de déversement à la base de la couche de fumée visée dans l'atrium.",
   lV:"Débit d'extraction prévu", hV:"Débit volumique extrait en toiture de l'atrium, à la température de la couche.",
   hyp:"Hypothèses (modifiables)", lHs:"Hauteur du bord de déversement au-dessus du foyer H (m)", lChi:"Flux convectif à l'ouverture du local (% de Q)", lCfg:"Panache dans l'atrium",
   cfgFree:"Libre, deux faces (C = 0,36)", cfgAdh:"Adossé à une paroi, une face (C ≈ 0,18)", lDl:"Épaisseur de couche sous plafond (dessin, m)",
@@ -438,8 +438,8 @@ var I18N = {
   lgSmoke:"fumée / couche", lgExt:"extraction", lgTarget:"base de couche visée", lgScreen:"écrans de canalisation",
   chartTitle:"Débit massique en fonction de la hauteur de montée", lgSpill:"panache déversé (configuration choisie)", lgAltOn:"même balcon sans écrans", lgAltOff:"même balcon avec écrans (W = w)", lgAxi:"panache axisymétrique (même flux convectif au sol de l'atrium)", lgCap:"capacité de l'extraction",
   model:"Modèle, formules et limites",
-  axZ:"hauteur de montée z_b (m)", axM:"débit massique (kg/s)", target:"visée", eq:"équilibre", cap:"capacité",
-  rQc:"Puissance convective Qc", rW:"Largeur du panache W", rM0:"Débit au bord (z_b = 0)", rMt:"Débit à la hauteur visée", rVt:"Volume à extraire (visée)", rTt:"Température de couche (visée)", rAxi:"Panache axisymétrique (visée)", rRatio:"Rapport déversé / axisymétrique", rMcap:"Capacité d'extraction (massique)",
+  axZ:"hauteur de montée X (m)", axM:"débit massique (kg/s)", target:"visée", eq:"équilibre", cap:"capacité",
+  rQc:"Puissance convective Qc", rW:"Largeur du panache W", rM0:"Débit au bord (X = 0)", rMt:"Débit à la hauteur visée", rVt:"Volume à extraire (visée)", rTt:"Température de couche (visée)", rAxi:"Panache axisymétrique (visée)", rRatio:"Rapport déversé / axisymétrique", rMcap:"Capacité d'extraction (massique)",
   room:"local", fire:"feu", balcony:"balcon", atrium:"atrium", opening:"ouverture", screens:"écrans", noScreens:"sans écrans : étalement", facade:"façade du local", edge:"bord de déversement", ext:"extraction",
   roomDesc:"Coupe : feu de {q} MW dans le local, ouverture de {w} m, balcon de {b} m, couche stabilisée à {z} au-dessus du bord, hauteur visée {t}.",
   planDesc:"Vue en plan : ouverture {w} m, balcon {b} m, largeur du panache au bord W = {W} m ({s}).",
@@ -453,7 +453,7 @@ var I18N = {
   controls:"Parameters", lQ:"Brandvermogen (totaal)", hQ:"Ontwerpbrand in de ruimte (convectief aandeel: zie aannames).",
   lw:"Breedte van de opening w", lb:"Diepte van het balkon b", hb:"0 m: geen balkon, de rook stroomt rechtstreeks uit de opening over.",
   lScr:"Geleideschermen onder het balkon", ls:"Afstand tussen de schermen", hs:"Minstens gelijk aan w genomen (de schermen omkaderen de opening).",
-  lzb:"Beoogde stijghoogte z_b", hzb:"Van de overlooprand tot de beoogde onderkant van de rooklaag in het atrium.",
+  lzb:"Beoogde stijghoogte X", hzb:"Van de overlooprand tot de beoogde onderkant van de rooklaag in het atrium.",
   lV:"Voorzien afzuigdebiet", hV:"Volumedebiet afgezogen aan het dak van het atrium, bij de temperatuur van de rooklaag.",
   hyp:"Aannames (aanpasbaar)", lHs:"Hoogte van de overlooprand boven de brandhaard H (m)", lChi:"Convectieve stroom aan de opening van de ruimte (% van Q)", lCfg:"Pluim in het atrium",
   cfgFree:"Vrij, twee zijden (C = 0,36)", cfgAdh:"Tegen een wand, één zijde (C ≈ 0,18)", lDl:"Dikte van de rooklaag onder het plafond (tekening, m)",
@@ -473,8 +473,8 @@ var I18N = {
   lgSmoke:"rook / rooklaag", lgExt:"afzuiging", lgTarget:"beoogde onderkant rooklaag", lgScreen:"geleideschermen",
   chartTitle:"Massadebiet in functie van de stijghoogte", lgSpill:"overlooppluim (gekozen configuratie)", lgAltOn:"zelfde balkon zonder schermen", lgAltOff:"zelfde balkon met schermen (W = w)", lgAxi:"axisymmetrische pluim (zelfde convectieve stroom op de vloer van het atrium)", lgCap:"capaciteit van de afzuiging",
   model:"Model, formules en beperkingen",
-  axZ:"stijghoogte z_b (m)", axM:"massadebiet (kg/s)", target:"beoogd", eq:"evenwicht", cap:"capaciteit",
-  rQc:"Convectief vermogen Qc", rW:"Breedte van de pluim W", rM0:"Debiet aan de rand (z_b = 0)", rMt:"Debiet op beoogde hoogte", rVt:"Af te zuigen volume (beoogd)", rTt:"Temperatuur rooklaag (beoogd)", rAxi:"Axisymmetrische pluim (beoogd)", rRatio:"Verhouding overloop / axisymmetrisch", rMcap:"Afzuigcapaciteit (massa)",
+  axZ:"stijghoogte X (m)", axM:"massadebiet (kg/s)", target:"beoogd", eq:"evenwicht", cap:"capaciteit",
+  rQc:"Convectief vermogen Qc", rW:"Breedte van de pluim W", rM0:"Debiet aan de rand (X = 0)", rMt:"Debiet op beoogde hoogte", rVt:"Af te zuigen volume (beoogd)", rTt:"Temperatuur rooklaag (beoogd)", rAxi:"Axisymmetrische pluim (beoogd)", rRatio:"Verhouding overloop / axisymmetrisch", rMcap:"Afzuigcapaciteit (massa)",
   room:"ruimte", fire:"brand", balcony:"balkon", atrium:"atrium", opening:"opening", screens:"schermen", noScreens:"zonder schermen: spreiding", facade:"gevel van de ruimte", edge:"overlooprand", ext:"afzuiging",
   roomDesc:"Doorsnede: brand van {q} MW in de ruimte, opening van {w} m, balkon van {b} m, rooklaag gestabiliseerd op {z} boven de rand, beoogde hoogte {t}.",
   planDesc:"Grondplan: opening {w} m, balkon {b} m, breedte van de pluim aan de rand W = {W} m ({s}).",
@@ -651,7 +651,7 @@ function drawRoom(){
   // target line
   var pc=C("--person");
   el("line",{x1:XF,y1:yT,x2:XR,y2:yT,stroke:pc,"stroke-width":2,"stroke-dasharray":"6 5"},svg);
-  el("text",{x:XR-6,y:yT+16,"text-anchor":"end","font-size":14,fill:pc},svg,t("target")+" z_b = "+fmt(p.zb,1)+" m");
+  el("text",{x:XR-6,y:yT+16,"text-anchor":"end","font-size":14,fill:pc},svg,t("target")+" X = "+fmt(p.zb,1)+" m");
   // layer label
   el("text",{x:XF+8,y:Math.max(TY+18,yL-6),"font-size":14,"font-weight":700,fill:C("--ink")},svg,t("eq")+" : "+zeqText());
   // dimension H
