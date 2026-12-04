@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Outils de calcul</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f24; --muted:#555d68; --line:#d5d9df;
+  --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --ok:#1e7b34; --ok-bg:#e4f4e8; --bad:#b3261e; --bad-bg:#fbe7e5;
+  --room:#fbfbfc; --wall:#3c434d; --person:#7a3db8; --focus:#f2a900;
+  --cur:#d9480f; --phase:#8a4b16; --neutral:#1f63b8; --pe:#2f8f3a; --earth:#8a6d3b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+    --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+    --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+    --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+    --cur:#ff7a3d; --phase:#d9965a; --neutral:#6aa8f0; --pe:#6cd07a; --earth:#c9a86a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171b; --panel:#1d2126; --ink:#e9ecef; --muted:#a7afb9; --line:#343a42;
+  --accent:#5aa4ec; --accent-ink:#0d1a27; --accent-soft:#1d3349;
+  --ok:#5cc878; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1916;
+  --room:#191c20; --wall:#c3c9d1; --person:#c39af0;
+  --cur:#ff7a3d; --phase:#d9965a; --neutral:#6aa8f0; --pe:#6cd07a; --earth:#c9a86a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.3rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.sw{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;color:var(--accent);font-weight:600;text-decoration:none;background:var(--panel)}
+.sw:hover{border-color:var(--accent);background:var(--accent-soft)}
+main{max-width:1100px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:16px}
+@media (max-width:600px){header{padding:12px 16px}main{padding:12px 16px 32px}}
+.banner{margin:0;padding:10px 14px;border-radius:10px;border:2px solid var(--bad);background:var(--bad-bg);font-weight:700}
+.dom{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.dom h2{font-size:1.05rem;margin:0 0 6px;display:flex;align-items:baseline;gap:10px}
+.cnt{font-size:.8rem;font-weight:400;color:var(--muted)}
+.dom ul{list-style:none;margin:0;padding:0;display:grid}
+.dom li+li{border-top:1px solid var(--line)}
+.dom a{display:grid;gap:2px;min-height:44px;padding:8px 10px;color:inherit;text-decoration:none;border-radius:8px}
+.dom a:hover{background:var(--accent-soft)}
+.nm{font-weight:700;color:var(--accent)}
+.ds{font-size:.9rem;color:var(--muted)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+</style>
+</head>
+<body>
+<div data-lang="fr" lang="fr">
+<header><div>
+<h1>Outils de calcul</h1>
+<p class="sub">Outils pédagogiques et de contre-calcul, groupés par domaine</p>
+</div>
+<a class="sw" href="index.html?lang=nl" lang="nl" hreflang="nl">Nederlands</a>
+</header>
+<main>
+<p class="banner" role="note">Outil pédagogique / aide au contre-calcul : le résultat n&#x27;entre pas dans un rapport sans validation de l&#x27;outil (Q-6.2.9).</p>
+<section class="dom" aria-labelledby="h-elec-fr">
+<h2 id="h-elec-fr">Électricité <span class="cnt">9 outils</span></h2><ul>
+<li><a href="elec-chute-tension.html?lang=fr"><span class="nm">Chute de tension</span><span class="ds">ΔU en volts et en pour cent, comparée à la valeur retenue selon l&#x27;origine de l&#x27;alimentation et l&#x27;usage</span></a></li>
+<li><a href="elec-section-protection.html?lang=fr"><span class="nm">Section et protection</span><span class="ds">IB ≤ In &lt; Iz et chute de tension pour une canalisation BT</span></a></li>
+<li><a href="elec-boucle-tn.html?lang=fr"><span class="nm">Boucle de défaut TN</span><span class="ds">Courant de défaut au point le plus éloigné, courant de coupure Ia et longueur maximale protégée</span></a></li>
+<li><a href="elec-terre-ddr.html?lang=fr"><span class="nm">Terre et différentiel (TT)</span><span class="ds">Tension de contact au seuil du différentiel : RE·IΔn comparée à UL</span></a></li>
+<li><a href="elec-it-double-defaut.html?lang=fr"><span class="nm">Schéma IT : double défaut</span><span class="ds">Courant de double défaut, seuil magnétique et longueur maximale protégée</span></a></li>
+<li><a href="elec-icc-transfo.html?lang=fr"><span class="nm">Icc derrière un transformateur</span><span class="ds">Ik3 ≈ In / ucc, pouvoir de coupure et effet d&#x27;une canalisation</span></a></li>
+<li><a href="elec-harmoniques.html?lang=fr"><span class="nm">Harmoniques</span><span class="ds">Forme d&#x27;onde et pince TRMS, neutre surchargé par le rang 3, résonance d&#x27;une batterie de condensateurs</span></a></li>
+<li><a href="elec-pv-chaine.html?lang=fr"><span class="nm">Chaîne photovoltaïque</span><span class="ds">Tension à froid de la chaîne et protections de chaîne</span></a></li>
+<li><a href="atex-boucle-ei.html?lang=fr"><span class="nm">Boucle Ex i (ATEX)</span><span class="ds">Source, matériel de terrain et câble : cinq comparaisons et règle du 1 %</span></a></li>
+</ul></section>
+<section class="dom" aria-labelledby="h-inc-fr">
+<h2 id="h-inc-fr">Incendie <span class="cnt">6 outils</span></h2><ul>
+<li><a href="desenfumage-naturel.html?lang=fr"><span class="nm">Désenfumage naturel</span><span class="ds">Exutoires, prises d&#x27;air, vent et sprinkleurs : simulation à deux zones avec pertes de charge du trajet de l&#x27;air</span></a></li>
+<li><a href="desenfumage-mecanique.html?lang=fr"><span class="nm">Désenfumage mécanique</span><span class="ds">Extraction par ventilateurs : grand espace ou parking fermé (NBN S 21-208)</span></a></li>
+<li><a href="desenfumage-deversement.html?lang=fr"><span class="nm">Désenfumage par déversement</span><span class="ds">Feu dans un local ouvert sur un atrium : débit massique du panache déversé et extraction</span></a></li>
+<li><a href="inc-ria-pression.html?lang=fr"><span class="nm">Dévidoir : pression et débit</span><span class="ds">Pertes de charge et dénivelé : point de fonctionnement du dévidoir le plus défavorisé comparé aux minima de la NBN EN 671</span></a></li>
+<li><a href="inc-batteries-detection.html?lang=fr"><span class="nm">Batteries de détection incendie</span><span class="ds">Capacité C20 minimale selon la veille, l&#x27;alarme et la surveillance, comparée à la batterie installée</span></a></li>
+<li><a href="inc-eclairage-securite.html?lang=fr"><span class="nm">Éclairage de sécurité</span><span class="ds">Éclairement estimé au sol selon les blocs, la hauteur et l&#x27;espacement, comparé aux seuils de la NBN EN 1838</span></a></li>
+</ul></section>
+<section class="dom" aria-labelledby="h-gaz-fr">
+<h2 id="h-gaz-fr">Gaz <span class="cnt">2 outils</span></h2><ul>
+<li><a href="gaz-etancheite.html?lang=fr"><span class="nm">Étanchéité gaz</span><span class="ds">Débit de fuite équivalent à partir du volume de l&#x27;installation et de la chute de pression lue</span></a></li>
+<li><a href="gaz-amenee-air.html?lang=fr"><span class="nm">Amenée d&#x27;air et ventilation haute</span><span class="ds">Sections requises selon la puissance et le type des appareils, comparées aux sections libres installées</span></a></li>
+</ul></section>
+<section class="dom" aria-labelledby="h-haut-fr">
+<h2 id="h-haut-fr">Travail en hauteur <span class="cnt">1 outil</span></h2><ul>
+<li><a href="hauteur-tirant-air.html?lang=fr"><span class="nm">Tirant d&#x27;air et facteur de chute</span><span class="ds">Hauteur libre nécessaire sous l&#x27;ancrage (longe à absorbeur ou antichute à rappel), comparée à la hauteur disponible</span></a></li>
+</ul></section>
+</main></div>
+<div data-lang="nl" hidden lang="nl">
+<header><div>
+<h1>Rekentools</h1>
+<p class="sub">Didactische tools en hulp bij tegenberekening, per domein</p>
+</div>
+<a class="sw" href="index.html?lang=fr" lang="fr" hreflang="fr">Français</a>
+</header>
+<main>
+<p class="banner" role="note">Didactisch hulpmiddel / hulp bij tegenberekening: het resultaat komt niet in een verslag zonder validatie van het hulpmiddel (Q-6.2.9).</p>
+<section class="dom" aria-labelledby="h-elec-nl">
+<h2 id="h-elec-nl">Elektriciteit <span class="cnt">9 tools</span></h2><ul>
+<li><a href="elec-chute-tension.html?lang=nl"><span class="nm">Spanningsval</span><span class="ds">ΔU in volt en in procent, vergeleken met de gekozen waarde volgens de oorsprong van de voeding en het gebruik</span></a></li>
+<li><a href="elec-section-protection.html?lang=nl"><span class="nm">Sectie en beveiliging</span><span class="ds">IB ≤ In &lt; Iz en spanningsval voor een LS-leiding</span></a></li>
+<li><a href="elec-boucle-tn.html?lang=nl"><span class="nm">Foutlus TN</span><span class="ds">Foutstroom op het verst gelegen punt, uitschakelstroom Ia en maximale beschermde lengte</span></a></li>
+<li><a href="elec-terre-ddr.html?lang=nl"><span class="nm">Aarding en differentieelschakelaar (TT)</span><span class="ds">Aanraakspanning bij de aanspreekstroom: RE·IΔn vergeleken met UL</span></a></li>
+<li><a href="elec-it-double-defaut.html?lang=nl"><span class="nm">IT-stelsel: dubbele fout</span><span class="ds">Stroom bij dubbele fout, magnetische drempel en maximaal beveiligde lengte</span></a></li>
+<li><a href="elec-icc-transfo.html?lang=nl"><span class="nm">Ik achter een transformator</span><span class="ds">Ik3 ≈ In / ucc, onderbrekingsvermogen en invloed van een leiding</span></a></li>
+<li><a href="elec-harmoniques.html?lang=nl"><span class="nm">Harmonischen</span><span class="ds">Golfvorm en TRMS-stroomtang, nulgeleider overbelast door rang 3, resonantie van een condensatorbatterij</span></a></li>
+<li><a href="elec-pv-chaine.html?lang=nl"><span class="nm">Fotovoltaïsche streng</span><span class="ds">Strengspanning bij koude en strengbeveiliging</span></a></li>
+<li><a href="atex-boucle-ei.html?lang=nl"><span class="nm">Intrinsiek veilige lus (ATEX)</span><span class="ds">Bron, veldapparatuur en kabel: vijf vergelijkingen en 1 %-regel</span></a></li>
+</ul></section>
+<section class="dom" aria-labelledby="h-inc-nl">
+<h2 id="h-inc-nl">Brand <span class="cnt">6 tools</span></h2><ul>
+<li><a href="desenfumage-naturel.html?lang=nl"><span class="nm">Natuurlijke rookafvoer</span><span class="ds">Rookluiken, luchttoevoer, wind en sprinklers: tweezonesimulatie met drukverliezen op het traject van de lucht</span></a></li>
+<li><a href="desenfumage-mecanique.html?lang=nl"><span class="nm">Mechanische rookafvoer</span><span class="ds">Afzuiging met ventilatoren: grote ruimte of gesloten parkeergebouw (NBN S 21-208)</span></a></li>
+<li><a href="desenfumage-deversement.html?lang=nl"><span class="nm">Rookafvoer met overstromende pluim</span><span class="ds">Brand in een ruimte die uitkomt op een atrium: massadebiet van de overlooppluim en afzuiging</span></a></li>
+<li><a href="inc-ria-pression.html?lang=nl"><span class="nm">Brandhaspel: druk en debiet</span><span class="ds">Drukverliezen en hoogteverschil: werkingspunt van de ongunstigste brandhaspel vergeleken met de minima van de NBN EN 671</span></a></li>
+<li><a href="inc-batteries-detection.html?lang=nl"><span class="nm">Batterijen van de branddetectie</span><span class="ds">Minimale capaciteit C20 volgens rusttijd, alarm en bewaking, vergeleken met de geplaatste batterij</span></a></li>
+<li><a href="inc-eclairage-securite.html?lang=nl"><span class="nm">Veiligheidsverlichting</span><span class="ds">Geschatte verlichtingssterkte op de vloer volgens armaturen, hoogte en tussenafstand, vergeleken met de drempels van de NBN EN 1838</span></a></li>
+</ul></section>
+<section class="dom" aria-labelledby="h-gaz-nl">
+<h2 id="h-gaz-nl">Gas <span class="cnt">2 tools</span></h2><ul>
+<li><a href="gaz-etancheite.html?lang=nl"><span class="nm">Gasdichtheid</span><span class="ds">Equivalent lekdebiet uit het volume van de installatie en de afgelezen drukval</span></a></li>
+<li><a href="gaz-amenee-air.html?lang=nl"><span class="nm">Luchttoevoer en hoge ventilatie</span><span class="ds">Vereiste doorsneden volgens vermogen en type van de toestellen, vergeleken met de geplaatste vrije doorlaten</span></a></li>
+</ul></section>
+<section class="dom" aria-labelledby="h-haut-nl">
+<h2 id="h-haut-nl">Werken op hoogte <span class="cnt">1 tool</span></h2><ul>
+<li><a href="hauteur-tirant-air.html?lang=nl"><span class="nm">Vrije valruimte en valfactor</span><span class="ds">Vereiste vrije hoogte onder het verankeringspunt (vanglijn met valdemper of valstopapparaat), vergeleken met de beschikbare hoogte</span></a></li>
+</ul></section>
+</main></div>
+<script>
+(function(){
+  var lang="fr";
+  try { if ((navigator.language||"").toLowerCase().indexOf("nl")===0) lang="nl"; } catch(e){}
+  try { var qs=new URLSearchParams(location.search).get("lang"); if (qs==="nl"||qs==="fr") lang=qs; } catch(e){}
+  document.documentElement.lang=lang;
+  document.title = lang==="nl" ? "Rekentools" : "Outils de calcul";
+  document.querySelectorAll("[data-lang]").forEach(function(el){ el.hidden = el.getAttribute("data-lang")!==lang; });
+})();
+</script>
+</body>
+</html>
